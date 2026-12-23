@@ -1,0 +1,122 @@
+# Alur utama
+
+## A. Daftar dan onboarding
+
+```text
+Daftar (nama, email, password) → email verifikasi → isi password untuk konfirmasi
+→ Menunggu persetujuan → email "akun disetujui" → Masuk
+→ Periode (tanggal gajian) → Dompet dan saldo awal → Beranda
+```
+
+Layar "Menunggu persetujuan" menjelaskan bahwa akun akan diperiksa dan kabarnya dikirim lewat email.
+
+Onboarding pendek. Status keluarga, dana darurat, dan persetujuan AI diminta saat fiturnya pertama dibuka, dengan penjelasan kenapa dibutuhkan.
+
+## B. Catat pengeluaran (jalur tercepat)
+
+```text
+Catat → nominal (keypad langsung terbuka) → kategori → Simpan
+```
+
+Dompet terakhir dipakai sebagai default. Tanggal default sekarang. Catatan dan merchant opsional. Setelah simpan muncul "Tersimpan" dengan tombol **Urungkan**; tidak ada layar review.
+
+## C. Transfer dengan admin
+
+```text
+Catat → Transfer → dari dompet → ke dompet → nominal
+→ biaya admin (opsional) → sakelar "admin dipotong dari nominal" → Simpan
+```
+
+Sebelum simpan selalu tampil pratinjau: "Keluar dari BRI Rp101.000, masuk ke GoPay Rp100.000".
+
+## D. Cocokkan saldo
+
+```text
+Dompet → Cocokkan saldo → isi saldo asli → lihat selisih → Simpan
+```
+
+Bila selisih negatif, tawarkan "catat rinciannya sekarang" atau "biarkan sebagai belum tercatat". Beranda mengingatkan bila ada dompet yang belum dicocokkan pada periode ini.
+
+## E. Transaksi berulang
+
+```text
+Beranda (jatuh tempo) → Konfirmasi (nominal bisa diubah) atau Lewati
+```
+
+Tidak ada pencatatan otomatis, supaya saldo tetap sesuai kenyataan.
+
+## F. Anggaran
+
+```text
+Rencana → Anggaran → Tambah → total atau kategori → nominal → Simpan
+```
+
+Menampilkan rencana, realisasi, sisa, dan status dengan teks serta ikon.
+
+## G. Tujuan dan kontribusi
+
+```text
+Rencana → Tujuan → Tambah → nama, target, prioritas, tenggat (opsional) → Simpan
+Detail tujuan → Tambah kontribusi → pindahkan uang (transfer) atau sisihkan saja
+```
+
+Estimasi setoran per periode selalu diberi label estimasi.
+
+## H. 50/30/20 dan alokasi
+
+```text
+Wawasan → 50/30/20 → aktual di samping benchmark → rincian kategori
+→ rencana alokasi → alasan tiap baris
+```
+
+## I. 7 Tangga
+
+```text
+Wawasan → 7 Tangga → tangga saat ini → syarat, progres, data yang kurang
+→ tombol ke tindakan terkait (mis. buat dompet dana darurat)
+```
+
+Tangga yang tidak berlaku ditampilkan sebagai "tidak berlaku". Bila status turun, gunakan bahasa netral. Atribusi Ternak Uang tampil di halaman ini.
+
+## J. Compounding
+
+```text
+Wawasan → Compounding → setoran awal, bulanan, imbal hasil, durasi, inflasi
+→ hasil: total setoran dan nilai akhir terpisah, grafik dan tabel
+```
+
+Label "simulasi, bukan jaminan" selalu terlihat.
+
+## K. Tanya ARTA
+
+```text
+Tanya → percakapan baru atau lanjutkan → tulis atau pilih contoh pertanyaan
+→ indikator sedang mengambil data → jawaban mengalir → sitasi bisa diketuk
+```
+
+Sebelum pertama kali: layar persetujuan. Saat gagal: tombol coba lagi. Saat kuota habis: jelaskan kapan bisa lagi.
+
+## L. Insight
+
+```text
+Wawasan → Insight → pilih periode → temuan, penafsiran, saran, batasan
+```
+
+## M. Hapus akun
+
+```text
+Pengaturan → Hapus akun → penjelasan apa yang hilang → tawaran ekspor
+→ masukkan password → konfirmasi
+```
+
+## N. Menyetujui pendaftaran (admin)
+
+```text
+Email "ada pendaftaran baru" → Pengaturan → Persetujuan pendaftaran
+→ Setujui atau Tolak (nama, email, tanggal daftar)
+Akun aktif → Cabut akses (dengan konfirmasi)
+```
+
+## Uji kegunaan
+
+Minta beberapa orang mencoba tanpa bantuan: mencatat pengeluaran, mencatat top up berbiaya admin, menemukan total pengeluaran periode ini, mencocokkan saldo, membuat anggaran dan tujuan, lalu menjelaskan arti selisih alokasi aktual dengan 50/30/20. Perhatikan apakah mereka paham angka yang ditampilkan.
