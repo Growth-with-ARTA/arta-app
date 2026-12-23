@@ -4,7 +4,7 @@
 
 | Lebar layar | Navigasi |
 |---|---|
-| di bawah 900 px | Pil kaca mengambang di bawah: **Beranda, Transaksi, Rencana, Wawasan, Tanya**. Tombol **Catat** mengambang di atas tab. Dompet dibuka dari Beranda, Pengaturan dari avatar |
+| di bawah 900 px | Pil mengambang di bawah: **Beranda, Transaksi, Rencana, Wawasan, Tanya**. Tombol **Catat** mengambang di atas tab. Dompet dibuka dari Beranda, Pengaturan dari avatar |
 | 900 px ke atas | Sidebar: Beranda, Transaksi, Dompet, Rencana, Wawasan, Tanya ARTA, Pengaturan. Tombol Catat di atas |
 
 Halaman awal setelah masuk: Beranda. Tanya ARTA adalah tab penuh, bukan tombol melayang. Tidak ada pusat notifikasi di MVP; pengingat (jatuh tempo, cocokkan saldo) tampil di Beranda. Menu **Persetujuan pendaftaran** muncul di Pengaturan hanya bila `/me` menyatakan `is_admin`, dengan jumlah antrean sebagai penanda.

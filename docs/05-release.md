@@ -16,6 +16,8 @@ keytool -genkeypair -v -keystore "$HOME\arta-release\arta-release.jks" -alias ar
 
 `keytool` ada di JDK bawaan Android Studio. `-dname` penting: isinya tertanam di sertifikat setiap APK dan bisa dibaca siapa pun, jadi jangan diisi nama pribadi.
 
+Format bawaan `keytool` (PKCS12) memakai satu password untuk keystore dan kuncinya, jadi `storePassword` dan `keyPassword` di bawah, begitu juga kedua secret password, berisi nilai yang sama.
+
 Isi `android/key.properties` (masuk `.gitignore`):
 
 ```properties
