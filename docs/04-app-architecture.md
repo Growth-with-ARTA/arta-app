@@ -2,7 +2,7 @@
 
 ## Struktur
 
-Rencana. Yang sudah ada di F1.1: `app/`, `core/` (config, klien API, format), dan `features/home`.
+Rencana. Yang sudah ada di F1.2: `app/`, `core/` (config, klien API, format), `features/home`, dan `features/auth`.
 
 ```text
 lib/
@@ -37,6 +37,11 @@ Tidak ada rahasia di aplikasi. Semua yang dikompilasi bisa dibaca siapa pun.
 
 - Dio dengan interceptor: memasang `Authorization`, memperbarui token sekali saat 401, lalu mengulang permintaan.
 - Access token di memori. Refresh token di `flutter_secure_storage`. Di web penyimpanannya milik browser, jadi hindari skrip pihak ketiga.
+- `dioProvider` untuk endpoint tanpa akun, `authorizedDioProvider` untuk yang butuh akun. Permintaan yang bersamaan berbagi satu pembaruan token.
+- Tab browser berbagi refresh token, jadi token dibaca ulang dari penyimpanan sebelum dipakai. `409 refresh_conflict` berarti tab lain baru menukarnya: tunggu sebentar lalu baca lagi.
+- Hanya penolakan server yang mengakhiri sesi. Tanpa koneksi, pengguna tetap masuk.
+- Tautan email memakai alamat ber-`#` bawaan Flutter web: `/#/verifikasi?token=` dan `/#/atur-ulang?token=`. Keduanya terbuka baik sedang masuk maupun tidak.
+- `allowBackup` Android dimatikan: kunci perangkat tidak ikut cadangan, jadi token cadangan tidak bisa dibaca.
 - Error API (`code`, `message`, `fields`) dipetakan ke pesan Indonesia dan validasi form.
 
 ## Offline-first

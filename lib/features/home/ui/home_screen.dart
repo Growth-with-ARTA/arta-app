@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/glass.dart';
 import '../../../app/motion.dart';
 import '../../../core/api/api_exception.dart';
+import '../../auth/state/session_view_model.dart';
 import '../state/server_status_view_model.dart';
 
 /// Placeholder until the overview of F2.3: it shows whether the API answers.
@@ -14,6 +15,7 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final status = ref.watch(serverStatusProvider);
+    final user = ref.watch(sessionProvider.select((s) => s.user));
 
     return ListView(
       padding: const EdgeInsets.all(20),
@@ -91,6 +93,21 @@ class HomeScreen extends ConsumerWidget {
                 icon: Icons.auto_awesome_rounded,
                 color: theme.colorScheme.tertiary,
                 text: 'Tentang & kredit',
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        // Moves to Pengaturan in F1.3.
+        Entrance(
+          order: 3,
+          child: Pressable(
+            child: GlassCard(
+              onTap: ref.read(sessionProvider.notifier).logout,
+              child: _StatusLine(
+                icon: Icons.logout_rounded,
+                color: theme.colorScheme.secondary,
+                text: user == null ? 'Keluar' : 'Keluar dari ${user.email}',
               ),
             ),
           ),

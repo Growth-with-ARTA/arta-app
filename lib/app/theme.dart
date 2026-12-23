@@ -59,4 +59,23 @@ ThemeData artaTheme() => ThemeData(
       ),
     ),
   ),
+  textButtonTheme: TextButtonThemeData(
+    style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+  ),
+  snackBarTheme: SnackBarThemeData(
+    behavior: SnackBarBehavior.floating,
+    backgroundColor: artaColors.surfaceContainerHighest,
+    contentTextStyle: TextStyle(
+      fontFamily: 'Figtree',
+      color: artaColors.onSurface,
+    ),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+  ),
+  inputDecorationTheme: InputDecorationThemeData(
+    filled: true,
+    fillColor: Colors.white.withValues(alpha: glassFill),
+    border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+    // Server messages can be longer than one line.
+    errorMaxLines: 3,
+  ),
 );

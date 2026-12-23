@@ -1,46 +1,16 @@
-import 'dart:typed_data';
-
-import 'package:arta/core/api/api_client.dart';
-import 'package:arta/main.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Answers each request with the next status in [statuses].
-class _FakeAdapter implements HttpClientAdapter {
-  _FakeAdapter(this.statuses);
+import 'fakes.dart';
 
-  final List<int> statuses;
-  final requested = <Uri>[];
+final _notReady = failure(503, 'not_ready', 'Database belum siap.');
 
-  @override
-  Future<ResponseBody> fetch(
-    RequestOptions options,
-    Stream<Uint8List>? requestStream,
-    Future<void>? cancelFuture,
-  ) async {
-    requested.add(options.uri);
-    final status = statuses.removeAt(0);
-    return ResponseBody.fromString(
-      status == 200
-          ? '{"status":"ok"}'
-          : '{"error":{"code":"not_ready","message":"Database belum siap."}}',
-      status,
-      headers: {
-        Headers.contentTypeHeader: [Headers.jsonContentType],
-      },
-    );
-  }
+FakeApi _api(List<Reply> health) => FakeApi({
+  'refresh': [session(1)],
+  'ready': health,
+});
 
-  @override
-  void close({bool force = false}) {}
-}
-
-Widget _app(_FakeAdapter adapter) {
-  final dio = Dio(BaseOptions(baseUrl: 'http://api.test/api/v1'))
-    ..httpClientAdapter = adapter;
-  return ArtaRoot(overrides: [dioProvider.overrideWithValue(dio)]);
-}
+Widget _app(FakeApi api) => artaWith(api, MemoryTokenStore('refresh-0'));
 
 void _setWidth(WidgetTester tester, double width) {
   tester.view.devicePixelRatio = 1;
@@ -50,18 +20,23 @@ void _setWidth(WidgetTester tester, double width) {
 
 void main() {
   testWidgets('shows loading, then connected', (tester) async {
-    final adapter = _FakeAdapter([200]);
-    await tester.pumpWidget(_app(adapter));
+    final api = _api([ready]);
+    await tester.pumpWidget(_app(api));
+    expect(find.bySemanticsLabel('Memuat ARTA'), findsOneWidget);
+    await tester.pump();
     await tester.pump();
     expect(find.text('Memeriksa server ARTA…'), findsOneWidget);
 
     await tester.pumpAndSettle();
     expect(find.text('Server ARTA tersambung.'), findsOneWidget);
-    expect(adapter.requested.single.toString(), 'http://api.test/health/ready');
+    expect(
+      api.to('ready').single.uri.toString(),
+      'http://api.test/health/ready',
+    );
   });
 
   testWidgets('shows the API message and can retry', (tester) async {
-    await tester.pumpWidget(_app(_FakeAdapter([503, 200])));
+    await tester.pumpWidget(_app(_api([_notReady, ready])));
     await tester.pumpAndSettle();
     expect(find.text('Database belum siap.'), findsOneWidget);
 
@@ -74,7 +49,7 @@ void main() {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-    await tester.pumpWidget(_app(_FakeAdapter([200])));
+    await tester.pumpWidget(_app(_api([ready])));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Tentang & kredit'));
@@ -90,7 +65,7 @@ void main() {
       (1200.0, true),
     ]) {
       _setWidth(tester, width);
-      await tester.pumpWidget(_app(_FakeAdapter([200])));
+      await tester.pumpWidget(_app(_api([ready])));
       await tester.pumpAndSettle();
       expect(
         find.widgetWithText(ListTile, 'Beranda'),
@@ -109,7 +84,7 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-    await tester.pumpWidget(_app(_FakeAdapter([503])));
+    await tester.pumpWidget(_app(_api([_notReady])));
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);

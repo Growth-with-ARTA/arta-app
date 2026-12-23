@@ -6,6 +6,8 @@ class ApiException implements Exception {
 
   /// Reads the API error format, or explains a failure that never got one.
   factory ApiException.from(DioException error) {
+    // Renewing the session failed before the request was even sent.
+    if (error.error case final ApiException cause) return cause;
     final data = error.response?.data;
     if (data case {
       'error': {'code': final String code, 'message': final String message},

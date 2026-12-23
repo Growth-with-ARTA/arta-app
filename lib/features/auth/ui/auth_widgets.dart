@@ -1,0 +1,304 @@
+import 'package:flutter/material.dart';
+
+import '../../../app/glass.dart';
+import '../../../app/motion.dart';
+import '../../../core/api/api_exception.dart';
+import '../state/auth_form_view_model.dart';
+
+/// The page around every sign-in screen: one glass card in the middle.
+class AuthPage extends StatelessWidget {
+  const AuthPage({
+    super.key,
+    required this.title,
+    this.intro,
+    required this.children,
+    this.footer = const [],
+  });
+
+  final String title;
+  final String? intro;
+  final List<Widget> children;
+
+  /// Links to other screens, below the card.
+  final List<Widget> footer;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Scaffold(
+      body: AmbientBackground(
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Entrance(
+                      child: Text(
+                        'ARTA',
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Entrance(
+                      order: 1,
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          title,
+                          style: theme.textTheme.displaySmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -1,
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (intro case final intro?) ...[
+                      const SizedBox(height: 12),
+                      Entrance(
+                        order: 2,
+                        child: Text(
+                          intro,
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 24),
+                    if (children.isNotEmpty)
+                      Entrance(
+                        order: 3,
+                        child: GlassCard(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: 16,
+                            children: children,
+                          ),
+                        ),
+                      ),
+                    const SizedBox(height: 12),
+                    ...footer,
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Icon and text together, so the meaning never hangs on colour alone.
+class AuthNotice extends StatelessWidget {
+  const AuthNotice(this.text, {super.key, this.isError = false});
+
+  final String text;
+  final bool isError;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final color = isError ? colors.error : colors.primary;
+    return Semantics(
+      liveRegion: true,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            isError ? Icons.error_outline_rounded : Icons.info_outline_rounded,
+            color: color,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              text,
+              style: isError ? TextStyle(color: colors.error) : null,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The message of a failed form, unless a field already shows it.
+class AuthError extends StatelessWidget {
+  const AuthError(this.error, {super.key});
+
+  final ApiException? error;
+
+  @override
+  Widget build(BuildContext context) {
+    final error = this.error;
+    return error == null || error.fields.isNotEmpty
+        ? const SizedBox.shrink()
+        : AuthNotice(error.message, isError: true);
+  }
+}
+
+class AuthSubmit extends StatelessWidget {
+  const AuthSubmit({
+    super.key,
+    required this.label,
+    required this.busy,
+    required this.onPressed,
+  });
+
+  final String label;
+  final bool busy;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Pressable(
+    child: FilledButton(
+      onPressed: busy ? null : onPressed,
+      child: busy
+          ? SizedBox.square(
+              dimension: 22,
+              child: CircularProgressIndicator(
+                strokeWidth: 3,
+                semanticsLabel: '$label, sedang diproses',
+              ),
+            )
+          : Text(label),
+    ),
+  );
+}
+
+// Server messages go into the decoration, not forceErrorText: that would make
+// the form invalid and block the next attempt.
+
+class NameField extends StatelessWidget {
+  const NameField({
+    super.key,
+    required this.controller,
+    required this.state,
+    required this.onChanged,
+  });
+
+  final TextEditingController controller;
+  final AuthFormState state;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) => TextFormField(
+    controller: controller,
+    enabled: !state.busy,
+    decoration: InputDecoration(
+      labelText: 'Nama',
+      errorText: state.error?.fields['display_name'],
+    ),
+    textCapitalization: TextCapitalization.words,
+    textInputAction: TextInputAction.next,
+    autofillHints: const [AutofillHints.name],
+    onChanged: (_) => onChanged(),
+    validator: (value) => value!.trim().isEmpty ? 'Isi nama Anda.' : null,
+  );
+}
+
+class EmailField extends StatelessWidget {
+  const EmailField({
+    super.key,
+    required this.controller,
+    required this.state,
+    required this.onChanged,
+    this.onSubmitted,
+  });
+
+  final TextEditingController controller;
+  final AuthFormState state;
+  final VoidCallback onChanged;
+
+  /// Set when this is the last field of the form.
+  final VoidCallback? onSubmitted;
+
+  @override
+  Widget build(BuildContext context) => TextFormField(
+    controller: controller,
+    enabled: !state.busy,
+    decoration: InputDecoration(
+      labelText: 'Email',
+      errorText: state.error?.fields['email'],
+    ),
+    keyboardType: TextInputType.emailAddress,
+    autocorrect: false,
+    textInputAction: onSubmitted == null
+        ? TextInputAction.next
+        : TextInputAction.done,
+    autofillHints: const [AutofillHints.username, AutofillHints.email],
+    onChanged: (_) => onChanged(),
+    onFieldSubmitted: onSubmitted == null ? null : (_) => onSubmitted!(),
+    validator: (value) => value!.trim().isEmpty ? 'Isi email Anda.' : null,
+  );
+}
+
+class PasswordField extends StatefulWidget {
+  const PasswordField({
+    super.key,
+    required this.controller,
+    required this.state,
+    required this.onChanged,
+    required this.onSubmitted,
+    this.isNew = false,
+  });
+
+  final TextEditingController controller;
+  final AuthFormState state;
+  final VoidCallback onChanged;
+  final VoidCallback onSubmitted;
+
+  /// A password being chosen, so its length is checked while typing it in.
+  final bool isNew;
+
+  @override
+  State<PasswordField> createState() => _PasswordFieldState();
+}
+
+class _PasswordFieldState extends State<PasswordField> {
+  static const _minLength = 10;
+
+  bool _visible = false;
+
+  @override
+  Widget build(BuildContext context) => TextFormField(
+    controller: widget.controller,
+    enabled: !widget.state.busy,
+    decoration: InputDecoration(
+      labelText: 'Password',
+      errorText: widget.state.error?.fields['password'],
+      helperText: widget.isNew ? 'Minimal $_minLength karakter' : null,
+      suffixIcon: Padding(
+        padding: const EdgeInsets.only(right: 4),
+        child: IconButton(
+          tooltip: _visible ? 'Sembunyikan password' : 'Tampilkan password',
+          icon: Icon(
+            _visible ? Icons.visibility_off_rounded : Icons.visibility_rounded,
+          ),
+          onPressed: () => setState(() => _visible = !_visible),
+        ),
+      ),
+    ),
+    obscureText: !_visible,
+    enableSuggestions: false,
+    autocorrect: false,
+    textInputAction: TextInputAction.done,
+    autofillHints: [
+      widget.isNew ? AutofillHints.newPassword : AutofillHints.password,
+    ],
+    onChanged: (_) => widget.onChanged(),
+    onFieldSubmitted: (_) => widget.onSubmitted(),
+    validator: (value) => value!.isEmpty
+        ? 'Isi password Anda.'
+        : widget.isNew && value.runes.length < _minLength
+        ? 'Password minimal $_minLength karakter.'
+        : null,
+  );
+}
