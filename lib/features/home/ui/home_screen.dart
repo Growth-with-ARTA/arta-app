@@ -1,193 +1,132 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
-import '../../../app/glass.dart';
+import '../../../app/adaptive_shell.dart';
 import '../../../app/motion.dart';
+import '../../../app/surfaces.dart';
+import '../../../app/theme.dart';
 import '../../../core/api/api_exception.dart';
+import '../../account/state/me_view_model.dart';
+import '../../admin/state/registrations_view_model.dart';
+import '../../auth/data/auth_repository.dart';
 import '../../auth/state/session_view_model.dart';
-import '../state/server_status_view_model.dart';
 
-/// Placeholder until the overview of F2.3: it shows whether the API answers.
+/// The start of the overview of F2.3. Until there are wallets it shows the
+/// account, and to the admin who is waiting.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final status = ref.watch(serverStatusProvider);
+    final me = ref.watch(meProvider);
     final user = ref.watch(sessionProvider.select((s) => s.user));
-
-    return ListView(
-      padding: const EdgeInsets.all(20),
+    final name = me.value?.displayName ?? user?.displayName;
+    final isAdmin = me.value?.isAdmin ?? false;
+    return ArtaPage(
+      eyebrow: DateFormat('EEEE, d MMMM', 'id_ID').format(DateTime.now()),
+      title: name == null ? 'Halo' : 'Halo, $name',
+      action: IconButton(
+        tooltip: 'Pengaturan',
+        onPressed: () => context.go('/pengaturan'),
+        icon: Avatar(name ?? '', size: 44),
+      ),
+      onRefresh: () {
+        if (isAdmin) ref.invalidate(registrationsProvider);
+        return ref.refresh(meProvider.future);
+      },
       children: [
-        Entrance(
-          child: Semantics(
-            header: true,
-            child: Text(
-              'Beranda',
-              style: theme.textTheme.displaySmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                letterSpacing: -1,
-              ),
-            ),
+        if (me.error case final error? when !me.isLoading)
+          ErrorPanel(
+            message: error is ApiException
+                ? error.message
+                : 'Terjadi kesalahan. Coba lagi.',
+            onRetry: () => ref.invalidate(meProvider),
           ),
-        ),
-        const SizedBox(height: 20),
-        Entrance(
-          order: 1,
-          child: GlassCard(
-            child: AnimatedSwitcher(
-              duration: motion(context, 320),
-              switchInCurve: Curves.easeOutBack,
-              child: KeyedSubtree(
-                key: ValueKey((status.isLoading, status.hasError)),
-                child: status.when(
-                  skipLoadingOnRefresh: false,
-                  loading: () => const Row(
-                    children: [
-                      SizedBox.square(
-                        dimension: 24,
-                        child: CircularProgressIndicator(strokeWidth: 3),
-                      ),
-                      SizedBox(width: 16),
-                      Expanded(child: Text('Memeriksa server ARTA…')),
-                    ],
-                  ),
-                  error: (error, _) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _StatusLine(
-                        icon: Icons.error_outline_rounded,
-                        color: theme.colorScheme.error,
-                        text: error is ApiException
-                            ? error.message
-                            : 'Terjadi kesalahan. Coba lagi.',
-                      ),
-                      const SizedBox(height: 16),
-                      Pressable(
-                        child: FilledButton(
-                          onPressed: () =>
-                              ref.read(serverStatusProvider.notifier).retry(),
-                          child: const Text('Coba lagi'),
-                        ),
-                      ),
-                    ],
-                  ),
-                  data: (_) => _StatusLine(
-                    icon: Icons.check_circle_outline_rounded,
-                    color: theme.colorScheme.primary,
-                    text: 'Server ARTA tersambung.',
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Entrance(
-          order: 2,
-          child: Pressable(
-            child: GlassCard(
-              onTap: () => showGlassSheet(context, (_) => const _About()),
-              child: _StatusLine(
-                icon: Icons.auto_awesome_rounded,
-                color: theme.colorScheme.tertiary,
-                text: 'Tentang & kredit',
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        // Moves to Pengaturan in F1.3.
-        Entrance(
-          order: 3,
-          child: Pressable(
-            child: GlassCard(
-              onTap: ref.read(sessionProvider.notifier).logout,
-              child: _StatusLine(
-                icon: Icons.logout_rounded,
-                color: theme.colorScheme.secondary,
-                text: user == null ? 'Keluar' : 'Keluar dari ${user.email}',
-              ),
-            ),
-          ),
-        ),
+        if (isAdmin) const _Queue(),
+        _AccountCard(connected: me.hasValue && !me.hasError),
       ],
     );
   }
 }
 
-class _About extends StatelessWidget {
-  const _About();
+class _AccountCard extends StatelessWidget {
+  const _AccountCard({required this.connected});
+
+  final bool connected;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Entrance(
-          order: 1,
-          child: Text(
-            'ARTA',
-            style: theme.textTheme.displayMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-              letterSpacing: -1.5,
-              color: theme.colorScheme.primary,
+    final text = Theme.of(context).textTheme;
+    return Panel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Akun',
+            style: text.labelMedium?.copyWith(
+              color: artaColors.onSurfaceVariant,
             ),
           ),
-        ),
-        const SizedBox(height: 8),
-        const Entrance(
-          order: 2,
-          child: Text(
-            'Huruf Figtree karya Erik Kennedy dan para pembuat Figtree, '
-            'lisensi SIL Open Font License 1.1.\n'
-            'github.com/erikdkennedy/figtree',
-          ),
-        ),
-        const SizedBox(height: 24),
-        Entrance(
-          order: 3,
-          child: Pressable(
-            child: FilledButton(
-              onPressed: () =>
-                  showLicensePage(context: context, applicationName: 'ARTA'),
-              child: const Text('Lihat semua lisensi'),
+          const SizedBox(height: 6),
+          Text('Siap dipakai', style: text.displaySmall),
+          const SizedBox(height: 6),
+          Text(
+            'Dompet dan pencatatan transaksi hadir di versi berikutnya.',
+            style: text.bodyMedium?.copyWith(
+              color: artaColors.onSurfaceVariant,
             ),
           ),
-        ),
-      ],
+          if (connected) ...[
+            const SizedBox(height: 18),
+            InfoChip(
+              icon: Icons.cloud_done_rounded,
+              label: 'Tersambung',
+              color: artaColors.tertiary,
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
 
-class _StatusLine extends StatelessWidget {
-  const _StatusLine({
-    required this.icon,
-    required this.color,
-    required this.text,
-  });
-
-  final IconData icon;
-  final Color color;
-  final String text;
+/// Only takes space when someone is waiting.
+class _Queue extends ConsumerWidget {
+  const _Queue();
 
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      DecoratedBox(
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: color.withValues(alpha: 0.16),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Icon(icon, color: color),
-        ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = Theme.of(context).textTheme;
+    final waiting =
+        ref
+            .watch(registrationsProvider)
+            .value?[AccountStatus.pending]
+            ?.length ??
+        0;
+    if (waiting == 0) return const SizedBox.shrink();
+    return Panel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Menunggu persetujuan',
+            style: text.labelMedium?.copyWith(
+              color: artaColors.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text('$waiting pendaftar', style: text.displaySmall),
+          const SizedBox(height: 20),
+          Pressable(
+            child: FilledButton(
+              onPressed: () => context.go('/pengaturan/persetujuan'),
+              child: const Text('Tinjau'),
+            ),
+          ),
+        ],
       ),
-      const SizedBox(width: 16),
-      Expanded(child: Text(text)),
-    ],
-  );
+    );
+  }
 }

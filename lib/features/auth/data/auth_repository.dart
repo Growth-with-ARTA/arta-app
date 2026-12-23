@@ -84,16 +84,10 @@ class AuthRepository {
   static AccountStatus _status(Map<String, dynamic>? json) =>
       AccountStatus.values.byName(json!['account_status'] as String);
 
-  Future<Map<String, dynamic>?> _post(
-    String path,
-    Map<String, String> body,
-  ) async {
-    try {
-      final response = await _dio.post<Object?>('/auth/$path', data: body);
-      final data = response.data;
-      return data is Map<String, dynamic> ? data : null;
-    } on DioException catch (error) {
-      throw ApiException.from(error);
-    }
-  }
+  Future<Map<String, dynamic>?> _post(String path, Map<String, String> body) =>
+      guarded(() async {
+        final response = await _dio.post<Object?>('/auth/$path', data: body);
+        final data = response.data;
+        return data is Map<String, dynamic> ? data : null;
+      });
 }

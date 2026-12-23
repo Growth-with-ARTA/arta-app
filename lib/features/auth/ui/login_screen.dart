@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/theme.dart';
 import '../state/auth_form_view_model.dart';
 import '../state/session_view_model.dart';
 import 'auth_widgets.dart';
@@ -54,10 +55,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       title: 'Masuk',
       footer: [
         TextButton(
-          onPressed: () => context.go('/lupa-password'),
-          child: const Text('Lupa password?'),
-        ),
-        TextButton(
           onPressed: () => context.go('/daftar'),
           child: const Text('Belum punya akun? Daftar'),
         ),
@@ -69,7 +66,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           child: AutofillGroup(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 16,
+              spacing: 10,
               children: [
                 EmailField(controller: _email, state: state, onChanged: edited),
                 PasswordField(
@@ -80,6 +77,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
               ],
             ),
+          ),
+        ),
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton(
+            onPressed: () => context.go('/lupa-password'),
+            style: TextButton.styleFrom(
+              foregroundColor: artaColors.onSurfaceVariant,
+            ),
+            child: const Text('Lupa password?'),
           ),
         ),
         if (state.error != null) AuthError(state.error),

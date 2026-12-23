@@ -3,10 +3,12 @@
   "short_name": "ARTA",
   "description": "Aplikasi keuangan pribadi ARTA",
   "lang": "id",
+  "id": "/",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#07080B",
-  "theme_color": "#07080B",
+  "orientation": "any",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "prefer_related_applications": false,
   "icons": [
     {

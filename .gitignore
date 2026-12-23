@@ -46,3 +46,8 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Kunci rilis tidak pernah masuk repo
+*.jks
+*.keystore
+key.properties

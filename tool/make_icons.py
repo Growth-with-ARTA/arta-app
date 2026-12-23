@@ -11,7 +11,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-TEAL = "#0B6E63"
+BLACK = "#0C0C0D"
 WHITE = "#FFFFFF"
 GOLD = "#F2B84B"
 
@@ -27,7 +27,7 @@ def icon(size, view=108.0, corner=0.0):
     big = size * SCALE
     image = Image.new("RGBA", (big, big), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
-    draw.rounded_rectangle((0, 0, big - 1, big - 1), radius=corner * big, fill=TEAL)
+    draw.rounded_rectangle((0, 0, big - 1, big - 1), radius=corner * big, fill=BLACK)
 
     unit = big / view
     offset = (108 - view) / 2
@@ -105,7 +105,7 @@ def main():
         '<?xml version="1.0" encoding="utf-8"?>\n'
         "<!-- Written by tool/make_icons.py -->\n"
         "<resources>\n"
-        f'    <color name="ic_launcher_background">{TEAL}</color>\n'
+        f'    <color name="ic_launcher_background">{BLACK}</color>\n'
         "</resources>\n"
     )
     for path, text in [

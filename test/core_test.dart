@@ -12,11 +12,10 @@ double _contrast(Color a, Color b) {
   return x > y ? x / y : y / x;
 }
 
-Color _glass(Color below) =>
-    Color.alphaBlend(Colors.white.withValues(alpha: glassFill), below);
-
-Color _lit(Color surface) =>
-    Color.alphaBlend(artaColors.primary.withValues(alpha: 0.16), surface);
+final _sheet = Color.alphaBlend(
+  artaColors.surfaceContainerHigh.withValues(alpha: sheetOpacity),
+  Color.alphaBlend(Colors.black.withValues(alpha: 0.55), artaColors.onSurface),
+);
 
 DioException _error(DioExceptionType type, {int? status, Object? data}) {
   final options = RequestOptions(path: '/x');
@@ -90,19 +89,11 @@ void main() {
       ('error on surface', c.error, c.surface),
       ('tertiary', c.onTertiary, c.tertiary),
       ('tertiaryContainer', c.onTertiaryContainer, c.tertiaryContainer),
-      // Glass: the white film over the surface and over the brightest glow.
-      ('variant on glass', c.onSurfaceVariant, _glass(c.surface)),
-      ('variant on lit glass', c.onSurfaceVariant, _glass(_lit(c.surface))),
-      ('error on lit glass', c.error, _glass(_lit(c.surface))),
+      ('error on field', c.error, c.surfaceContainerHigh),
+      ('good news on field', c.tertiary, c.surfaceContainerHigh),
+      ('error on sheet', c.error, _sheet),
       // Sheet over the dimmed white button behind it, the worst case.
-      (
-        'variant on sheet',
-        c.onSurfaceVariant,
-        Color.alphaBlend(
-          c.surfaceContainer.withValues(alpha: 0.72),
-          Color.alphaBlend(Colors.black.withValues(alpha: 0.6), c.onSurface),
-        ),
-      ),
+      ('variant on sheet', c.onSurfaceVariant, _sheet),
     ]) {
       expect(
         _contrast(foreground, background),

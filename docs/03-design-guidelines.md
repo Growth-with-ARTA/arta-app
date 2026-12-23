@@ -2,31 +2,43 @@
 
 ## Karakter
 
-Gelap penuh, glassmorphism yang elegan, dan gerak yang terasa "juicy": hidup, memantul halus, tidak lambat. Warna lain boleh muncul sebagai cahaya latar, ikon, dan grafik. Nadanya tetap terpercaya, jelas, dan menyemangati; bukan terminal trading.
+Hitam, tenang, dan nyaris satu warna. Angka dan satu tombol putih adalah yang paling terang di layar; warna hanya muncul bila membawa arti. Geraknya "juicy": hidup, halus, tidak lambat. Nadanya tetap terpercaya, jelas, dan menyemangati; bukan terminal trading.
 
-Acuan kesan dari pengelola (video, tidak disimpan di repo): latar hitam, kartu bersudut besar, angka besar dengan label kecil, lembar buram yang naik dari bawah sambil latar meredup, angka bergulir, grafik tumbuh, tombol utama pil putih, dan navigasi pil mengambang. Yang diambil kesannya, bukan tata letaknya.
+Acuan dari pengelola adalah sebuah video (tidak disimpan di repo). Warna di bawah diambil dari sampel bingkainya, lalu teks pendukungnya dicerahkan supaya lolos kontras. Yang diambil kesannya, bukan tata letaknya:
+
+- latar hitam murni, kartu abu netral **tanpa garis tepi dan tanpa cahaya warna**;
+- label kecil abu di atas angka atau judul besar;
+- satu tombol utama putih per kartu;
+- lembar buram yang mengambang sedikit dari tepi, isinya menajam sambil naik.
 
 ## Palet
 
-Hanya tema gelap. Sumbernya `lib/app/theme.dart`; ubah keduanya bersama. Kontras teks, termasuk di atas kaca, diuji di `test/core_test.dart`.
+Hanya tema gelap. Sumbernya `lib/app/theme.dart`; ubah keduanya bersama. Kontras teks, termasuk di atas lembar, diuji di `test/core_test.dart`.
 
-| Peran | Warna | Teks di atasnya | Dipakai untuk |
-|---|---|---|---|
-| Latar | `#07080B` | `#F4F6F8`, teks pendukung `#AEB7C3` | layar |
-| Primer | `#5EEAC0` (mint) | `#03261D` | pertumbuhan, pilihan aktif |
-| Sekunder | `#F2B84B` (emas) | `#2B1C00` | perhatian, koin |
-| Tersier | `#A78BFA` (ungu) | `#1E1047` | aksen, grafik |
-| Langit | `#6CB6FF` | | cahaya latar, grafik |
-| Error | `#FF8A8A` | `#3B0A0A` | kegagalan dan tindakan merusak |
+| Peran | Warna | Dipakai untuk |
+|---|---|---|
+| Latar | `#000000` | layar |
+| Kartu | `#141416` | pengelompokan |
+| Isian | `#1C1C1E` | kolom form, kotak ikon, lembar |
+| Tombol kedua | `#2C2C2E` | tombol selain yang utama, pilihan aktif |
+| Teks | `#FFFFFF` | judul, angka, isi |
+| Teks pendukung | `#A1A1A6` | label, keterangan |
+| Utama | `#FFFFFF`, teks `#0A0A0B` | tombol utama |
+| Kabar baik | `#6FD3A8` | naik, selesai, tersambung |
+| Perhatian | `#F2B84B` | antrean, tenggat, koin di logo |
+| Error | `#FF8A8A` | kegagalan dan tindakan merusak |
+| Fokus | `#4B9BF5` | cincin fokus kolom dan tombol; biru tidak dipakai untuk hal lain |
 
-Tombol utama: pil putih (`#F4F6F8`) dengan teks gelap.
+Jangan menambah cahaya latar, gradasi warna, atau garis tepi pada kartu. Itu yang membuat versi sebelumnya terasa ramai dan murah.
 
-## Kaca
+## Permukaan
 
-- Latar punya cahaya lembut mint, ungu, dan langit (`AmbientBackground`) supaya kaca terlihat.
-- Kartu (`GlassCard`): isi putih 6%, garis putih 10%, sudut 24, **tanpa blur**.
-- Blur (sigma 24) hanya untuk lembar (`showGlassSheet`) dan bar mengambang. Banyak `BackdropFilter` membuat Flutter web tersendat.
-- Lembar: sudut atas 32, ada pegangan, latar diredupkan 60%.
+Semua ada di `lib/app/surfaces.dart`.
+
+- `Panel`: kartu datar, sudut halus (superellipse) 26, jarak antar kartu 12, tepi layar 16.
+- `PanelRow`: baris daftar minimal 64 dp, seluruh baris bisa diketuk.
+- `showArtaSheet`: satu-satunya permukaan kaca. Isi `#1C1C1E` 78%, blur 28, sudut 36 di semua sisi, jarak 8 dari tepi, latar diredupkan 55%. Banyak `BackdropFilter` membuat Flutter web tersendat.
+- `quietButton` untuk tindakan kedua, `dangerButton` hanya untuk konfirmasi yang merusak.
 
 ## Gerak
 
@@ -36,10 +48,45 @@ Semua durasi lewat `motion()` di `lib/app/motion.dart`, sehingga menjadi nol bil
 |---|---|---|
 | Masuk layar (`Entrance`): memudar dan naik 16 dp, berurutan tiap 70 ms | 420 ms | `easeOutCubic` |
 | Tekan (`Pressable`): mengecil ke 0,97 lalu memantul | 90 ms turun, 320 ms lepas | `easeOutBack` |
-| Pergantian state kartu | 320 ms | `easeOutBack` |
-| Lembar naik dan turun | 380 ms, 260 ms | bawaan |
+| Lembar naik dan turun | 380 ms, 240 ms | `easeOutCubic` |
+| Isi lembar menajam (`BlurIn`) | 420 ms | `easeOutCubic` |
+| Angka bergulir (`RollingCount`) | 320 ms | `easeOutCubic` |
 
-Dipakai saat datanya sudah ada (F2 dan F4): angka bergulir per digit, batang tumbuh dari bawah, garis grafik tergambar. Gerak tidak boleh menunda angka terbaca atau menghalangi ketukan.
+Menyusul saat datanya ada (F2 dan F4): batang tumbuh dari bawah, garis grafik tergambar. Gerak tidak boleh menunda angka terbaca atau menghalangi ketukan.
+
+## Laws of UX
+
+Dipakai sebagai alasan keputusan, bukan hiasan. Sumber: [lawsofux.com](https://lawsofux.com/).
+
+| Hukum | Penerapannya di ARTA |
+|---|---|
+| Aesthetic-Usability | Satu sistem warna, sudut, dan jarak di semua layar |
+| Jakob | Pola yang sudah dikenal: tombol kembali di kiri atas, avatar membuka Pengaturan, "Lupa password?" di bawah kolomnya |
+| Fitts | Tombol utama 54 dp selebar kartu; seluruh baris dan kartu bisa diketuk; tindakan lembar ada di bawah, dekat ibu jari |
+| Hick, Choice Overload | Satu tombol putih per kartu; pilihan lain lebih redup atau di lembar |
+| Miller, Chunking | Paling banyak tiga angka ringkasan sebaris; isi dikelompokkan per kartu |
+| Common Region, Proximity | Kartu menjadi batas kelompok; di dalamnya jarak lebih rapat daripada antar kartu |
+| Von Restorff | Putih, hijau, kuning, dan merah jarang muncul, jadi langsung terlihat |
+| Doherty | Umpan balik tekan di bawah 100 ms; kerangka isi saat memuat, bukan layar kosong |
+| Goal-Gradient | Petunjuk panjang password berubah menjadi centang saat terpenuhi |
+| Peak-End | Setiap keputusan ditutup dengan kabar yang menyebut hasilnya |
+| Tesler, Postel | Aplikasi merapikan masukan (spasi di email), bukan memarahi pengguna |
+
+Saat menambah layar, isi tabel ini hanya bila keputusannya memang berubah.
+
+## Library UI
+
+Diperiksa 2026-12-24. Kesan premium datang dari token dan gerak di atas, bukan dari paket komponen.
+
+| Paket | Keputusan |
+|---|---|
+| [`skeletonizer`](https://pub.dev/packages/skeletonizer) 3.0.0 | **dipakai**: kerangka isi saat memuat, dibuat dari widget aslinya |
+| `RoundedSuperellipseBorder` (bawaan Flutter) | **dipakai**: sudut halus ala iOS tanpa paket tambahan |
+| [`fl_chart`](https://pub.dev/packages/fl_chart) 1.3.2 | calon kuat untuk grafik; diputuskan di fase yang punya data |
+| [`shadcn_ui`](https://pub.dev/packages/shadcn_ui) 0.61.2 | tidak: cocok versinya, tetapi membawa gaya sendiri yang harus dilawan |
+| [`forui`](https://pub.dev/packages/forui) 0.28.1 | tidak: butuh Flutter 3.50, proyek ini 3.47 |
+| [`liquid_glass_widgets`](https://pub.dev/packages/liquid_glass_widgets) 1.32.1 | tidak: di web jatuh ke efek yang lebih sederhana, padahal pengguna iOS memakai web |
+| `phosphor_flutter` 2.1.0 | tidak: tidak diperbarui sejak 2024 dan tidak ditandai mendukung web |
 
 ## Tipografi
 
@@ -49,8 +96,8 @@ Angka dan judul besar: bobot 700 dengan jarak huruf sedikit rapat.
 
 ## Ikon
 
-- Di aplikasi: Material Icons varian `rounded`.
-- Ikon aplikasi: huruf "A" putih yang naik seperti puncak grafik, dengan koin emas `#F2B84B` sebagai palang, di atas teal `#0B6E63`. Semua ukuran Android dan web dibuat oleh `python tool/make_icons.py` (butuh Pillow). Menunggu persetujuan pengelola.
+- Di aplikasi: Material Icons varian `rounded` yang terisi, kecil dan abu; warna hanya untuk status.
+- Ikon aplikasi: huruf "A" putih yang naik seperti puncak grafik, dengan koin emas `#F2B84B` sebagai palang, di atas hitam `#0C0C0D`. Widget `ArtaMark` menggambar bentuk yang sama. Semua ukuran Android dan web dibuat oleh `python tool/make_icons.py` (butuh Pillow). Menunggu persetujuan pengelola.
 
 ## Bahasa
 
@@ -78,7 +125,7 @@ Tambahan untuk AI: sedang menjawab, gagal dari penyedia, percakapan kosong, kuot
 ## Aksesibilitas
 
 - Di web, semantik diaktifkan saat start dengan `SemanticsBinding.instance.ensureSemantics()`.
-- Kontras teks minimal 4,5:1, dihitung terhadap warna hasil tumpukan kaca.
+- Kontras teks minimal 4,5:1, dihitung juga terhadap lembar kaca di atas tombol putih.
 - Target sentuh minimal 48 × 48 dp.
 - Teks diperbesar sampai 200% tanpa terpotong.
 - Status tidak hanya lewat warna.
@@ -90,8 +137,7 @@ Tambahan untuk AI: sedang menjawab, gagal dari penyedia, percakapan kosong, kuot
 
 | Lebar | Tata letak |
 |---|---|
-| di bawah 600 px | satu kolom; navigasi pil mengambang |
-| 600 sampai 899 px | satu kolom lebih lebar; navigasi pil mengambang |
-| 900 px ke atas | sidebar; dua kolom pada daftar dan detail |
+| di bawah 900 px | satu kolom, paling lebar 640; navigasi pil mengambang |
+| 900 px ke atas | sidebar; dua kolom pada daftar dan detail (mulai F2) |
 
 Tabel berubah menjadi daftar di layar sempit. Navigasi pil muncul setelah ada tujuan kedua.

@@ -2,18 +2,20 @@
 
 ## Struktur
 
-Rencana. Yang sudah ada di F1.2: `app/`, `core/` (config, klien API, format), `features/home`, dan `features/auth`.
+Rencana. Yang sudah ada di F1.3: `app/`, `core/` (config, klien API, format), dan `features/` `auth`, `account`, `admin`, `home`, `settings`.
 
 ```text
 lib/
   main.dart          aktifkan semantik di web
-  app/               router, tema, kaca, animasi, tata letak adaptif
+  app/               router, tema, permukaan, animasi, tata letak adaptif
   core/              config, klien API, SQLite dan outbox, penyimpanan aman, format, error
   features/
     auth/  onboarding/  home/  transactions/  accounts/
     plan/            anggaran, tujuan, berulang
     insights/        kesehatan, 50/30/20, tangga, compounding, insight AI
-    chat/  settings/ termasuk persetujuan pendaftaran untuk admin
+    account/         akun yang sedang masuk (/me)
+    admin/           persetujuan pendaftaran
+    chat/  settings/
 test/
 ```
 
@@ -39,6 +41,7 @@ Tidak ada rahasia di aplikasi. Semua yang dikompilasi bisa dibaca siapa pun.
 - Access token di memori. Refresh token di `flutter_secure_storage`. Di web penyimpanannya milik browser, jadi hindari skrip pihak ketiga.
 - `dioProvider` untuk endpoint tanpa akun, `authorizedDioProvider` untuk yang butuh akun. Permintaan yang bersamaan berbagi satu pembaruan token.
 - Tab browser berbagi refresh token, jadi token dibaca ulang dari penyimpanan sebelum dipakai. `409 refresh_conflict` berarti tab lain baru menukarnya: tunggu sebentar lalu baca lagi.
+- `/me` diperiksa ulang saat aplikasi dibuka kembali, jadi akses yang dicabut berakhir tanpa menunggu token kedaluwarsa.
 - Hanya penolakan server yang mengakhiri sesi. Tanpa koneksi, pengguna tetap masuk.
 - Tautan email memakai alamat ber-`#` bawaan Flutter web: `/#/verifikasi?token=` dan `/#/atur-ulang?token=`. Keduanya terbuka baik sedang masuk maupun tidak.
 - `allowBackup` Android dimatikan: kunci perangkat tidak ikut cadangan, jadi token cadangan tidak bisa dibaca.
@@ -58,7 +61,7 @@ API mengirim Server-Sent Events lewat `POST`. `EventSource` browser tidak bisa d
 
 ## Web
 
-- `web/_headers`: `no-cache` untuk file masuk yang namanya tetap, plus header keamanan.
+- `web/_headers`: header keamanan, termasuk CSP yang hanya mengizinkan asal sendiri dan alamat API. Kalau alamat API berubah, ubah juga di sini. Cloudflare Pages sendiri sudah meminta browser memeriksa ulang file setiap kali.
 - `manifest.json` dan ikon untuk dipasang ke layar utama.
 - Mulai F2.0: `sqlite3.wasm` dan worker `drift` ikut disajikan dari asal sendiri.
 - Tata letak lebar mulai 900 px.

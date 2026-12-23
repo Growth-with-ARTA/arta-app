@@ -122,7 +122,11 @@ class SessionViewModel extends Notifier<SessionState> {
     for (var attempt = 1; ; attempt++) {
       final token = await _store.read();
       if (token == null) {
-        if (generation == _generation) await _end();
+        // Already signed out: a late request must not wipe the reason.
+        if (generation == _generation &&
+            state.status != SessionStatus.signedOut) {
+          await _end();
+        }
         throw const ApiException('invalid_session', 'Silakan masuk lagi.');
       }
       try {

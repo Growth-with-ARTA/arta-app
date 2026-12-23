@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/surfaces.dart';
 import '../data/auth_repository.dart';
 import '../state/auth_form_view_model.dart';
 import 'auth_widgets.dart';
@@ -89,8 +90,7 @@ class _EmailLinkPageState extends ConsumerState<_EmailLinkPage> {
     if (status == null || !mounted) return;
     TextInput.finishAutofillContext();
     if (status == AccountStatus.pending) return context.go('/menunggu');
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(widget.doneMessage)));
+    showMessage(ScaffoldMessenger.of(context), widget.doneMessage);
     context.go('/masuk');
   }
 

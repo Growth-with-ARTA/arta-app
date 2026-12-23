@@ -10,7 +10,6 @@ import 'package:flutter/widgets.dart';
 
 typedef Reply = (int status, Object? json);
 
-const ready = (200, {'status': 'ok'});
 const offline = (0, null);
 
 Reply failure(
@@ -35,7 +34,28 @@ Reply session(int n) => (
   },
 );
 
-/// Answers by the last part of the path, one reply after the other; the last
+Reply me({bool admin = false}) => (
+  200,
+  {
+    'id': '1',
+    'email': 'budi@example.com',
+    'display_name': 'Budi',
+    'is_admin': admin,
+  },
+);
+
+Map<String, Object?> person(String name, String status) => {
+  'id': name,
+  'display_name': name,
+  'email': '${name.toLowerCase()}@example.com',
+  'status': status,
+  'created_at': '2026-12-24T02:15:00Z',
+  'decided_at': null,
+};
+
+Reply people(List<Map<String, Object?>> items) => (200, {'items': items});
+
+/// Answers by the last part of the path, with the query when that is listed, one reply after the other; the last
 /// one repeats. The status 0 stands for a lost connection.
 class FakeApi implements HttpClientAdapter {
   FakeApi(this.replies);
@@ -57,7 +77,8 @@ class FakeApi implements HttpClientAdapter {
   ) async {
     requests.add(options);
     await before?.call(options);
-    final queue = replies[options.uri.pathSegments.last]!;
+    final name = options.uri.pathSegments.last;
+    final queue = replies['$name?${options.uri.query}'] ?? replies[name]!;
     final (status, json) = queue.length > 1 ? queue.removeAt(0) : queue.first;
     if (status == 0) {
       throw DioException.connectionError(

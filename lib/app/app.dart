@@ -3,7 +3,6 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/auth/state/session_view_model.dart';
-import 'glass.dart';
 import 'router.dart';
 import 'theme.dart';
 
@@ -26,9 +25,11 @@ class ArtaApp extends ConsumerWidget {
           sessionProvider.select((s) => s.status == SessionStatus.loading),
         )
         ? const Material(
-            child: AmbientBackground(
-              child: Center(
-                child: CircularProgressIndicator(semanticsLabel: 'Memuat ARTA'),
+            color: Color(0xFF000000),
+            child: Center(
+              child: CircularProgressIndicator(
+                strokeWidth: 2.5,
+                semanticsLabel: 'Memuat ARTA',
               ),
             ),
           )

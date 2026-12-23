@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/admin/ui/registrations_screen.dart';
 import '../features/auth/state/session_view_model.dart';
 import '../features/auth/ui/email_link_screen.dart';
 import '../features/auth/ui/email_request_screen.dart';
@@ -9,6 +10,7 @@ import '../features/auth/ui/login_screen.dart';
 import '../features/auth/ui/pending_screen.dart';
 import '../features/auth/ui/register_screen.dart';
 import '../features/home/ui/home_screen.dart';
+import '../features/settings/ui/settings_screen.dart';
 import 'adaptive_shell.dart';
 
 /// Only for people who are not signed in.
@@ -63,7 +65,22 @@ final routerProvider = Provider<GoRouter>((ref) {
       ShellRoute(
         builder: (context, state, child) => AdaptiveShell(child: child),
         routes: [
-          GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
+          GoRoute(
+            path: '/',
+            builder: (_, _) => const HomeScreen(),
+            routes: [
+              GoRoute(
+                path: 'pengaturan',
+                builder: (_, _) => const SettingsScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'persetujuan',
+                    builder: (_, _) => const RegistrationsScreen(),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ],
       ),
     ],

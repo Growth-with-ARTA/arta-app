@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 /// Zero when the system asks for reduced motion.
@@ -57,6 +59,60 @@ class _PressableState extends State<Pressable> {
       duration: motion(context, _down ? 90 : 320),
       curve: _down ? Curves.easeOut : Curves.easeOutBack,
       child: widget.child,
+    ),
+  );
+}
+
+/// Comes into focus: the content of a sheet sharpens while the sheet rises.
+class BlurIn extends StatelessWidget {
+  const BlurIn({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(begin: 0, end: 1),
+    duration: motion(context, 420),
+    curve: const Interval(0.2, 1, curve: Curves.easeOutCubic),
+    builder: (context, t, child) => Opacity(
+      opacity: t,
+      child: ImageFiltered(
+        enabled: t < 1,
+        imageFilter: ImageFilter.blur(
+          sigmaX: 10 * (1 - t),
+          sigmaY: 10 * (1 - t),
+        ),
+        child: child,
+      ),
+    ),
+    child: child,
+  );
+}
+
+/// Rolls to the next value when a count changes.
+class RollingCount extends StatelessWidget {
+  const RollingCount(this.value, {super.key, this.style});
+
+  final int value;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => ClipRect(
+    child: AnimatedSwitcher(
+      duration: motion(context, 320),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      transitionBuilder: (child, animation) => FadeTransition(
+        opacity: animation,
+        child: SlideTransition(
+          position: Tween(
+            begin: Offset(0, child.key == ValueKey(value) ? 0.6 : -0.6),
+            end: Offset.zero,
+          ).animate(animation),
+          child: child,
+        ),
+      ),
+      child: Text('$value', key: ValueKey(value), style: style),
     ),
   );
 }

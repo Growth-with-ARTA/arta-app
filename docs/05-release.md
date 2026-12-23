@@ -16,15 +16,32 @@ keytool -genkeypair -v -keystore "$HOME\arta-release\arta-release.jks" -alias ar
 
 `keytool` ada di JDK bawaan Android Studio. `-dname` penting: isinya tertanam di sertifikat setiap APK dan bisa dibaca siapa pun, jadi jangan diisi nama pribadi.
 
-Isi `android/key.properties` (masuk `.gitignore`), lalu:
+Isi `android/key.properties` (masuk `.gitignore`):
+
+```properties
+storeFile=C:/lokasi/arta-release/arta-release.jks
+storePassword=...
+keyAlias=arta
+keyPassword=...
+```
+
+Lalu, untuk mencoba di HP sendiri:
 
 ```powershell
 flutter build apk --release --target-platform android-arm64 --dart-define=APP_ENV=production --dart-define=API_BASE_URL=https://arta.191.222.34.92.sslip.io/api/v1
 ```
 
-Perintah itu untuk mencoba di HP sendiri. **Rilis untuk orang lain dibuat GitHub Actions** saat tag `v*` didorong: workflow membangun APK, menandatanganinya, dan membuat GitHub Release dengan `GITHUB_TOKEN`, sehingga pembuat rilis tampil sebagai `github-actions`, bukan akun pribadi. Jangan membuat rilis dengan tangan atau lewat `gh` dari akun pribadi.
+Tanpa `key.properties`, APK yang dihasilkan tidak bertanda tangan dan tidak bisa dipasang. Itu disengaja: aplikasi yang ditandatangani kunci debug tidak bisa diperbarui dengan kunci asli.
 
-Secret repo yang dibutuhkan: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_PASSWORD`. Naikkan `version` di `pubspec.yaml` setiap rilis. Pemasang harus mengizinkan instalasi dari sumber tersebut.
+**Rilis untuk orang lain dibuat GitHub Actions** (`.github/workflows/release.yml`) saat tag `v*` didorong. Workflow memeriksa secret dan versi, menjalankan tes, membangun dan menandatangani APK, lalu membuat GitHub Release dengan `GITHUB_TOKEN`, sehingga pembuat rilis tampil sebagai `github-actions`, bukan akun pribadi. Jangan membuat rilis dengan tangan atau lewat `gh` dari akun pribadi.
+
+Secret repo yang dibutuhkan, diisi sendiri oleh pengelola: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_PASSWORD`. Perintah ini menyalin isi pertama ke clipboard:
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\arta-release\arta-release.jks")) | Set-Clipboard
+```
+
+Naikkan `version` di `pubspec.yaml` setiap rilis, termasuk angka setelah `+`; tag harus sama (`version: 0.1.0+1` berarti tag `v0.1.0`). Pemasang harus mengizinkan instalasi dari sumber tersebut.
 
 ## Web (Cloudflare Pages)
 

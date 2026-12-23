@@ -1,16 +1,39 @@
+import 'dart:async';
+
+import 'package:arta/app/router.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
 
-final _notReady = failure(503, 'not_ready', 'Database belum siap.');
-
-FakeApi _api(List<Reply> health) => FakeApi({
+FakeApi _api(Map<String, List<Reply>> replies) => FakeApi({
   'refresh': [session(1)],
-  'ready': health,
+  'me': [me()],
+  ...replies,
 });
 
-Widget _app(FakeApi api) => artaWith(api, MemoryTokenStore('refresh-0'));
+FakeApi _adminApi([Map<String, List<Reply>> replies = const {}]) => _api({
+  'me': [me(admin: true)],
+  'registrations?status=pending': [
+    people([person('Ada', 'pending'), person('Bima', 'pending')]),
+  ],
+  'registrations?status=active': [
+    people([person('Citra', 'active')]),
+  ],
+  'registrations?status=rejected': [people([])],
+  ...replies,
+});
+
+Future<void> _open(WidgetTester tester, FakeApi api, [String? path]) async {
+  await tester.pumpWidget(artaWith(api, MemoryTokenStore('refresh-0')));
+  await tester.pumpAndSettle();
+  if (path == null) return;
+  ProviderScope.containerOf(tester.element(find.byType(Scaffold).first))
+      .read(routerProvider)
+      .go(path);
+  await tester.pumpAndSettle();
+}
 
 void _setWidth(WidgetTester tester, double width) {
   tester.view.devicePixelRatio = 1;
@@ -18,42 +41,158 @@ void _setWidth(WidgetTester tester, double width) {
   addTearDown(tester.view.reset);
 }
 
-void main() {
-  testWidgets('shows loading, then connected', (tester) async {
-    final api = _api([ready]);
-    await tester.pumpWidget(_app(api));
-    expect(find.bySemanticsLabel('Memuat ARTA'), findsOneWidget);
-    await tester.pump();
-    await tester.pump();
-    expect(find.text('Memeriksa server ARTA…'), findsOneWidget);
+Future<void> _tap(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
 
+const _approvals = '/pengaturan/persetujuan';
+
+void main() {
+  testWidgets('shows loading, then the account', (tester) async {
+    final api = _api({});
+    await tester.pumpWidget(artaWith(api, MemoryTokenStore('refresh-0')));
+    expect(find.bySemanticsLabel('Memuat ARTA'), findsOneWidget);
     await tester.pumpAndSettle();
-    expect(find.text('Server ARTA tersambung.'), findsOneWidget);
-    expect(
-      api.to('ready').single.uri.toString(),
-      'http://api.test/health/ready',
-    );
+    expect(find.text('Halo, Budi'), findsOneWidget);
+    expect(find.text('Tersambung'), findsOneWidget);
+    expect(api.to('me').single.headers['Authorization'], 'Bearer access-1');
+    expect(api.to('registrations'), isEmpty);
   });
 
   testWidgets('shows the API message and can retry', (tester) async {
-    await tester.pumpWidget(_app(_api([_notReady, ready])));
-    await tester.pumpAndSettle();
-    expect(find.text('Database belum siap.'), findsOneWidget);
+    final failed = failure(500, 'internal_error', 'Server sedang bermasalah.');
+    await _open(
+      tester,
+      _api({
+        'me': [failed, me()],
+      }),
+    );
+    expect(find.text('Server sedang bermasalah.'), findsOneWidget);
+    expect(find.text('Tersambung'), findsNothing);
 
-    await tester.tap(find.text('Coba lagi'));
-    await tester.pumpAndSettle();
-    expect(find.text('Server ARTA tersambung.'), findsOneWidget);
+    await _tap(tester, find.text('Coba lagi'));
+    expect(find.text('Tersambung'), findsOneWidget);
   });
 
-  testWidgets('opens the glass sheet with the font credit', (tester) async {
+  testWidgets('only the admin sees the approvals', (tester) async {
+    await _open(tester, _api({}), '/pengaturan');
+    expect(find.text('budi@example.com'), findsOneWidget);
+    expect(find.text('Persetujuan pendaftaran'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+
+    await _open(tester, _adminApi());
+    expect(find.text('2 pendaftar'), findsOneWidget);
+    await _tap(tester, find.byTooltip('Pengaturan'));
+    expect(find.bySemanticsLabel(RegExp('2 menunggu')), findsOneWidget);
+    await _tap(tester, find.text('Persetujuan pendaftaran'));
+    expect(find.text('Pendaftaran'), findsOneWidget);
+  });
+
+  testWidgets('approves someone in the queue', (tester) async {
+    final api = _adminApi({
+      'approve': [
+        failure(500, 'internal_error', 'Coba lagi nanti.'),
+        (200, person('Ada', 'active')),
+      ],
+    });
+    await _open(tester, api, _approvals);
+    await _tap(tester, find.text('Ada'));
+    await _tap(tester, find.text('Setujui'));
+    expect(find.text('Coba lagi nanti.'), findsOneWidget);
+
+    await _tap(tester, find.text('Setujui'));
+    expect(api.to('approve').last.uri.path, endsWith('/Ada/approve'));
+    expect(find.textContaining('Ada bisa masuk'), findsOneWidget);
+    expect(find.text('Bima'), findsOneWidget);
+    expect(find.text('Ada'), findsNothing);
+    expect(find.bySemanticsLabel('Menunggu, 1 akun'), findsOneWidget);
+
+    await _tap(tester, find.text('Aktif'));
+    expect(find.text('Ada'), findsOneWidget);
+    expect(find.text('Citra'), findsOneWidget);
+  });
+
+  testWidgets('asks once more before taking access away', (tester) async {
+    final api = _adminApi({
+      'reject': [(200, person('Citra', 'rejected'))],
+    });
+    await _open(tester, api, _approvals);
+    await _tap(tester, find.text('Aktif'));
+    await _tap(tester, find.text('Citra'));
+    await _tap(tester, find.text('Cabut akses'));
+    expect(find.text('Cabut akses Citra?'), findsOneWidget);
+    expect(api.to('reject'), isEmpty);
+
+    await _tap(tester, find.text('Batal'));
+    await _tap(tester, find.text('Cabut akses'));
+    await _tap(tester, find.text('Ya, cabut akses'));
+    expect(api.to('reject'), hasLength(1));
+    expect(find.text('Belum ada akun yang disetujui.'), findsOneWidget);
+    await _tap(tester, find.text('Ditolak'));
+    expect(find.text('Citra'), findsOneWidget);
+  });
+
+  testWidgets('the approvals show loading, empty and error', (tester) async {
+    final api = _adminApi({
+      'registrations?status=pending': [
+        failure(404, 'not_found', 'Alamat tidak ditemukan.'),
+        people([]),
+      ],
+    });
+    await _open(tester, api, _approvals);
+    expect(find.text('Alamat tidak ditemukan.'), findsOneWidget);
+    final answer = Completer<void>();
+    api.before = (_) => answer.future;
+    await tester.tap(find.text('Coba lagi'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.bySemanticsLabel('Memuat pendaftar'), findsOneWidget);
+    answer.complete();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Tidak ada yang menunggu'), findsOneWidget);
+  });
+
+  testWidgets('losing access signs out at the next request', (tester) async {
+    final gone = failure(401, 'invalid_session', 'Sesi Anda berakhir.');
+    await _open(
+      tester,
+      _api({
+        'refresh': [session(1), gone],
+        'me': [gone],
+      }),
+    );
+    expect(find.widgetWithText(FilledButton, 'Masuk'), findsOneWidget);
+    expect(find.text('Sesi Anda berakhir.'), findsOneWidget);
+  });
+
+  testWidgets('coming back to the app checks the access again', (tester) async {
+    final gone = failure(401, 'invalid_session', 'Sesi Anda berakhir.');
+    await _open(
+      tester,
+      _api({
+        'refresh': [session(1), gone],
+        'me': [me(), gone],
+      }),
+    );
+    expect(find.text('Halo, Budi'), findsOneWidget);
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('Sesi Anda berakhir.'), findsOneWidget);
+  });
+
+  testWidgets('opens the sheet with the font credit', (tester) async {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-    await tester.pumpWidget(_app(_api([ready])));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Tentang & kredit'));
-    await tester.pumpAndSettle();
+    await _open(tester, _api({}), '/pengaturan');
+    await _tap(tester, find.text('Tentang & kredit'));
     expect(find.textContaining('Figtree'), findsOneWidget);
     expect(find.text('Lihat semua lisensi'), findsOneWidget);
   });
@@ -65,8 +204,7 @@ void main() {
       (1200.0, true),
     ]) {
       _setWidth(tester, width);
-      await tester.pumpWidget(_app(_api([ready])));
-      await tester.pumpAndSettle();
+      await _open(tester, _api({}));
       expect(
         find.widgetWithText(ListTile, 'Beranda'),
         sidebar ? findsOneWidget : findsNothing,
@@ -84,12 +222,30 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-    await tester.pumpWidget(_app(_api([_notReady])));
-    await tester.pumpAndSettle();
+    Future<void> check(String what) async {
+      expect(tester.takeException(), isNull, reason: what);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    }
 
-    expect(tester.takeException(), isNull);
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    for (final path in ['/', '/pengaturan', _approvals]) {
+      await _open(tester, _adminApi(), path);
+      await check(path);
+      if (path == _approvals) {
+        await tester.scrollUntilVisible(find.text('Ada'), 200);
+        await check('$path, scrolled');
+        await _tap(tester, find.text('Ada'));
+        await check('sheet');
+      }
+      await tester.pumpWidget(const SizedBox());
+    }
+    await _open(
+      tester,
+      _api({
+        'me': [offline],
+      }),
+    );
+    await check('offline');
     handle.dispose();
   });
 }

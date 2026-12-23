@@ -47,3 +47,12 @@ class ApiException implements Exception {
   @override
   String toString() => 'ApiException($code)';
 }
+
+/// Runs [call] and turns what Dio throws into an [ApiException].
+Future<T> guarded<T>(Future<T> Function() call) async {
+  try {
+    return await call();
+  } on DioException catch (error) {
+    throw ApiException.from(error);
+  }
+}

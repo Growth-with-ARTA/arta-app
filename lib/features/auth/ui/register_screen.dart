@@ -61,7 +61,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           child: AutofillGroup(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 16,
+              spacing: 10,
               children: [
                 NameField(controller: _name, state: state, onChanged: edited),
                 EmailField(controller: _email, state: state, onChanged: edited),
