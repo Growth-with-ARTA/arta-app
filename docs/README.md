@@ -14,5 +14,7 @@ Sumber utama produk, rumus, data, dan API ada di [arta-api/docs](https://github.
 |---|---|
 | [0001](adr/0001-platform-android-dan-web.md) | Android dan web; iOS lewat PWA |
 | [0002](adr/0002-state-dan-jaringan.md) | Riverpod, go_router, Dio |
-| [0003](adr/0003-online-dulu.md) | Online dulu, kirim idempoten |
+| [0003](adr/0003-online-dulu.md) | Online dulu (digantikan 0005) |
 | [0004](adr/0004-distribusi.md) | APK lewat GitHub Releases, web lewat Pages |
+| [0005](adr/0005-offline-first-sqlite.md) | Offline-first dengan SQLite |
+| [0006](adr/0006-mvvm-riverpod.md) | MVVM dengan Riverpod |

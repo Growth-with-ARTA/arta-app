@@ -2,11 +2,13 @@
 
 ## Struktur
 
+Rencana. Yang sudah ada di F1.1: `app/`, `core/` (config, klien API, format), dan `features/home`.
+
 ```text
 lib/
   main.dart          aktifkan semantik di web
-  app/               router, tema, tata letak adaptif
-  core/              config, klien API, penyimpanan aman, format uang dan tanggal, error
+  app/               router, tema, kaca, animasi, tata letak adaptif
+  core/              config, klien API, SQLite dan outbox, penyimpanan aman, format, error
   features/
     auth/  onboarding/  home/  transactions/  accounts/
     plan/            anggaran, tujuan, berulang
@@ -15,15 +17,19 @@ lib/
 test/
 ```
 
-Tiap fitur: `data` (panggilan API dan model), `state` (provider Riverpod), `ui`.
+Pola MVVM ([ADR 0006](adr/0006-mvvm-riverpod.md)). Tiap fitur: `data` (model dan repository), `state` (ViewModel: `Notifier` Riverpod), `ui` (View).
 
-## Konfigurasi
+Kontrak API dibaca dari Swagger di `/docs` API sebelum layar dibuat.
+
+## Konfigurasi dan dev server
+
+Pengembangan **selalu lewat dev server web**. Jangan menjalankan emulator, simulator, atau virtual device.
 
 ```powershell
-flutter run --dart-define=APP_ENV=development --dart-define=API_BASE_URL=http://127.0.0.1:8080/api/v1
+flutter run -d web-server --web-hostname localhost --web-port 8081 --no-web-resources-cdn
 ```
 
-Di emulator Android, API lokal beralamat `10.0.2.2`, bukan `127.0.0.1`.
+`APP_ENV` dan `API_BASE_URL` diisi lewat `--dart-define`; bawaannya cocok untuk API lokal.
 
 Tidak ada rahasia di aplikasi. Semua yang dikompilasi bisa dibaca siapa pun.
 
@@ -33,9 +39,9 @@ Tidak ada rahasia di aplikasi. Semua yang dikompilasi bisa dibaca siapa pun.
 - Access token di memori. Refresh token di `flutter_secure_storage`. Di web penyimpanannya milik browser, jadi hindari skrip pihak ketiga.
 - Error API (`code`, `message`, `fields`) dipetakan ke pesan Indonesia dan validasi form.
 
-## Kirim yang aman diulang
+## Offline-first
 
-UUID transaksi dibuat di aplikasi sebelum `POST`. Bila jaringan putus, coba lagi dengan UUID yang sama; server tidak menggandakan. MVP tetap butuh koneksi untuk menyimpan ([ADR 0003](adr/0003-online-dulu.md)).
+SQLite (`drift`) adalah sumber data layar; API menyegarkannya. Tulisan masuk ke outbox dengan UUID buatan aplikasi, sehingga aman dikirim ulang ([ADR 0005](adr/0005-offline-first-sqlite.md)). Dibangun mulai F2.0.
 
 ## Uang
 
@@ -49,12 +55,14 @@ API mengirim Server-Sent Events lewat `POST`. `EventSource` browser tidak bisa d
 
 - `web/_headers`: `no-cache` untuk file masuk yang namanya tetap, plus header keamanan.
 - `manifest.json` dan ikon untuk dipasang ke layar utama.
+- Mulai F2.0: `sqlite3.wasm` dan worker `drift` ikut disajikan dari asal sendiri.
 - Tata letak lebar mulai 900 px.
 
 ## Pengujian
 
 - Unit: format uang, pemetaan error, logika form (termasuk admin dipotong dari nominal).
 - Widget: form transaksi, state kosong dan error, label semantik.
-- Manual tiap rilis: HP Android, Chrome desktop, Safari iOS.
+- Harian: dev server web di lebar HP, tablet, dan desktop.
+- Manual tiap rilis: HP Android sungguhan, Chrome desktop, Safari iOS.
 
 Paket grafik dipilih di F4.0. Notifikasi pengingat di Android (`flutter_local_notifications`) masuk F3.0.

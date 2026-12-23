@@ -1,6 +1,6 @@
 # ADR 0003: Online dulu
 
-Status: diterima, 2026-12-23
+Status: digantikan oleh [ADR 0005](0005-offline-first-sqlite.md), 2026-12-24
 
 ## Konteks
 

@@ -2,13 +2,29 @@
 
 Aplikasi ARTA untuk Android dan web: catat uang secara manual, lihat ke mana perginya, susun rencana, dan tanya AI berdasarkan data Anda sendiri. Di iOS dipakai lewat web yang dipasang ke layar utama.
 
-**Status (2026-12-23):** dokumentasi selesai, belum ada kode. Mulai dari [HANDOFF.md](HANDOFF.md).
+**Status (2026-12-24):** kerangka aplikasi (F1.1): Beranda hanya menunjukkan apakah API tersambung, dengan tema gelap kaca. Mulai dari [HANDOFF.md](HANDOFF.md).
 
 Backend, aturan bisnis, dan API: [arta-api](https://github.com/Growth-with-ARTA/arta-api)
 
 ## Stack
 
-Flutter · Riverpod · go_router · Dio · flutter_secure_storage · Cloudflare Pages
+Flutter · Riverpod (MVVM) · go_router · Dio · Cloudflare Pages. Menyusul: SQLite (`drift`) untuk offline-first, `flutter_secure_storage` untuk token.
+
+## Menjalankan lokal
+
+Butuh Flutter 3.47 dan [API lokal](https://github.com/Growth-with-ARTA/arta-api#menjalankan-lokal) di port 8080.
+
+Selalu lewat dev server web; jangan menjalankan emulator atau virtual device. Port 8081 sudah diizinkan oleh `WEB_ORIGINS` bawaan API.
+
+```powershell
+flutter run -d web-server --web-hostname localhost --web-port 8081 --no-web-resources-cdn
+```
+
+Lalu buka `http://localhost:8081`.
+
+## Kredit
+
+Huruf [Figtree](https://github.com/erikdkennedy/figtree) © 2022 The Figtree Project Authors (Erik Kennedy), [SIL Open Font License 1.1](assets/fonts/OFL.txt).
 
 ## Dokumen
 

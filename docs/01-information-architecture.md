@@ -4,7 +4,7 @@
 
 | Lebar layar | Navigasi |
 |---|---|
-| di bawah 900 px | Tab bawah: **Beranda, Transaksi, Rencana, Wawasan, Tanya**. Tombol **Catat** mengambang di atas tab. Dompet dibuka dari Beranda, Pengaturan dari avatar |
+| di bawah 900 px | Pil kaca mengambang di bawah: **Beranda, Transaksi, Rencana, Wawasan, Tanya**. Tombol **Catat** mengambang di atas tab. Dompet dibuka dari Beranda, Pengaturan dari avatar |
 | 900 px ke atas | Sidebar: Beranda, Transaksi, Dompet, Rencana, Wawasan, Tanya ARTA, Pengaturan. Tombol Catat di atas |
 
 Halaman awal setelah masuk: Beranda. Tanya ARTA adalah tab penuh, bukan tombol melayang. Tidak ada pusat notifikasi di MVP; pengingat (jatuh tempo, cocokkan saldo) tampil di Beranda. Menu **Persetujuan pendaftaran** muncul di Pengaturan hanya bila `/me` menyatakan `is_admin`, dengan jumlah antrean sebagai penanda.
@@ -44,7 +44,7 @@ Endpoint ditulis tanpa awalan `/api/v1`. Tabel ada di [model data](https://githu
 | Pengaturan | Sesi | `/auth/sessions` | `refresh_tokens` | F2.4 |
 | Pengaturan | Ekspor data; Hapus akun | `GET /me/export`, `DELETE /me` | semua | F2.4 |
 | Pengaturan | Kebijakan privasi | statis | | F2.4 |
-| Pengaturan | Tentang: atribusi 7 Tangga, disclaimer | statis | | F4.2 |
+| Pengaturan | Tentang: kredit Figtree (sementara di Beranda sejak F1.1), atribusi 7 Tangga, disclaimer | statis | | F4.2 |
 | Pengaturan | Privasi dan AI | `PUT /me/ai-consent` | `users` | F5.0 |
 
 Aturan navigasi: aksi utama mudah ditemukan; kembali ke konteks sebelumnya; halaman detail menyebut periodenya; fitur yang belum ada tidak ditampilkan.

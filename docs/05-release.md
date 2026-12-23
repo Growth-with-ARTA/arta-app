@@ -29,7 +29,7 @@ Secret repo yang dibutuhkan: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWO
 ## Web (Cloudflare Pages)
 
 ```powershell
-flutter build web --release --dart-define=APP_ENV=production --dart-define=API_BASE_URL=https://arta.191.222.34.92.sslip.io/api/v1 --output build/pages
+flutter build web --release --no-web-resources-cdn --dart-define=APP_ENV=production --dart-define=API_BASE_URL=https://arta.191.222.34.92.sslip.io/api/v1 --output build/pages
 ```
 
 ```powershell
@@ -37,6 +37,8 @@ npx wrangler pages deploy build/pages --project-name arta-finance --branch main
 ```
 
 `arta-finance` hanya usulan nama; cek ketersediaannya. Setelah deploy pertama, tambahkan alamat `pages.dev`-nya ke `WEB_ORIGINS` dan `WEB_BASE_URL` di API. Tautan verifikasi email mengarah ke sana.
+
+`--no-web-resources-cdn` membuat CanvasKit disajikan dari Pages sendiri, bukan dari CDN Google.
 
 ## iOS
 

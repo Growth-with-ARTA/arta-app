@@ -18,7 +18,7 @@ Onboarding pendek. Status keluarga, dana darurat, dan persetujuan AI diminta saa
 Catat → nominal (keypad langsung terbuka) → kategori → Simpan
 ```
 
-Dompet terakhir dipakai sebagai default. Tanggal default sekarang. Catatan dan merchant opsional. Setelah simpan muncul "Tersimpan" dengan tombol **Urungkan**; tidak ada layar review.
+Dompet terakhir dipakai sebagai default. Tanggal default sekarang. Catatan dan merchant opsional. Setelah simpan muncul "Tersimpan" dengan tombol **Urungkan**; tidak ada layar review. Tanpa koneksi alurnya sama: transaksi tersimpan di perangkat bertanda "menunggu sinkron" dan terkirim sendiri nanti.
 
 ## C. Transfer dengan admin
 
@@ -27,13 +27,15 @@ Catat → Transfer → dari dompet → ke dompet → nominal
 → biaya admin (opsional) → sakelar "admin dipotong dari nominal" → Simpan
 ```
 
-Sebelum simpan selalu tampil pratinjau: "Keluar dari BRI Rp101.000, masuk ke GoPay Rp100.000".
+Sebelum simpan selalu tampil pratinjau: "Keluar dari BRI Rp101.000, masuk ke GoPay Rp100.000". Tanpa koneksi sama seperti alur B.
 
 ## D. Cocokkan saldo
 
 ```text
 Dompet → Cocokkan saldo → isi saldo asli → lihat selisih → Simpan
 ```
+
+Alur ini butuh koneksi dan semua catatan sudah terkirim, karena selisihnya dihitung server.
 
 Bila selisih negatif, tawarkan "catat rinciannya sekarang" atau "biarkan sebagai belum tercatat". Beranda mengingatkan bila ada dompet yang belum dicocokkan pada periode ini.
 
@@ -100,6 +102,12 @@ Sebelum pertama kali: layar persetujuan. Saat gagal: tombol coba lagi. Saat kuot
 
 ```text
 Wawasan → Insight → pilih periode → temuan, penafsiran, saran, batasan
+```
+
+## Keluar
+
+```text
+Pengaturan → Keluar → (bila ada yang belum terkirim: peringatan) → konfirmasi → data lokal dihapus
 ```
 
 ## M. Hapus akun
