@@ -63,7 +63,9 @@ flutter build web --release --no-web-resources-cdn --dart-define=APP_ENV=product
 npx wrangler pages deploy build/pages --project-name growth-with-arta --branch main
 ```
 
-`growth-with-arta` masih bebas pada 2026-12-24 (`arta-finance` sudah dipakai pihak lain). Setelah deploy pertama, tambahkan alamat `pages.dev`-nya ke `WEB_ORIGINS` dan `WEB_BASE_URL` di API. Tautan verifikasi email mengarah ke sana.
+Alamatnya `https://growth-with-arta.pages.dev`, sama dengan `WEB_ORIGINS` dan `WEB_BASE_URL` di API; tautan verifikasi email mengarah ke sana.
+
+> **Jangan memakai `wrangler deploy` atau alamat `workers.dev`.** Alamat itu memuat nama akun pribadi. Wrangler versi baru mengalihkan `pages project create` ke Workers kecuali diberi `--force`; proyek yang sudah ada tidak terpengaruh.
 
 `--no-web-resources-cdn` membuat CanvasKit disajikan dari Pages sendiri, bukan dari CDN Google.
 

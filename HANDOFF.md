@@ -10,7 +10,7 @@ Terakhir diperbarui: 2026-12-24.
 - F1.3: Beranda dasar, Akun, dan Setujui pengguna baru. Persetujuan hanya ada di Akun, tidak di Beranda, atas permintaan pengelola. Diuji di browser pada lebar HP dan desktop: setujui, masuk, lalu cabut akses saat pengguna sedang masuk.
 - Tampilan dirombak 2026-12-24 atas permintaan pengelola, dengan warna yang diambil langsung dari video acuan. Aturannya di [panduan desain](docs/03-design-guidelines.md), termasuk Laws of UX dan hasil riset library UI.
 - 2026-12-24: pengelola menyetujui arah tampilannya dan meminta kaca yang lebih kuat, logo baru, dan pembukaan beranimasi. Ketiganya sudah dibuat; logonya gunungan yang terbaca sebagai "A" ([panduan desain](docs/03-design-guidelines.md#logo)), disetujui di hari yang sama. Pembukaannya lalu dibuat lebih dramatis (2,6 detik, bisa dilewati dengan ketukan) dan disetujui.
-- F1.4 **disiapkan, belum dirilis**: workflow `release.yml`, penandatanganan APK, `web/_headers`, dan manifest.
+- F1.4 **berjalan**: web tayang di `https://growth-with-arta.pages.dev` (2026-12-24), secret penandatanganan sudah ada, APK menunggu API terpasang. Sudah siap: workflow `release.yml`, penandatanganan APK, `web/_headers`, dan manifest.
 - SQLite offline-first sudah disepakati ([ADR 0005](docs/adr/0005-offline-first-sqlite.md)), belum dibangun (F2.0).
 - Pengembangan hanya lewat dev server web, tanpa virtual device.
 - Navigasi pil mengambang belum ada; ditambahkan bersama tab kedua di F2.0. Akun dibuka dari avatar.
