@@ -2,6 +2,11 @@
 
 Terakhir diperbarui: 2026-12-24.
 
+## Ringkas
+
+- Rilis terbaru `v0.4.0` (F1.0 sampai F4.0): web, [APK](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.4.0), dan terpasang di Samsung A35. Tidak ada kode yang belum di-commit atau belum dirilis.
+- Berikutnya **F4.1 50/30/20**, setelah API-nya ada. Layarnya masuk ke tab Wawasan (`lib/features/insights/`), menggantikan barisnya di kartu "Segera hadir". Ini fase pertama yang mungkin butuh grafik (`fl_chart`, belum dipasang).
+
 ## Posisi sekarang
 
 - Dokumen aplikasi ada di `docs/`.
@@ -17,19 +22,22 @@ Terakhir diperbarui: 2026-12-24.
 - `v0.2.0` (F2.0 sampai F2.2) **dirilis 2026-12-24**: web dan [APK](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.2.0).
 - F2.3 **selesai** (2026-12-24): Beranda lengkap, tata letak seimbang, dan web yang lebih ringan (WebAssembly, latar digambar sekali, berkas disimpan browser). Butuh API dengan `/overview`.
 - `v0.3.0` (F2.3) **dirilis 2026-12-24**: web dan [APK](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.3.0). Di Samsung A35 diperbarui langsung dari `v0.1.0`: sesi lama tetap masuk, data tersinkron, dan kembali dari latar belakang normal. Belum ada transaksi yang dicatat di sana.
-- F2.4 **selesai di kode dan diuji lokal** (2026-12-24), belum dirilis: Perangkat, Unduh data, Hapus akun, dan Kebijakan privasi. Butuh API dengan `/auth/sessions` dan `/me/export`. `AppConfig.contactEmail` masih kosong dan harus diisi sebelum rilis. Dicoba di Chrome pada build rilis, sampai file terunduh dan akun fiktif terhapus; APK baru dibangun, belum dipasang di HP. Uji itu menemukan bahwa Flutter memakai ulang daftar plugin web dari cache, jadi `tool/build_web.py` sekarang membersihkannya. Pakai skrip itu untuk rilis, dan coba fitur yang memakai paket baru di build rilis, karena server debug tidak menunjukkannya.
-- F3.0 **selesai di kode dan diuji lokal** (2026-12-24), belum dirilis: tab Rencana dengan transaksi berulang, jatuh tempo di Beranda, dan pengingat Android. Butuh API dengan `/recurring` (migrasi 6). Basis data lokal naik ke skema 2, yang menarik ulang semua data sekali.
+- F2.4 **selesai** (2026-12-24): Perangkat, Unduh data, Hapus akun, dan Kebijakan privasi. Dicoba di Chrome pada build rilis, sampai file terunduh dan akun fiktif terhapus. Uji itu menemukan bahwa Flutter memakai ulang daftar plugin web dari cache, jadi `tool/build_web.py` sekarang membersihkannya. Pakai skrip itu untuk rilis, dan coba fitur yang memakai paket baru di build rilis, karena server debug tidak menunjukkannya.
+- F3.0 **selesai** (2026-12-24): tab Rencana dengan transaksi berulang, jatuh tempo di Beranda, dan pengingat Android. Basis data lokal naik ke skema 2, yang menarik ulang semua data sekali.
 - Di hari yang sama, atas permintaan pengelola: sidebar yang bisa ditutup, navigasi HP hanya ikon dengan semua menu, kartu tiga dimensi di Beranda, dan Cek pembaruan di Akun.
-- F3.1 dan F3.2 **selesai di kode dan diuji lokal** (2026-12-24), belum dirilis: anggaran, tujuan, dan dana darurat di tab Rencana, serta anggaran yang terlampaui di Beranda. Butuh API dengan migrasi 7 dan 8. Basis data lokal naik ke skema 3. Mengubah urutan tujuan dan pertanyaan dana darurat butuh koneksi; sisanya bisa offline.
-- F4.0 **selesai di kode dan diuji lokal** (2026-12-24), belum dirilis: empat indikator di Wawasan. Bersamanya, atas permintaan pengelola: data diri di Profil dan onboarding, sapaan "Halo, Mas Budi" dengan nama depan, harga dolar, emas, dan bitcoin di Beranda, serta tombol Catat pindah dari tengah navigasi ke Transaksi. Butuh API dengan migrasi 9. Belum dipasang di HP.
+- F3.1 dan F3.2 **selesai** (2026-12-24): anggaran, tujuan, dan dana darurat di tab Rencana, serta anggaran yang terlampaui di Beranda. Basis data lokal naik ke skema 3. Mengubah urutan tujuan dan pertanyaan dana darurat butuh koneksi; sisanya bisa offline.
+- F4.0 **selesai** (2026-12-24): empat indikator di Wawasan. Bersamanya, atas permintaan pengelola: data diri di Profil dan onboarding, sapaan "Halo, Mas Budi" dengan nama depan, harga dolar, emas, dan bitcoin di Beranda, serta tombol Catat pindah dari tengah navigasi ke Transaksi.
+- `v0.4.0` (F2.4 sampai F4.0) **dirilis 2026-12-24**: web dan [APK](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.4.0). Butuh API `v0.4.0`. Di Samsung A35 diperbarui dengan APK dari rilis itu: sesi lama tetap masuk, dan server menjawab 200 untuk sinkron, ringkasan, serta indikator. Layar barunya di HP belum dilihat.
 - Panel browser di dalam aplikasi lain bisa menolak shared worker, sehingga build produksi menampilkan "Penyimpanan di perangkat ini tidak bisa dibuka". Uji build produksi di Chrome biasa.
 
 ## Langkah berikutnya
 
 Fase dan tugas lengkap ada di [roadmap](https://github.com/Growth-with-ARTA/arta-api/blob/main/docs/10-roadmap.md). Di tiap fase, API dikerjakan lebih dulu.
 
-1. Isi `AppConfig.contactEmail`, lalu rilis F2.4 sampai F4.0 dengan izin pengelola. Naikkan versi di `pubspec.yaml` dan `AppConfig.version` bersama. Sisa pemeriksaan F1.4 ada di [HANDOFF API](https://github.com/Growth-with-ARTA/arta-api/blob/main/HANDOFF.md#sisa-dari-f14).
-2. **F4.1**: 50/30/20.
+1. **F4.1**: 50/30/20.
+2. Sisa pemeriksaan F1.4 dan butir untuk pengelola ada di [HANDOFF API](https://github.com/Growth-with-ARTA/arta-api/blob/main/HANDOFF.md#langkah-berikutnya).
+
+Setiap rilis: naikkan versi di `pubspec.yaml` dan `AppConfig.version` bersama, pasang API lebih dulu, lalu ikuti [docs/05-release.md](docs/05-release.md). APK untuk HP pengelola diambil dari rilis GitHub, jadi kunci di laptop tidak perlu dipakai.
 
 ## Belum diverifikasi
 
