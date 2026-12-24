@@ -51,7 +51,7 @@ Semua durasi lewat `motion()` di `lib/app/motion.dart`, sehingga menjadi nol bil
 
 | Gerak | Durasi | Kurva |
 |---|---|---|
-| Pembukaan (`Splash`): logo terbentuk, lalu memberi jalan ke layar | 1.000 ms, 380 ms | `easeInOutCubic` |
+| Pembukaan (`Splash`): logo terbentuk, lalu memberi jalan ke layar | 3.400 ms, 560 ms | `easeInOutCubic` |
 | Masuk layar (`Entrance`): memudar dan naik 16 dp, berurutan tiap 70 ms | 420 ms | `easeOutCubic` |
 | Tekan (`Pressable`): mengecil ke 0,97 lalu memantul | 90 ms turun, 320 ms lepas | `easeOutBack` |
 | Lembar naik dan turun | 380 ms, 240 ms | `easeOutCubic` |
@@ -115,9 +115,19 @@ Sebuah **gunungan** yang terbaca sebagai huruf "A". Dalam wayang, gunungan membu
 
 Aturan pakai: di atas latar gelap; sisi terang selalu di kiri; jangan diputar, diberi warna, atau diberi garis tepi. Di latar terang, pakai hitam `#0A0A0B` dengan kepekatan yang sama.
 
-Bentuknya digambar di tiga tempat yang harus diubah bersama: `lib/app/mark.dart`, `web/index.html`, dan `tool/make_icons.py` (semua ukuran ikon; butuh Pillow).
+Disetujui pengelola pada 2026-12-24. Bentuknya digambar di tiga tempat yang harus diubah bersama: `lib/app/mark.dart`, `web/index.html`, dan `tool/make_icons.py` (semua ukuran ikon; butuh Pillow).
 
-**Pembukaan.** Kedua sisi naik dari tanah, merapat menjadi satu gunung, lalu cahaya mengendap di sisi kiri. Lamanya satu detik, sesuai [anjuran Android](https://developer.android.com/develop/ui/views/launch/splash-screen). Di web animasinya sudah berjalan lewat CSS selama Flutter dimuat, lalu Flutter melanjutkan dari titik yang sama, sehingga tidak menambah waktu tunggu. Pembukaan tidak menunggu jaringan dan dilewati bila sistem meminta kurangi gerakan. Layar luncur bawaan Android 12 dibuat hitam polos supaya logo tidak muncul dua kali.
+**Pembukaan.** Satu adegan 3,4 detik, atas permintaan pengelola supaya dramatis dan tidak terburu-buru. Semua cahayanya putih.
+
+| Waktu | Yang terjadi |
+|---|---|
+| 0 sampai 1,1 dtk | garis cahaya terbentang di cakrawala |
+| 0,5 sampai 1,6 dtk | dua pasang garis tipis merambat dari tanah dan bertemu di puncak |
+| 1,5 sampai 2,4 dtk | cahaya mengisi kedua sisi dari bawah |
+| 2,05 sampai 2,85 dtk | kedua sisi menutup seperti gerbang, dengan kilau dari balik gunung |
+| 2,75 sampai 3,4 dtk | sisi kanan mengendap menjadi kaca, lalu layar pertama muncul |
+
+Adegannya ada di dua tempat dengan waktu yang sama: `lib/app/opening.dart` dan CSS di `web/index.html`. Di web ia sudah berjalan selama Flutter dimuat, lalu Flutter melanjutkan dari titik yang sama. Ketukan melewatinya setelah Flutter siap. Pembukaan tidak menunggu jaringan, hanya diputar saat aplikasi mulai (bukan saat kembali dari latar), dan dilewati bila sistem meminta kurangi gerakan. Ini lebih lama dari [anjuran Android](https://developer.android.com/develop/ui/views/launch/splash-screen) (1 detik) secara sadar. Layar luncur bawaan Android 12 dibuat hitam polos supaya logo tidak muncul dua kali.
 
 ## Bahasa
 

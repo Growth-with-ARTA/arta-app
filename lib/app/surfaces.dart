@@ -48,10 +48,7 @@ class _AmbientPainter extends CustomPainter {
     canvas.clipRect(all);
     canvas.translate(size.width * 0.66 - width / 2, size.height * 0.02);
     canvas.scale(width / 100);
-    for (final (side, light) in [
-      (MarkPainter.right, 0.24),
-      (MarkPainter.left, 0.65),
-    ]) {
+    for (final (side, light) in [(markRight, 0.24), (markLeft, 0.65)]) {
       canvas.drawPath(
         side,
         Paint()

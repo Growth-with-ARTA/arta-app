@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 
-import 'mark.dart';
 import 'motion.dart';
+import 'opening.dart';
 import 'page_clock.dart' if (dart.library.js_interop) 'page_clock_web.dart';
 import 'theme.dart';
 
-/// Forms the mark once when ARTA opens and makes way as soon as the stored
-/// session is read. Until then neither Beranda nor the sign-in screen may
+/// Plays the opening once when ARTA starts, then makes way. A tap skips it. Until then neither Beranda nor the sign-in screen may
 /// flash by, so [child] is not built yet.
 class Splash extends StatefulWidget {
   const Splash({super.key, required this.ready, required this.child});
@@ -21,7 +20,7 @@ class Splash extends StatefulWidget {
 class _SplashState extends State<Splash> with TickerProviderStateMixin {
   late final _form = AnimationController(
     vsync: this,
-    duration: MarkPainter.duration,
+    duration: OpeningPainter.duration,
   );
 
   late final _leave = AnimationController(vsync: this);
@@ -41,11 +40,16 @@ class _SplashState extends State<Splash> with TickerProviderStateMixin {
       _form.value = 1;
     } else {
       await _form.forward(
-        from: (pageAge.inMilliseconds / MarkPainter.duration.inMilliseconds)
+        from: (pageAge.inMilliseconds / OpeningPainter.duration.inMilliseconds)
             .clamp(0, 1),
       );
       if (!mounted) return;
     }
+    _open();
+  }
+
+  void _skip() {
+    _form.value = 1;
     _open();
   }
 
@@ -58,7 +62,7 @@ class _SplashState extends State<Splash> with TickerProviderStateMixin {
   void _open() {
     if (!widget.ready || !_form.isCompleted || _opened) return;
     _opened = true;
-    _leave.duration = motion(context, 380);
+    _leave.duration = motion(context, 560);
     _leave.forward().whenComplete(() {
       if (mounted) setState(() {});
     });
@@ -79,27 +83,32 @@ class _SplashState extends State<Splash> with TickerProviderStateMixin {
       if (_opened) KeyedSubtree(key: const Key('app'), child: widget.child),
       if (!_leave.isCompleted)
         IgnorePointer(
-          child: AnimatedBuilder(
-            animation: _leave,
-            builder: (context, mark) {
-              final leaving = Curves.easeInOutCubic.transform(_leave.value);
-              return ColoredBox(
-                color: artaColors.surface.withValues(alpha: 1 - leaving),
-                child: Opacity(
-                  opacity: 1 - leaving,
-                  child: Transform.scale(
-                    scale: 1 + 0.14 * leaving,
-                    child: mark,
+          ignoring: _opened,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _skip,
+            child: AnimatedBuilder(
+              animation: _leave,
+              builder: (context, mark) {
+                final leaving = Curves.easeInOutCubic.transform(_leave.value);
+                return ColoredBox(
+                  color: artaColors.surface.withValues(alpha: 1 - leaving),
+                  child: Opacity(
+                    opacity: 1 - leaving,
+                    child: Transform.scale(
+                      scale: 1 + 0.10 * leaving,
+                      child: mark,
+                    ),
                   ),
-                ),
-              );
-            },
-            child: Center(
-              child: Semantics(
-                label: 'Memuat ARTA',
-                child: CustomPaint(
-                  size: const Size.square(112),
-                  painter: MarkPainter(_form),
+                );
+              },
+              child: Center(
+                child: Semantics(
+                  label: 'Memuat ARTA',
+                  child: CustomPaint(
+                    size: const Size.square(OpeningPainter.size),
+                    painter: OpeningPainter(_form),
+                  ),
                 ),
               ),
             ),

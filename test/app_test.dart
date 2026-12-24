@@ -64,7 +64,7 @@ void main() {
 
   testWidgets('the opening forms the mark before any page', (tester) async {
     await tester.pumpWidget(artaWith(_api({}), MemoryTokenStore('refresh-0')));
-    for (var i = 0; i < 9; i++) {
+    for (var i = 0; i < 33; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(find.bySemanticsLabel('Memuat ARTA'), findsOneWidget);
@@ -72,6 +72,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(Scaffold), findsOneWidget);
     expect(find.bySemanticsLabel('Memuat ARTA'), findsNothing);
+  });
+
+  testWidgets('a tap skips the opening', (tester) async {
+    await tester.pumpWidget(artaWith(_api({}), MemoryTokenStore('refresh-0')));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.bySemanticsLabel('Memuat ARTA'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump();
+    expect(find.byType(Scaffold), findsOneWidget);
+    expect(find.bySemanticsLabel('Memuat ARTA'), findsNothing);
+    await tester.pumpAndSettle();
   });
 
   testWidgets('reduced motion skips the opening', (tester) async {
