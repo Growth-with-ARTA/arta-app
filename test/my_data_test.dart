@@ -170,6 +170,44 @@ void main() {
     expect(find.text('Perangkat ini'), findsOneWidget);
   });
 
+  testWidgets('asks before anything goes to AI, and can withdraw', (
+    tester,
+  ) async {
+    final agreed = {...profile(), 'ai_enabled': true};
+    final api = _api({
+      'ai-consent': [offline, (200, agreed), (200, profile())],
+    });
+    // Also with large letters on a small phone.
+    await _open(tester, api, path: '/tanya', width: 360, textScale: 1.6);
+    expect(api.to('ai-consent'), isEmpty);
+    expect(find.text('AI belum disetujui'), findsOneWidget);
+    for (final said in ['semua catatan', 'OpenRouter', 'bukan nasihat']) {
+      await tester.scrollUntilVisible(find.textContaining(said), 200);
+    }
+
+    final agree = _button('Setujui pemakaian AI');
+    await _tap(tester, agree);
+    expect(find.textContaining('Tidak bisa tersambung'), findsOneWidget);
+    expect(agree, findsOneWidget, reason: 'nothing changed');
+    await _tap(tester, agree);
+    expect(find.textContaining('Percakapannya belum ada'), findsOneWidget);
+
+    await _tap(tester, _button('Buka Privasi dan AI'));
+    expect(find.text('Anda sudah menyetujui AI'), findsOneWidget);
+    await _tap(tester, _button('Cabut persetujuan'));
+    await tester.scrollUntilVisible(
+      find.text('AI belum disetujui'),
+      -200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(
+      [for (final sent in api.to('ai-consent')) (sent.method, sent.data)]
+          .toString(),
+      '[(PUT, {enabled: true}), (PUT, {enabled: true}), (PUT, {enabled: false})]',
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('hands over all data as one file', (tester) async {
     final api = _api();
     final saved = await _open(tester, api);
@@ -295,7 +333,7 @@ void main() {
   ) async {
     final semantics = tester.ensureSemantics();
     for (final scale in [1.0, 2.0]) {
-      for (final path in ['/akun', '/akun/perangkat', '/privasi']) {
+      for (final path in ['/akun', '/akun/ai', '/akun/perangkat', '/privasi']) {
         await tester.pumpWidget(const SizedBox());
         await _open(tester, _api(), path: path, textScale: scale);
         expect(tester.takeException(), isNull, reason: '$path at $scale');

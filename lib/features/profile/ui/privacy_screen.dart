@@ -21,8 +21,21 @@ const _sections = [
     'Hanya untuk menjalankan ARTA: menghitung saldo dan ringkasan Anda, '
         'menyapa Anda dan menampilkan umur Anda di Akun, '
         'menyamakan data di perangkat Anda, dan mengirim email tentang akun. '
-        'Tidak ada iklan atau pelacak di aplikasi, dan data Anda tidak dijual atau '
-        'dikirim ke layanan AI.',
+        'Tidak ada iklan atau pelacak di aplikasi, dan data Anda tidak dijual.',
+  ),
+  (
+    'Bila Anda menyetujui AI',
+    'Tanpa persetujuan Anda, tidak ada data yang dikirim ke layanan AI. Bila '
+        'Anda setuju, ARTA mengirim pertanyaan dan percakapan Anda, angka yang '
+        'dihitungnya, serta catatan transaksi, nama merchant, dan ringkasan '
+        'periode. Penerimanya OpenRouter dan penyedia model bahasa yang '
+        'dipilihnya, bisa di luar Indonesia. ARTA meminta hanya penyedia yang '
+        'tidak menyimpan isinya dan tidak memakainya untuk melatih model. '
+        'OpenRouter memeriksa semua permintaan untuk mencari konten pelecehan '
+        'anak, dan bisa menyimpan yang dicurigai bila hukum mewajibkannya. '
+        'Persetujuan bisa dicabut kapan saja di Akun, Privasi dan AI. ARTA '
+        'mencatat jumlah pertanyaan dan biayanya per hari untuk membatasi '
+        'pemakaian.',
   ),
   (
     'Siapa yang bisa melihat',

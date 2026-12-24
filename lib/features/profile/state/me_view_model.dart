@@ -34,6 +34,24 @@ class ProfileFormViewModel extends Notifier<SubmitState> {
     int? periodStartDay,
     Map<String, Object?> person = const {},
     Map<String, Object?> emergency = const {},
+  }) => _send(
+    (repository) => repository.update({
+      'display_name': ?name?.trim(),
+      'period_start_day': ?periodStartDay,
+      ...person,
+      ...emergency,
+    }),
+    // The server works out other numbers then.
+    resync: periodStartDay != null || emergency.isNotEmpty,
+  );
+
+  /// Agrees to the use of AI, or withdraws that.
+  Future<bool> setAi({required bool enabled}) =>
+      _send((repository) => repository.setAi(enabled: enabled));
+
+  Future<bool> _send(
+    Future<Map<String, dynamic>> Function(ProfileRepository) request, {
+    bool resync = false,
   }) async {
     if (state.busy) return false;
     state = const SubmitState(busy: true);
@@ -42,18 +60,10 @@ class ProfileFormViewModel extends Notifier<SubmitState> {
     final sync = ref.read(syncProvider.notifier);
     ApiException? error;
     try {
-      final me = await ref.read(profileRepositoryProvider).update({
-        'display_name': ?name?.trim(),
-        'period_start_day': ?periodStartDay,
-        ...person,
-        ...emergency,
-      });
+      final me = await request(ref.read(profileRepositoryProvider));
       final store = await opening;
       await store?.writeFact(FactName.me, jsonEncode(me));
-      // The server works out other numbers now.
-      if (periodStartDay != null || emergency.isNotEmpty) {
-        unawaited(sync.sync());
-      }
+      if (resync) unawaited(sync.sync());
     } on ApiException catch (failure) {
       error = failure;
     }

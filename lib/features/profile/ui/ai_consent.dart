@@ -1,0 +1,141 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/row_type.dart';
+import '../../../shared/display.dart';
+import '../../../shared/page.dart';
+import '../../../shared/surfaces.dart';
+import '../../../shared/sync_widgets.dart';
+import '../../../shared/theme.dart';
+import '../../auth/ui/auth_widgets.dart';
+import '../state/me_view_model.dart';
+
+class AiPrivacyScreen extends StatelessWidget {
+  const AiPrivacyScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => const ArtaPage(
+    title: 'Privasi dan AI',
+    backTo: '/akun',
+    children: [AiConsent()],
+  );
+}
+
+/// What goes to the language model, and the choice to allow or withdraw it.
+class AiConsent extends ConsumerWidget {
+  const AiConsent({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => WhenReady(
+    // The profile comes with the first rows.
+    type: RowType.account,
+    builder: (_) => switch (ref.watch(meProvider)?.aiEnabled) {
+      null => const SizedBox.shrink(),
+      final enabled => _Choice(enabled),
+    },
+  );
+}
+
+class _Choice extends ConsumerWidget {
+  const _Choice(this.enabled);
+
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = Theme.of(context).textTheme;
+    final state = ref.watch(profileFormProvider);
+
+    Future<void> choose() async {
+      final messenger = ScaffoldMessenger.of(context);
+      final saved = await ref
+          .read(profileFormProvider.notifier)
+          .setAi(enabled: !enabled);
+      if (!saved || !messenger.mounted) return;
+      showMessage(
+        messenger,
+        enabled ? 'Persetujuan AI dicabut.' : 'Pemakaian AI disetujui.',
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: gap,
+      children: [
+        Panel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 8,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  enabled ? 'Anda sudah menyetujui AI' : 'AI belum disetujui',
+                  style: text.headlineSmall,
+                ),
+              ),
+              Text(
+                enabled
+                    ? 'Setelah dicabut, ARTA tidak mengirim apa pun lagi. Yang '
+                          'sudah terkirim tidak bisa ditarik kembali.'
+                    : 'Tanya ARTA memakai model bahasa milik pihak lain untuk '
+                          'menjawab. Sebelum Anda setuju, tidak ada data yang '
+                          'dikirim ke sana.',
+                style: text.bodyMedium?.copyWith(
+                  color: artaColors.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const PanelGroup(
+          'Bila Anda setuju',
+          children: [
+            PanelRow(
+              leading: IconTile(Icons.upload_rounded),
+              title: 'Yang dikirim',
+              subtitle:
+                  'Pertanyaan dan percakapan Anda, angka yang dihitung ARTA '
+                  'seperti saldo dan total per kategori, serta semua catatan '
+                  'transaksi, nama merchant, dan ringkasan periode.',
+            ),
+            PanelRow(
+              leading: IconTile(Icons.lock_rounded),
+              title: 'Yang tidak dikirim',
+              subtitle:
+                  'Email, password, dan kunci masuk Anda. Jangan menulisnya di '
+                  'catatan atau pertanyaan.',
+            ),
+            PanelRow(
+              leading: IconTile(Icons.dns_rounded),
+              title: 'Siapa yang menerima',
+              subtitle:
+                  'OpenRouter dan penyedia model yang dipilihnya, bisa di luar '
+                  'Indonesia. ARTA meminta hanya penyedia yang tidak menyimpan '
+                  'isinya dan tidak memakainya untuk melatih model.',
+            ),
+            PanelRow(
+              leading: IconTile(Icons.info_rounded),
+              title: 'Batas jawabannya',
+              subtitle:
+                  'AI bisa keliru, dan jawabannya bukan nasihat keuangan atau '
+                  'investasi.',
+            ),
+          ],
+        ),
+        if (state.error != null) AuthError(state.error),
+        AuthSubmit(
+          label: enabled ? 'Cabut persetujuan' : 'Setujui pemakaian AI',
+          busy: state.busy,
+          style: enabled ? quietButton : null,
+          onPressed: choose,
+        ),
+        TextButton(
+          onPressed: () => context.push('/privasi'),
+          child: const Text('Baca kebijakan privasi'),
+        ),
+      ],
+    );
+  }
+}

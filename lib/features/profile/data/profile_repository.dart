@@ -44,7 +44,8 @@ class Me {
         final String day => DateTime.parse(day),
         _ => null,
       },
-      age = json['age'] as int?;
+      age = json['age'] as int?,
+      aiEnabled = json['ai_enabled'] as bool? ?? false;
 
   final String email;
   final String displayName;
@@ -73,6 +74,9 @@ class Me {
 
   /// In whole years, worked out by the server.
   final int? age;
+
+  /// Whether the user lets ARTA send data to a language model.
+  final bool aiEnabled;
 
   /// "Halo, Mas Budi": never the whole name.
   String get greeting => greet(displayName, gender);
@@ -155,6 +159,15 @@ class ProfileRepository {
   Future<Map<String, dynamic>> update(Map<String, Object?> fields) => guarded(
     () async =>
         (await _dio.patch<Map<String, dynamic>>('/me', data: fields)).data!,
+  );
+
+  /// Like [update]. It must never reach the account of someone else.
+  Future<Map<String, dynamic>> setAi({required bool enabled}) => guarded(
+    () async => (await _dio.put<Map<String, dynamic>>(
+      '/me/ai-consent',
+      data: {'enabled': enabled},
+      options: _mine,
+    )).data!,
   );
 
   Future<List<Device>> devices() => guarded(() async {

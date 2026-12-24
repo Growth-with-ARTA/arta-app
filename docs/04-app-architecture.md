@@ -100,7 +100,23 @@ Tes memakai SQLite di memori (`MemoryDevice` di `test/fakes.dart`).
 
 ## Chat streaming
 
-API mengirim Server-Sent Events lewat `POST`. `EventSource` browser tidak bisa dipakai karena hanya `GET` tanpa header `Authorization`. Adapter Dio bawaan di web menunggu respons selesai, jadi web perlu klien berbasis `fetch` (misalnya paket `fetch_client`). Uji di F5.0; bila bermasalah, tampilkan jawaban utuh dengan indikator menunggu.
+API mengirim Server-Sent Events lewat `POST`. `EventSource` browser tidak bisa dipakai karena hanya `GET` tanpa header `Authorization`.
+
+Keputusan (F5.0, 2026-12-24): di web, Dio memakai `HttpClientAdapter` kecil di atas paket `http`, yang di web memakai `fetch` (dicek di 1.7.0). Dengan begitu `AuthInterceptor` tetap berlaku. Paketnya sudah terpasang sebagai ketergantungan paket lain; jadikan ketergantungan langsung saat adapternya dibuat di F5.1.
+
+Diuji pada build rilis WebAssembly di Chrome, dengan server SSE tiruan dari asal lain yang mengirim 10 potongan tiap 300 ms lewat `POST` dengan `Authorization`:
+
+| Klien | Potongan pertama | Hasil |
+|---|---|---|
+| Dio bawaan | 3.167 ms | semuanya tiba sekaligus di akhir |
+| Dio dengan `http` | 3 ms | satu per satu tiap 300 ms |
+
+Pembatalan sampai ke server dalam satu potongan, `401` tetap menjadi `DioException`, dan huruf yang terbelah antarpotongan utuh dengan `utf8.decoder`. Untuk F5.1:
+
+- `AbortableRequest` dengan `abortTrigger: cancelFuture` membuat tombol berhenti bekerja. Tangkap galat yang muncul di alirannya sesudah itu.
+- `receiveTimeout` Dio (20 detik) tetap berlaku di antara dua potongan, sedangkan API boleh menunggu model sampai 90 detik per panggilan. Atur batasnya per permintaan, atau minta API mengirim baris komentar SSE selama menunggu. `connectTimeout` tidak berlaku di adapter ini.
+- Caddy sudah tidak memampatkan `/api/v1/conversations/*/messages`, dan API tidak punya `WriteTimeout`.
+- Belum diuji di Safari.
 
 ## Web
 

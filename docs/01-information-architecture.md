@@ -24,7 +24,6 @@ Endpoint ditulis tanpa awalan `/api/v1`. Tabel ada di [model data](https://githu
 | Onboarding (`/mulai`) | Sambutan; Tentang Anda (jenis kelamin, tempat dan tanggal lahir, semuanya opsional); Periode (tanggal gajian) | `PATCH /me` | `users` | F2.0 |
 | Onboarding | Dompet dan saldo awal | `POST /accounts` | `accounts` | F2.0 |
 | Rencana | Dana darurat: status keluarga, basis, dan pengali, saat pertama dibuat | `PATCH /me`, `/goals` | `users`, `goals` | F3.2 |
-| Onboarding | Persetujuan AI | `PUT /me/ai-consent` | `users` | F5.0 |
 | Beranda | Total uang, ke mana uang pergi, belum tercatat, perhatian, harga pasar, saldo per dompet | `GET /overview`, `/sync` | `accounts`, `transactions` | F2.3 |
 | Catat | Lembar Pemasukan, Pengeluaran, Transfer | `POST /transactions` | `transactions` | F2.1 |
 | Transaksi | Daftar dan filter; Detail dan ubah | `/transactions` | `transactions` | F2.1 |
@@ -40,6 +39,7 @@ Endpoint ditulis tanpa awalan `/api/v1`. Tabel ada di [model data](https://githu
 | Wawasan | Rencana alokasi (`/wawasan/rencana-alokasi`) | `GET /analysis/allocation` | `transactions`, `recurring`, `accounts`, `goals` | F4.3 |
 | Wawasan | Simulator compounding (`/wawasan/simulator`) | `POST /analysis/compounding` | tidak disimpan | F4.4 |
 | Wawasan | Insight AI: daftar dan detail | `/insights` | `insights` | F5.3 |
+| Tanya | Persetujuan AI, sebelum pertama dipakai | `PUT /me/ai-consent` | `users` | F5.0 |
 | Tanya | Daftar percakapan; Percakapan | `/conversations` | `conversations`, `messages` | F5.1 |
 | Akun | Profil (nama, jenis kelamin, tempat dan tanggal lahir) dan periode | `GET`, `PATCH /me` | `users` | F2.0 |
 | Akun | Kategori | `/categories` | `categories` | F2.0 |
@@ -48,6 +48,6 @@ Endpoint ditulis tanpa awalan `/api/v1`. Tabel ada di [model data](https://githu
 | Akun | Cek pembaruan | rilis GitHub (Android), `version.json` (web) | | F3.0 |
 | Akun | Kebijakan privasi, juga dari Daftar dan tanpa masuk | statis | | F2.4 |
 | Akun | Tentang & kredit (lembar): disclaimer, atribusi 7 Tangga, kredit Figtree, lisensi | statis | | F4.2 |
-| Akun | Privasi dan AI | `PUT /me/ai-consent` | `users` | F5.0 |
+| Akun | Privasi dan AI (`/akun/ai`): isi persetujuan, setujui, cabut | `PUT /me/ai-consent` | `users` | F5.0 |
 
 Aturan navigasi: aksi utama mudah ditemukan; kembali ke konteks sebelumnya; halaman detail menyebut periodenya; fitur yang belum ada hanya muncul di kartu "Segera hadir", tanpa menjanjikan tanggal.

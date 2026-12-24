@@ -97,7 +97,7 @@ Tanya → percakapan baru atau lanjutkan → tulis atau pilih contoh pertanyaan
 → indikator sedang mengambil data → jawaban mengalir → sitasi bisa diketuk
 ```
 
-Sebelum pertama kali: layar persetujuan. Saat gagal: tombol coba lagi. Saat kuota habis: jelaskan kapan bisa lagi.
+Sebelum pertama kali: persetujuan di tab yang sama, dengan apa yang dikirim, kepada siapa, dan batas jawabannya. Dicabut di Akun, Privasi dan AI. Keduanya butuh koneksi. Saat gagal: tombol coba lagi. Saat kuota habis: jelaskan kapan bisa lagi.
 
 ## L. Insight
 

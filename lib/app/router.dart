@@ -23,6 +23,7 @@ import '../features/onboarding/state/onboarding_view_model.dart';
 import '../features/onboarding/ui/onboarding_screen.dart';
 import '../features/plan/ui/plan_screen.dart';
 import '../features/profile/ui/account_screen.dart';
+import '../features/profile/ui/ai_consent.dart';
 import '../features/profile/ui/devices_screen.dart';
 import '../features/profile/ui/privacy_screen.dart';
 import '../features/transactions/ui/transaction_detail_screen.dart';
@@ -165,6 +166,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'kategori',
                     builder: (_, _) => const CategoriesScreen(),
+                  ),
+                  GoRoute(
+                    path: 'ai',
+                    builder: (_, _) => const AiPrivacyScreen(),
                   ),
                   GoRoute(
                     path: 'perangkat',

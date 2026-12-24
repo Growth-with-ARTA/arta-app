@@ -121,6 +121,15 @@ class AccountScreen extends ConsumerWidget {
                 onTap: () =>
                     showArtaSheet<void>(context, (_) => const ExportSheet()),
               ),
+              if (me != null)
+                PanelRow(
+                  leading: const IconTile(Icons.auto_awesome_rounded),
+                  title: 'Privasi dan AI',
+                  subtitle: me.aiEnabled
+                      ? 'AI disetujui'
+                      : 'AI belum disetujui',
+                  onTap: () => context.go('/akun/ai'),
+                ),
               PanelRow(
                 leading: const IconTile(Icons.shield_rounded),
                 title: 'Kebijakan privasi',
