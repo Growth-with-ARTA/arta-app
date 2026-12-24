@@ -14,23 +14,23 @@ Terakhir diperbarui: 2026-12-24.
 - F2.0 **selesai** (2026-12-24): SQLite dan outbox ([arsitektur](docs/04-app-architecture.md#offline-first)), onboarding, Dompet dan utang, Beranda dengan saldo, Kategori, Profil dan periode, peringatan saat keluar. Diuji di Chrome dengan build dan header produksi pada lebar HP dan desktop.
 - Pengembangan hanya lewat dev server web, tanpa virtual device.
 - F2.1 dan F2.2 **selesai** (2026-12-24): lembar Catat, Transaksi (daftar, cari, filter, detail, hapus dengan urungkan), navigasi pil, dan cocokkan saldo. Diuji di browser pada lebar HP, HP miring, dan desktop, termasuk mencatat saat API mati.
-- `v0.2.0` (F2.0 sampai F2.2) **dirilis 2026-12-24**: web dan [APK](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.2.0). Belum dipasang di HP.
-- F2.3 **selesai di kode dan diuji lokal** (2026-12-24), dirilis sebagai `v0.3.0`: Beranda lengkap, tata letak seimbang, dan web yang lebih ringan (WebAssembly, latar digambar sekali, berkas disimpan browser). Butuh API dengan `/overview`.
+- `v0.2.0` (F2.0 sampai F2.2) **dirilis 2026-12-24**: web dan [APK](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.2.0).
+- F2.3 **selesai** (2026-12-24): Beranda lengkap, tata letak seimbang, dan web yang lebih ringan (WebAssembly, latar digambar sekali, berkas disimpan browser). Butuh API dengan `/overview`.
+- `v0.3.0` (F2.3) **dirilis 2026-12-24**: web dan [APK](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.3.0). Di Samsung A35 diperbarui langsung dari `v0.1.0`: sesi lama tetap masuk, data tersinkron, dan kembali dari latar belakang normal. Belum ada transaksi yang dicatat di sana.
 - Panel browser di dalam aplikasi lain bisa menolak shared worker, sehingga build produksi menampilkan "Penyimpanan di perangkat ini tidak bisa dibuka". Uji build produksi di Chrome biasa.
 
 ## Langkah berikutnya
 
 Fase dan tugas lengkap ada di [roadmap](https://github.com/Growth-with-ARTA/arta-api/blob/main/docs/10-roadmap.md). Di tiap fase, API dikerjakan lebih dulu.
 
-1. Rilis F2.3 setelah API-nya terpasang, dengan izin pengelola. Naikkan versi di `pubspec.yaml` dulu.
-2. **F2.4**: sesi, ekspor, hapus akun, kebijakan privasi. Sisa pemeriksaan F1.4 ada di [HANDOFF API](https://github.com/Growth-with-ARTA/arta-api/blob/main/HANDOFF.md#sisa-dari-f14).
+1. **F2.4**: sesi, ekspor, hapus akun, kebijakan privasi. Sisa pemeriksaan F1.4 ada di [HANDOFF API](https://github.com/Growth-with-ARTA/arta-api/blob/main/HANDOFF.md#sisa-dari-f14).
 
 ## Belum diverifikasi
 
 - Streaming chat di web (lihat [docs/04-app-architecture.md](docs/04-app-architecture.md#chat-streaming)).
 - Tampilan dan PWA di perangkat iOS sungguhan.
-- Masuk dengan akun dan `flutter_secure_storage` di HP Android sungguhan.
-- SQLite di HP Android sungguhan dan di Safari iOS, termasuk memperbarui dari `v0.1.0`.
+- Mencatat transaksi di HP Android sungguhan.
+- SQLite di Safari iOS.
 
 ## Rahasia (tidak pernah ada di repo)
 
