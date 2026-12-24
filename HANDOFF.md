@@ -10,7 +10,7 @@ Terakhir diperbarui: 2026-12-24.
 - F1.3: Beranda dasar, Akun, dan Setujui pengguna baru. Persetujuan hanya ada di Akun, tidak di Beranda, atas permintaan pengelola. Diuji di browser pada lebar HP dan desktop: setujui, masuk, lalu cabut akses saat pengguna sedang masuk.
 - Tampilan dirombak 2026-12-24 atas permintaan pengelola, dengan warna yang diambil langsung dari video acuan. Aturannya di [panduan desain](docs/03-design-guidelines.md), termasuk Laws of UX dan hasil riset library UI.
 - 2026-12-24: pengelola menyetujui arah tampilannya dan meminta kaca yang lebih kuat, logo baru, dan pembukaan beranimasi. Ketiganya sudah dibuat; logonya gunungan yang terbaca sebagai "A" ([panduan desain](docs/03-design-guidelines.md#logo)), disetujui di hari yang sama. Pembukaannya lalu dibuat lebih dramatis (2,6 detik, bisa dilewati dengan ketukan) dan disetujui.
-- F1.4 **berjalan**: web tayang di `https://growth-with-arta.pages.dev` (2026-12-24), secret penandatanganan sudah ada, API produksi sudah terpasang, APK menunggu tag `v0.1.0`. Sudah siap: workflow `release.yml`, penandatanganan APK, `web/_headers`, dan manifest.
+- F1.4 **selesai** (2026-12-24): web di `https://growth-with-arta.pages.dev` dan [APK `v0.1.0`](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.1.0) dari `release.yml`. Di Samsung A35 (Android 16): terpasang, layar luncur sistem hitam polos, logo terbentuk sekali, dan layar masuk benar. Mulai pembukaan kedua, median 10 sampai 12 ms per bingkai.
 - SQLite offline-first sudah disepakati ([ADR 0005](docs/adr/0005-offline-first-sqlite.md)), belum dibangun (F2.0).
 - Pengembangan hanya lewat dev server web, tanpa virtual device.
 - Navigasi pil mengambang belum ada; ditambahkan bersama tab kedua di F2.0. Akun dibuka dari avatar.
@@ -19,17 +19,13 @@ Terakhir diperbarui: 2026-12-24.
 
 Fase dan tugas lengkap ada di [roadmap](https://github.com/Growth-with-ARTA/arta-api/blob/main/docs/10-roadmap.md). Di tiap fase, API dikerjakan lebih dulu.
 
-1. F1.4 menunggu pengelola; urutannya ada di [HANDOFF API](https://github.com/Growth-with-ARTA/arta-api/blob/main/HANDOFF.md#rilis-pertama).
-2. F2.0 bisa dikerjakan tanpa menunggu rilis: dompet, kategori, SQLite, dan navigasi pil.
+1. **F2.0**: dompet, utang, kategori, SQLite, dan navigasi pil. Sisa pemeriksaan F1.4 ada di [HANDOFF API](https://github.com/Growth-with-ARTA/arta-api/blob/main/HANDOFF.md#sisa-dari-f14).
 
 ## Belum diverifikasi
 
-- Nama proyek Pages yang masih tersedia.
 - Streaming chat di web (lihat [docs/04-app-architecture.md](docs/04-app-architecture.md#chat-streaming)).
 - Tampilan dan PWA di perangkat iOS sungguhan.
-- Tema baru, `flutter_secure_storage`, dan APK rilis di HP Android sungguhan.
-- Pembukaan beranimasi di HP Android: layar luncur sistem harus hitam polos, lalu logo terbentuk sekali.
-- Workflow `release.yml` di GitHub (baru berjalan saat ada tag).
+- Masuk dengan akun dan `flutter_secure_storage` di HP Android sungguhan.
 - `drift` di web (diuji di F2.0).
 
 ## Rahasia (tidak pernah ada di repo)
