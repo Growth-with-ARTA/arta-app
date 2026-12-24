@@ -78,10 +78,11 @@ class _Choice extends ConsumerWidget {
               Text(
                 enabled
                     ? 'Setelah dicabut, ARTA tidak mengirim apa pun lagi dan '
-                          'menghapus indeks pencariannya. Yang sudah terkirim '
+                          'menghapus indeks pencariannya. Percakapan dan '
+                          'insight Anda tetap ada. Yang sudah terkirim '
                           'tidak bisa ditarik kembali.'
-                    : 'Tanya ARTA memakai model bahasa milik pihak lain untuk '
-                          'menjawab. Sebelum Anda setuju, tidak ada data yang '
+                    : 'Tanya ARTA dan insight periode memakai model bahasa '
+                          'milik pihak lain. Sebelum Anda setuju, tidak ada data yang '
                           'dikirim ke sana.',
                 style: text.bodyMedium?.copyWith(
                   color: artaColors.onSurfaceVariant,
@@ -101,7 +102,9 @@ class _Choice extends ConsumerWidget {
                   'seperti saldo dan total per kategori, serta semua catatan '
                   'transaksi, nama merchant, dan ringkasan periode. Catatan '
                   'dan ringkasan itu juga dikirim sebelum Anda bertanya, untuk '
-                  'dibuatkan indeks pencarian.',
+                  'dibuatkan indeks pencarian. Setelah satu '
+                  'periode berakhir, angka dan nama kategorinya juga dikirim '
+                  'tanpa menunggu Anda, untuk ditulis menjadi insight.',
             ),
             PanelRow(
               leading: IconTile(Icons.lock_rounded),

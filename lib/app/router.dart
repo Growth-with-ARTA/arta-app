@@ -20,6 +20,7 @@ import '../features/insights/ui/benchmark_screen.dart';
 import '../features/insights/ui/compounding_screen.dart';
 import '../features/insights/ui/insights_screen.dart';
 import '../features/insights/ui/ladder_screen.dart';
+import '../features/insights/ui/period_insight_screen.dart';
 import '../features/market/data/price_history.dart';
 import '../features/market/ui/price_screen.dart';
 import '../features/onboarding/state/onboarding_view_model.dart';
@@ -170,6 +171,18 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'simulator',
                     builder: (_, _) => const CompoundingScreen(),
+                  ),
+                  GoRoute(
+                    path: 'insight',
+                    builder: (_, _) => const PeriodInsightsScreen(),
+                    routes: [
+                      GoRoute(
+                        path: ':period',
+                        builder: (_, state) => PeriodInsightScreen(
+                          state.pathParameters['period']!,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

@@ -2,7 +2,7 @@
 
 ## Struktur
 
-Dibagi per fitur, lalu per lapisan di dalam fiturnya. Yang belum ada: insight AI di `insights`.
+Dibagi per fitur, lalu per lapisan di dalam fiturnya.
 
 ```text
 lib/
@@ -16,7 +16,7 @@ lib/
     accounts/        dompet dan utang
     overview/        angka periode ini dari /overview, tanpa layar sendiri
     plan/            anggaran, tujuan, berulang
-    insights/        kesehatan, 50/30/20, tangga, alokasi, compounding, insight AI
+    insights/        kesehatan, 50/30/20, tangga, alokasi, compounding, insight periode (hanya di server)
     profile/         akun yang sedang masuk (/me)
     market/          grafik harga dolar, emas, dan bitcoin
     admin/           persetujuan pendaftaran

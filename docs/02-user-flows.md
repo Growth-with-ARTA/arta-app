@@ -106,8 +106,10 @@ Percakapan hanya ada di server. Setelah persetujuan dicabut, percakapan lama tet
 ## L. Insight
 
 ```text
-Wawasan → Insight → pilih periode → temuan, penafsiran, saran, batasan
+Wawasan → Insight periode → pilih periode → temuan, penafsiran, saran, batasan
 ```
+
+Hanya periode yang sudah berakhir. Setelah AI disetujui, insight periode terakhir dibuat sendiri mulai hari kedua periode berikutnya; yang lain lewat **Buat insight** (3 per hari). Di bawah setiap temuan ada angka ARTA yang dibahasnya. Bila catatannya berubah, layar mengatakannya dan menawarkan **Buat ulang insight**; isi lamanya tetap terlihat. Tanpa persetujuan, insight lama tetap bisa dibaca. Semuanya butuh koneksi, dan pindah layar tidak menghentikan pembuatan.
 
 ## Keluar
 

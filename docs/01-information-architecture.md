@@ -7,7 +7,7 @@
 | di bawah 900 px | Pil mengambang di bawah, hanya ikon: **Beranda, Transaksi, Dompet, Rencana, Wawasan, Tanya ARTA**. Tombol **Catat** ada di kepala Transaksi (diminta pengelola 2026-12-24). Akun dibuka dari avatar di Beranda |
 | 900 px ke atas | Sidebar yang bisa ditutup menjadi deretan ikon: tombol Catat, keenam menu yang sama, dan Akun |
 
-Nama menu tidak tertulis di pil, tetapi tetap dibacakan pembaca layar dan muncul bila ikonnya ditahan. Semua menu disiapkan sejak F3.0 atas permintaan pengelola (2026-12-24): isi yang belum ada ditulis di kartu "Segera hadir" dan tidak bisa diketuk.
+Nama menu tidak tertulis di pil, tetapi tetap dibacakan pembaca layar dan muncul bila ikonnya ditahan. Semua menu disiapkan sejak F3.0 atas permintaan pengelola (2026-12-24): sejak F5.3 semuanya berisi.
 
 Halaman awal setelah masuk: Beranda. Tanya ARTA adalah tab penuh, bukan tombol melayang. Tidak ada pusat notifikasi di MVP; pengingat (jatuh tempo, cocokkan saldo) tampil di Beranda. Menu **Setujui pengguna baru** muncul di Akun hanya bila `/me` menyatakan `is_admin`, dengan jumlah antrean sebagai penanda.
 
@@ -39,7 +39,7 @@ Endpoint ditulis tanpa awalan `/api/v1`. Tabel ada di [model data](https://githu
 | Wawasan | 7 Tangga (`/wawasan/7-tangga`) | `GET /analysis/ladder` | `accounts`, `goals`, `users` | F4.2 |
 | Wawasan | Rencana alokasi (`/wawasan/rencana-alokasi`) | `GET /analysis/allocation` | `transactions`, `recurring`, `accounts`, `goals` | F4.3 |
 | Wawasan | Simulator compounding (`/wawasan/simulator`) | `POST /analysis/compounding` | tidak disimpan | F4.4 |
-| Wawasan | Insight AI: daftar dan detail | `/insights` | `insights` | F5.3 |
+| Wawasan | Insight periode: daftar dan detail (ditulis AI) | `/insights` | `insights` | F5.3 |
 | Tanya | Persetujuan AI, sebelum pertama dipakai | `PUT /me/ai-consent` | `users` | F5.0 |
 | Tanya (`/tanya`) | Tulis pertanyaan, contoh pertanyaan, daftar percakapan | `GET /conversations` | `conversations` | F5.1 |
 | Tanya | Percakapan (`/tanya/:id`): jawaban mengalir, berhenti, coba lagi, hapus, dan sumber jawaban yang bisa diketuk (F5.2) | `/conversations/{id}/messages`, `DELETE /conversations/{id}` | `messages` | F5.1 |
@@ -53,4 +53,4 @@ Endpoint ditulis tanpa awalan `/api/v1`. Tabel ada di [model data](https://githu
 | Akun | Tentang & kredit (lembar): disclaimer, atribusi 7 Tangga, kredit Figtree, lisensi | statis | | F4.2 |
 | Akun | Privasi dan AI (`/akun/ai`): isi persetujuan, setujui, cabut | `PUT /me/ai-consent` | `users` | F5.0 |
 
-Aturan navigasi: aksi utama mudah ditemukan; kembali ke konteks sebelumnya; halaman detail menyebut periodenya; fitur yang belum ada hanya muncul di kartu "Segera hadir", tanpa menjanjikan tanggal.
+Aturan navigasi: aksi utama mudah ditemukan; kembali ke konteks sebelumnya; halaman detail menyebut periodenya; fitur yang belum ada tidak ditampilkan.

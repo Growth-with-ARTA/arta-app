@@ -30,15 +30,17 @@ const _sections = [
         'dihitungnya, serta catatan transaksi, nama merchant, dan ringkasan '
         'periode. Catatan dan ringkasan itu juga dikirim tanpa menunggu Anda '
         'bertanya, untuk dibuatkan indeks pencarian yang disimpan di server '
-        'ARTA dan dihapus bila persetujuan dicabut. Penerimanya OpenRouter dan penyedia model bahasa yang '
+        'ARTA dan dihapus bila persetujuan dicabut. Setelah satu '
+        'periode berakhir, total serta nama dan angka kategorinya juga dikirim tanpa menunggu Anda, '
+        'untuk ditulis menjadi insight. Penerimanya OpenRouter dan penyedia model bahasa yang '
         'dipilihnya, bisa di luar Indonesia. ARTA meminta hanya penyedia yang '
         'tidak menyimpan isinya dan tidak memakainya untuk melatih model. '
         'OpenRouter memeriksa semua permintaan untuk mencari konten pelecehan '
         'anak, dan bisa menyimpan yang dicurigai bila hukum mewajibkannya. '
         'Persetujuan bisa dicabut kapan saja di Akun, Privasi dan AI. '
         'Percakapannya disimpan di server ARTA sampai Anda menghapusnya di '
-        'Tanya ARTA, juga setelah persetujuan dicabut. ARTA mencatat jumlah '
-        'pertanyaan dan biayanya per hari untuk membatasi pemakaian.',
+        'Tanya ARTA, juga setelah persetujuan dicabut. Insight disimpan sampai '
+        'akun Anda dihapus. ARTA mencatat jumlah pertanyaan, insight, dan biayanya per hari untuk membatasi pemakaian.',
   ),
   (
     'Siapa yang bisa melihat',

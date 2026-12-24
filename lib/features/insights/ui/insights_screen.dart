@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/sync/sync_view_model.dart';
-import '../../../shared/coming_soon.dart';
 import '../../../shared/page.dart';
 import '../../../shared/surfaces.dart';
 import '../../../shared/sync_widgets.dart';
@@ -12,6 +11,7 @@ import 'benchmark_screen.dart';
 import 'compounding_screen.dart';
 import 'health_panels.dart';
 import 'ladder_screen.dart';
+import 'period_insight_screen.dart';
 
 /// What the records say.
 class InsightsScreen extends ConsumerWidget {
@@ -32,6 +32,7 @@ class InsightsScreen extends ConsumerWidget {
             LadderEntry(),
             AllocationEntry(),
             CompoundingEntry(),
+            PeriodInsightEntry(),
           ],
         ),
       ),
@@ -44,13 +45,6 @@ class InsightsScreen extends ConsumerWidget {
               ?.copyWith(color: artaColors.onSurfaceVariant),
         ),
       ),
-      const ComingSoon([
-        (
-          Icons.auto_awesome_rounded,
-          'Insight AI',
-          'Penjelasan tentang perubahan yang menonjol',
-        ),
-      ]),
     ],
   );
 }
