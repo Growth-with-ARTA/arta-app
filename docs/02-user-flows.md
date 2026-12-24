@@ -68,7 +68,7 @@ Estimasi setoran per periode selalu diberi label estimasi.
 ## H. 50/30/20 dan alokasi
 
 ```text
-Wawasan → 50/30/20 → aktual di samping benchmark → rincian kategori
+Wawasan → 50/30/20 → aktual di samping benchmark dan periode lalu → rincian kategori
 → rencana alokasi → alasan tiap baris
 ```
 

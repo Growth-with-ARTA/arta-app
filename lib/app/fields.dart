@@ -52,13 +52,41 @@ class PanelGroup extends StatelessWidget {
 
 /// How much of a whole there is; the numbers are always written next to it.
 class ShareBar extends StatelessWidget {
-  const ShareBar(this.percent, {super.key, this.color});
+  const ShareBar(this.percent, {super.key, this.color, this.mark});
 
   final int percent;
   final Color? color;
 
+  /// A line across the bar at this percentage, to compare with.
+  final int? mark;
+
   @override
-  Widget build(BuildContext context) => TweenAnimationBuilder(
+  Widget build(BuildContext context) {
+    final mark = this.mark;
+    if (mark == null) return _bar(context);
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        _bar(context),
+        Align(
+          alignment: Alignment(mark / 50 - 1, 0),
+          heightFactor: 1,
+          // Its dark rim keeps it apart from the bar that it crosses.
+          child: Container(
+            width: 7,
+            height: 18,
+            decoration: BoxDecoration(
+              color: artaColors.onSurface,
+              border: Border.all(color: artaColors.surface, width: 2),
+              borderRadius: BorderRadius.circular(3.5),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _bar(BuildContext context) => TweenAnimationBuilder(
     tween: Tween(begin: 0.0, end: (percent / 100).clamp(0.0, 1.0)),
     duration: motion(context, 420),
     curve: Curves.easeOutCubic,

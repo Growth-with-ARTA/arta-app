@@ -196,8 +196,7 @@ class _Indicator extends StatelessWidget {
                       Text(
                         percent == null || !writesShare
                             ? value
-                            : '$value · ${percent < 0 ? '−' : ''}'
-                                  '${percent.abs()}%',
+                            : '$value · ${formatPercent(percent)}',
                         style: text.titleLarge,
                       ),
                     ],

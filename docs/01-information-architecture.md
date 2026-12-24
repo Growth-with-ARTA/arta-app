@@ -35,7 +35,7 @@ Endpoint ditulis tanpa awalan `/api/v1`. Tabel ada di [model data](https://githu
 | Rencana | Anggaran: daftar, form, detail | `/budgets` | `budgets` | F3.1 |
 | Rencana | Tujuan: daftar berurut prioritas, form, detail, kontribusi, arsip | `/goals`, `/goal-entries` | `goals`, `goal_entries` | F3.2 |
 | Wawasan | Kesehatan (4 indikator) | `GET /analysis/health` | `transactions`, `accounts` | F4.0 |
-| Wawasan | 50/30/20 | `GET /analysis/benchmark` | `transactions` | F4.1 |
+| Wawasan | 50/30/20 (`/wawasan/50-30-20`) | `GET /analysis/benchmark` | `transactions` | F4.1 |
 | Wawasan | 7 Tangga | `GET /analysis/ladder` | `accounts`, `goals`, `users` | F4.2 |
 | Wawasan | Rencana alokasi | `GET /analysis/allocation` | `transactions`, `goals` | F4.3 |
 | Wawasan | Simulator compounding | `POST /analysis/compounding` | tidak disimpan | F4.4 |

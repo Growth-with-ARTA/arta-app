@@ -19,6 +19,7 @@ import '../features/account/ui/privacy_screen.dart';
 import '../features/transactions/ui/transaction_detail_screen.dart';
 import '../features/transactions/ui/transactions_screen.dart';
 import '../features/chat/ui/chat_screen.dart';
+import '../features/insights/ui/benchmark_screen.dart';
 import '../features/insights/ui/insights_screen.dart';
 import '../features/plan/ui/plan_screen.dart';
 import '../features/onboarding/state/onboarding_view_model.dart';
@@ -134,6 +135,12 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'wawasan',
                 builder: (_, _) => const InsightsScreen(),
+                routes: [
+                  GoRoute(
+                    path: '50-30-20',
+                    builder: (_, _) => const BenchmarkScreen(),
+                  ),
+                ],
               ),
               GoRoute(path: 'tanya', builder: (_, _) => const ChatScreen()),
               GoRoute(

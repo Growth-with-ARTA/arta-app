@@ -143,7 +143,7 @@ class _Part extends StatelessWidget {
             label,
             [
               formatRupiah(part.amount),
-              if (percent != null) '${percent < 0 ? '−' : ''}${percent.abs()}%',
+              if (percent != null) formatPercent(percent),
             ].join(' · '),
           ),
           if (percent != null)

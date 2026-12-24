@@ -73,7 +73,16 @@ class Facts extends Table {
   Set<Column> get primaryKey => {name};
 }
 
-enum FactName { cursor, me, syncedAt, overview, health, sidebar, reminders }
+enum FactName {
+  cursor,
+  me,
+  syncedAt,
+  overview,
+  health,
+  benchmark,
+  sidebar,
+  reminders,
+}
 
 /// Everything ARTA keeps on this device for one account (docs/adr/0005).
 @DriftDatabase(tables: [ServerRows, Outbox, Facts])

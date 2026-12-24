@@ -6,6 +6,7 @@ import '../../../app/coming_soon.dart';
 import '../../../app/sync_widgets.dart';
 import '../../../app/theme.dart';
 import '../../../core/sync/sync_view_model.dart';
+import 'benchmark_screen.dart';
 import 'health_panels.dart';
 
 /// What the records say.
@@ -19,6 +20,7 @@ class InsightsScreen extends ConsumerWidget {
     onRefresh: ref.read(syncProvider.notifier).sync,
     children: [
       const HealthPanels(),
+      const BenchmarkEntry(),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
         child: Text(
@@ -29,11 +31,6 @@ class InsightsScreen extends ConsumerWidget {
         ),
       ),
       const ComingSoon([
-        (
-          Icons.pie_chart_rounded,
-          '50/30/20',
-          'Kebutuhan, keinginan, dan tabungan di samping pembandingnya',
-        ),
         (
           Icons.stairs_rounded,
           '7 Tangga',

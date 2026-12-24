@@ -23,10 +23,10 @@ class Overview {
       totalDebt = json['total_debt'] as int,
       net = json['net'] as int,
       income = json['summary']['income'] as int,
-      needs = _part(json, 'needs'),
-      wants = _part(json, 'wants'),
-      savings = _part(json, 'savings'),
-      unallocated = _part(json, 'unallocated'),
+      needs = overviewPart(json, 'needs'),
+      wants = overviewPart(json, 'wants'),
+      savings = overviewPart(json, 'savings'),
+      unallocated = overviewPart(json, 'unallocated'),
       unrecordedOut = json['unrecorded']['out'] as int,
       unrecordedIn = json['unrecorded']['in'] as int,
       toReconcile = [
@@ -96,14 +96,14 @@ class Overview {
   bool get isEmpty =>
       income == 0 &&
       [needs, wants, savings, unallocated].every((p) => p.amount == 0);
-
-  static OverviewPart _part(Map<String, dynamic> json, String name) {
-    final part = json['summary'][name];
-    return (amount: part['amount'] as int, percent: part['percent'] as int?);
-  }
 }
 
 typedef MarketPrices = ({DateTime date, int usd, int goldGram, int btc});
 
 /// An amount and its share of the income; without income there is no share.
 typedef OverviewPart = ({int amount, int? percent});
+
+OverviewPart overviewPart(Map<String, dynamic> json, String name) {
+  final part = json['summary'][name];
+  return (amount: part['amount'] as int, percent: part['percent'] as int?);
+}

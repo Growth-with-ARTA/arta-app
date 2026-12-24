@@ -162,6 +162,50 @@ Reply kesehatan({
   },
 );
 
+/// December, and November when [previous] is given. The benchmark follows from
+/// the income; each piece is kind, category, bucket, amount, percent, previous.
+Reply pembanding({
+  int income = 0,
+  (int, int?) needs = (0, null),
+  (int, int?) wants = (0, null),
+  (int, int?) savings = (0, null),
+  (int, int?) unallocated = (0, null),
+  List<(String, String?, String, int, int?, int?)> pieces = const [],
+  Map<String, Object?>? previous,
+}) {
+  Map<String, Object?> part((int, int?) p) => {'amount': p.$1, 'percent': p.$2};
+  return (
+    200,
+    {
+      'period': {'start': '2026-12-01', 'end': '2026-12-31'},
+      'summary': {
+        'income': income,
+        'needs': part(needs),
+        'wants': part(wants),
+        'savings': part(savings),
+        'unallocated': part(unallocated),
+      },
+      'benchmark': {
+        'needs': part((income * 5 ~/ 10, 50)),
+        'wants': part((income * 3 ~/ 10, 30)),
+        'savings': part((income * 2 ~/ 10, 20)),
+      },
+      'breakdown': [
+        for (final (kind, category, bucket, amount, percent, before) in pieces)
+          {
+            'kind': kind,
+            'category_id': category,
+            'bucket': bucket,
+            'amount': amount,
+            'percent': percent,
+            'previous': before,
+          },
+      ],
+      'previous': previous,
+    },
+  );
+}
+
 Map<String, Object?> wallet(
   String id,
   String name, {
@@ -379,6 +423,7 @@ class FakeApi implements HttpClientAdapter {
         [
           if (name == 'overview') ringkasan(),
           if (name == 'health') kesehatan(),
+          if (name == 'benchmark') pembanding(),
         ];
     final (status, json) = queue.length > 1 ? queue.removeAt(0) : queue.first;
     if (status == 0) {

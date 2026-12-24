@@ -47,10 +47,11 @@ Semua ada di `lib/app/surfaces.dart`. Kaca hanya terlihat sebagai kaca bila ada 
 - Pil navigasi (`lib/app/adaptive_shell.dart`): tinggi 60, enam menu sama lebar tanpa tulisan. Tiap bagian minimal 48 dp, jadi tepinya menyempit di layar 360. Penanda bergeser ke tab yang terbuka. Isi halaman memudar di belakangnya.
 - Sidebar: 232 px saat terbuka, 72 px saat ditutup. Ikon tidak berpindah tempat, hanya namanya yang hilang dan menjadi tooltip. Pilihannya diingat per perangkat (`FactName.sidebar`).
 - `Segments`: dua atau tiga pilihan pendek dalam satu baris, dengan penanda yang sama. `Choices` dan `PeriodDayField` (`lib/app/fields.dart`): pilihan yang semuanya terlihat, minimal 48 dp. `Choices` tersusun dua kolom sama lebar (satu kolom dengan teks besar); sisa ganjil mengisi satu baris penuh. `MoneyField` memberi titik ribuan saat mengetik.
-- `MoneyRow` (`lib/app/sync_widgets.dart`): baris daftar dengan nominal di kanan, untuk dompet dan transaksi.
+- `AmountRow` (`lib/app/sync_widgets.dart`): baris daftar dengan nominal di kanan. `MoneyRow` memakainya untuk dompet dan transaksi, dengan tanda sinkron.
 - Ikon kategori bawaan dipilih dari namanya (`category.dart`); kategori buatan pengguna memakai ikon label.
 - `HomeCard` (`lib/features/home/ui/home_card.dart`): satu kartu tebal di Beranda untuk tanggal, sapaan, avatar, total uang, total utang dan posisi bersih (dua bagian sama besar), dan sinkron terakhir. Diminta pengelola 2026-12-24 dengan kartu bank tiga dimensi sebagai acuan kesan. Kedalamannya dari sisi kartu setebal 8, gunungan yang tercetak, dan kilau putih; warnanya tetap netral. Kartu miring paling banyak 7° mengikuti kursor atau jari, tidak menahan ketukan atau guliran, dan diam bila sistem meminta kurangi gerakan. Hanya kartu ini yang tiga dimensi. Sapaannya 20 dan total uangnya 36, dengan "Mas" atau "Mba" bila jenis kelamin diisi, lalu nama depan saja (`greet` di `account_repository.dart`).
 - Bagian di Beranda (`overview_panels.dart`): nominal dan persentase selalu tertulis, batang hanya membantu membandingkan. Nilai negatif tidak punya batang dan diberi satu kalimat penjelas. Sisa yang belum dialokasikan lebih redup.
+- `ShareBar` dengan `mark`: garis tegak di posisi pembanding, dipakai di 50/30/20. Batang dan garisnya putih; tidak ada warna untuk "di atas" atau "di bawah". Kalimat di bawahnya membandingkan persen yang tampil, jadi 30% tidak pernah disebut di atas 30%.
 - `SyncStatus` (`lib/app/sync_widgets.dart`): satu baris di kepala halaman tentang keadaan data, keadaannya di kiri dan rinciannya di kanan; ketuk untuk menyinkron atau membuka yang perlu dicek.
 - `quietButton` untuk tindakan kedua, `dangerButton` hanya untuk konfirmasi yang merusak.
 
@@ -100,7 +101,7 @@ Diperiksa 2026-12-24. Kesan premium datang dari token dan gerak di atas, bukan d
 |---|---|
 | [`skeletonizer`](https://pub.dev/packages/skeletonizer) 3.0.0 | **dipakai**: kerangka isi saat memuat, dibuat dari widget aslinya |
 | `RoundedSuperellipseBorder` (bawaan Flutter) | **dipakai**: sudut halus ala iOS tanpa paket tambahan |
-| [`fl_chart`](https://pub.dev/packages/fl_chart) 1.3.2 | dipilih untuk grafik di F4.0; dipasang di fase yang pertama membutuhkannya. Indikator F4.0 cukup memakai `ShareBar` |
+| [`fl_chart`](https://pub.dev/packages/fl_chart) 1.3.2 | dipilih untuk grafik di F4.0; dipasang di fase yang pertama membutuhkannya. Indikator F4.0 dan 50/30/20 cukup memakai `ShareBar` |
 | [`shadcn_ui`](https://pub.dev/packages/shadcn_ui) 0.61.2 | tidak: cocok versinya, tetapi membawa gaya sendiri yang harus dilawan |
 | [`forui`](https://pub.dev/packages/forui) 0.28.1 | tidak: butuh Flutter 3.50, proyek ini 3.47 |
 | [`liquid_glass_widgets`](https://pub.dev/packages/liquid_glass_widgets) 1.32.1 | tidak: di web jatuh ke efek yang lebih sederhana, padahal pengguna iOS memakai web |

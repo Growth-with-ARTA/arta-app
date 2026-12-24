@@ -185,42 +185,73 @@ class MoneyRow extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
+  Widget build(BuildContext context) => Semantics(
+    selected: selected,
+    child: ColoredBox(
+      color: Colors.white.withValues(alpha: selected ? 0.10 : 0),
+      child: AmountRow(
+        leading: IconTile(
+          row.mark == SyncMark.synced ? icon : markIcon(row.mark),
+          color: row.hasProblem ? artaColors.secondary : null,
+        ),
+        title: title,
+        about: markLabel(row.mark) ?? about,
+        amount: amount,
+        amountColor: amountColor,
+        below: below,
+        onTap: onTap,
+      ),
+    ),
+  );
+}
+
+/// A [PanelRow] with an amount at its end.
+class AmountRow extends StatelessWidget {
+  const AmountRow({
+    super.key,
+    required this.leading,
+    required this.title,
+    required this.about,
+    required this.amount,
+    this.amountColor,
+    this.below,
+    this.onTap,
+  });
+
+  final Widget leading;
+  final String title;
+  final String about;
+  final String amount;
+  final Color? amountColor;
+  final Widget? below;
+  final VoidCallback? onTap;
+
+  @override
   Widget build(BuildContext context) {
     // Beside a long name there is no room for a large amount.
     final large = MediaQuery.textScalerOf(context).scale(10) > 14;
-    return Semantics(
-      selected: selected,
-      child: ColoredBox(
-        color: Colors.white.withValues(alpha: selected ? 0.10 : 0),
-        child: PanelRow(
-          leading: IconTile(
-            row.mark == SyncMark.synced ? icon : markIcon(row.mark),
-            color: row.hasProblem ? artaColors.secondary : null,
-          ),
-          title: title,
-          subtitle: [
-            if (large) amount,
-            markLabel(row.mark) ?? about,
-          ].join('\n'),
-          trailing: large
-              ? null
-              : ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 170),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      amount,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: amountColor,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
+    final lines = [if (large) amount, if (about.isNotEmpty) about];
+    return PanelRow(
+      leading: leading,
+      title: title,
+      subtitle: lines.isEmpty ? null : lines.join('\n'),
+      trailing: large
+          ? null
+          : ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 170),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  amount,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: amountColor,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
-          below: below,
-          onTap: onTap,
-        ),
-      ),
+              ),
+            ),
+      below: below,
+      onTap: onTap,
     );
   }
 }

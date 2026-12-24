@@ -201,12 +201,14 @@ class SyncViewModel extends Notifier<SyncState> {
     );
     final overview = await _request(store, 'GET', '/overview');
     await store.writeFact(FactName.overview, jsonEncode(overview));
-    try {
-      final health = await _request(store, 'GET', '/analysis/health');
-      await store.writeFact(FactName.health, jsonEncode(health));
-    } on ApiException catch (error) {
-      // A server that is older than this app does not have it.
-      if (error.status != 404) rethrow;
+    for (final fact in const [FactName.health, FactName.benchmark]) {
+      try {
+        final answer = await _request(store, 'GET', '/analysis/${fact.name}');
+        await store.writeFact(fact, jsonEncode(answer));
+      } on ApiException catch (error) {
+        // A server that is older than this app does not have it.
+        if (error.status != 404) rethrow;
+      }
     }
   }
 

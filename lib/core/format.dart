@@ -10,6 +10,10 @@ final _rupiah = NumberFormat.currency(
 String formatRupiah(int amount) =>
     '${amount < 0 ? '−' : ''}${_rupiah.format(amount.abs())}';
 
+/// 38 becomes "38%", and -5 "−5%".
+String formatPercent(int percent) =>
+    '${percent < 0 ? '−' : ''}${percent.abs()}%';
+
 /// "1250000" typed so far becomes "1.250.000".
 String formatDigits(int amount) =>
     NumberFormat.decimalPattern('id_ID').format(amount);
