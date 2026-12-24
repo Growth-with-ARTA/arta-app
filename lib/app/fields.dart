@@ -16,6 +16,8 @@ class GroupLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
+    // On its own, or a single row below it would become part of the heading.
+    container: true,
     header: true,
     child: Text(
       text,
@@ -33,11 +35,19 @@ class MoneyField extends StatelessWidget {
     required this.controller,
     required this.label,
     this.helper,
+    this.main = false,
+    this.validator,
+    this.onChanged,
   });
 
   final TextEditingController controller;
   final String label;
   final String? helper;
+
+  /// The first thing to fill in: larger, and ready for typing at once.
+  final bool main;
+  final FormFieldValidator<String>? validator;
+  final ValueChanged<String>? onChanged;
 
   static int amountOf(TextEditingController controller) =>
       int.tryParse(controller.text.replaceAll('.', '')) ?? 0;
@@ -54,7 +64,12 @@ class MoneyField extends StatelessWidget {
       prefixText: 'Rp',
       hintText: '0',
     ),
-    style: Theme.of(context).textTheme.headlineSmall,
+    style: main
+        ? Theme.of(context).textTheme.displaySmall
+        : Theme.of(context).textTheme.headlineSmall,
+    autofocus: main,
+    validator: validator,
+    onChanged: onChanged,
     keyboardType: TextInputType.number,
     textInputAction: TextInputAction.done,
     inputFormatters: [_Thousands()],
@@ -99,12 +114,14 @@ class Choices<T> extends StatelessWidget {
     required this.options,
     required this.selected,
     required this.onSelect,
+    this.error,
   });
 
   final String label;
   final List<(T value, String label, IconData? icon)> options;
   final T? selected;
   final ValueChanged<T> onSelect;
+  final String? error;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -125,7 +142,99 @@ class Choices<T> extends StatelessWidget {
             ),
         ],
       ),
+      if (error case final error?) ErrorLine(error),
     ],
+  );
+}
+
+/// A few short options in one line; with large text they become [Choices].
+class Segments<T> extends StatelessWidget {
+  const Segments({
+    super.key,
+    required this.label,
+    required this.options,
+    required this.selected,
+    required this.onSelect,
+  });
+
+  final String label;
+  final List<(T value, String label, IconData? icon)> options;
+  final T selected;
+  final ValueChanged<T> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.textScalerOf(context).scale(10) > 12) {
+      return Choices(
+        label: label,
+        options: options,
+        selected: selected,
+        onSelect: onSelect,
+      );
+    }
+    return Container(
+      height: 52,
+      decoration: ShapeDecoration(
+        color: Colors.white.withValues(alpha: 0.06),
+        shape: const StadiumBorder(),
+      ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          SlidingMarker(
+            options.indexWhere((option) => option.$1 == selected),
+            options.length,
+          ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (value, label, _) in options)
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    selected: value == selected,
+                    label: label,
+                    excludeSemantics: true,
+                    onTap: () => onSelect(value),
+                    child: InkWell(
+                      customBorder: const StadiumBorder(),
+                      onTap: () => onSelect(value),
+                      child: Center(
+                        child: Text(
+                          label,
+                          style: Theme.of(context).textTheme.labelLarge
+                              ?.copyWith(
+                                color: value == selected
+                                    ? artaColors.onSurface
+                                    : artaColors.onSurfaceVariant,
+                              ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// What is wrong with the choice above it.
+class ErrorLine extends StatelessWidget {
+  const ErrorLine(this.message, {super.key});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: Text(
+      message,
+      style: Theme.of(context).textTheme.bodySmall
+          ?.copyWith(color: artaColors.error),
+    ),
   );
 }
 

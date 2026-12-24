@@ -91,6 +91,7 @@ class SyncStatus extends ConsumerWidget {
       context.go(switch (type) {
         RowType.account => '/dompet/$id',
         RowType.category => '/akun/kategori',
+        RowType.transaction => '/transaksi/$id',
       });
     }
 
@@ -133,6 +134,69 @@ IconData markIcon(SyncMark mark) => switch (mark) {
   SyncMark.waiting => Icons.cloud_upload_rounded,
   SyncMark.conflict || SyncMark.rejected => Icons.error_rounded,
 };
+
+/// A row of a list with an amount on the right, or below when the text is large.
+class MoneyRow extends StatelessWidget {
+  const MoneyRow({
+    super.key,
+    required this.row,
+    required this.icon,
+    required this.title,
+    required this.about,
+    required this.amount,
+    this.amountColor,
+    this.selected = false,
+    required this.onTap,
+  });
+
+  final LocalRow row;
+  final IconData icon;
+  final String title;
+  final String about;
+  final String amount;
+  final Color? amountColor;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    // Beside a long name there is no room for a large amount.
+    final large = MediaQuery.textScalerOf(context).scale(10) > 14;
+    return Semantics(
+      selected: selected,
+      child: ColoredBox(
+        color: Colors.white.withValues(alpha: selected ? 0.10 : 0),
+        child: PanelRow(
+          leading: IconTile(
+            row.mark == SyncMark.synced ? icon : markIcon(row.mark),
+            color: row.hasProblem ? artaColors.secondary : null,
+          ),
+          title: title,
+          subtitle: [
+            if (large) amount,
+            markLabel(row.mark) ?? about,
+          ].join('\n'),
+          trailing: large
+              ? null
+              : ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 170),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      amount,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: amountColor,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+                ),
+          onTap: onTap,
+        ),
+      ),
+    );
+  }
+}
 
 /// A change the server did not take, with the choice that ends it. Shows
 /// nothing for any other row.

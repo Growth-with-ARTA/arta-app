@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../app/adaptive_shell.dart';
 import '../../../app/fields.dart';
@@ -12,9 +13,11 @@ import '../../../core/format.dart';
 import '../../../core/sync/local_store.dart';
 import '../../../core/sync/row_actions.dart';
 import '../../../core/sync/sync_view_model.dart';
+import '../../transactions/state/transactions_view_model.dart';
 import '../data/account.dart';
 import '../state/accounts_view_model.dart';
 import 'account_form.dart';
+import 'reconcile_sheet.dart';
 
 class AccountDetailScreen extends ConsumerWidget {
   const AccountDetailScreen(this.id, {super.key});
@@ -45,11 +48,10 @@ class AccountDetailScreen extends ConsumerWidget {
     final account = (ref.watch(accountsProvider).value ?? const <Account>[])
         .where((a) => a.id == id)
         .firstOrNull;
+    final uncounted = ref.watch(uncountedProvider(id));
     return ArtaPage(
       title: account?.name ?? 'Dompet',
-      backTo: MediaQuery.sizeOf(context).width < twoPaneWidth
-          ? '/dompet'
-          : null,
+      backTo: hasTwoPanes(context) ? null : '/dompet',
       onRefresh: ref.read(syncProvider.notifier).sync,
       children: [
         if (account == null)
@@ -98,6 +100,11 @@ class AccountDetailScreen extends ConsumerWidget {
                           icon: markIcon(SyncMark.waiting),
                           label: markLabel(SyncMark.waiting)!,
                         ),
+                      if (uncounted > 0)
+                        InfoChip(
+                          icon: markIcon(SyncMark.waiting),
+                          label: '$uncounted catatan belum dihitung',
+                        ),
                     ],
                   ),
                 ),
@@ -112,6 +119,12 @@ class AccountDetailScreen extends ConsumerWidget {
                 for (final (label, value) in account.facts)
                   if (label != 'Nama' && label != 'Diarsipkan')
                     FactRow(label, value),
+                FactRow(
+                  'Terakhir dicocokkan',
+                  account.reconciledAt == null
+                      ? 'Belum pernah'
+                      : formatDate(account.reconciledAt!),
+                ),
               ],
             ),
           ),
@@ -119,6 +132,25 @@ class AccountDetailScreen extends ConsumerWidget {
             child: FilledButton(
               // A problem has a white button of its own.
               style: account.row.hasProblem ? quietButton : null,
+              onPressed: () => showReconcile(context, account),
+              child: const Text('Cocokkan saldo'),
+            ),
+          ),
+          Pressable(
+            child: FilledButton(
+              style: quietButton,
+              onPressed: () {
+                ref
+                    .read(transactionFilterProvider.notifier)
+                    .set(TransactionFilter(accountId: id));
+                context.go('/transaksi');
+              },
+              child: const Text('Lihat transaksi'),
+            ),
+          ),
+          Pressable(
+            child: FilledButton(
+              style: quietButton,
               onPressed: () => showAccountForm(context, account),
               child: const Text('Ubah'),
             ),

@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 import '../../../core/sync/local_store.dart';
 
 enum CategoryType {
@@ -38,6 +40,8 @@ class Category {
 
   String get id => row.id;
 
+  IconData get icon => _icons[name] ?? Icons.label_rounded;
+
   /// What the user filled in, to compare two versions.
   List<(String label, String value)> get facts => [
     ('Nama', name),
@@ -45,3 +49,22 @@ class Category {
     ('Diarsipkan', archived ? 'Ya' : 'Tidak'),
   ];
 }
+
+/// For the categories that every account starts with.
+const _icons = {
+  'Makan & Minum': Icons.restaurant_rounded,
+  'Transportasi': Icons.directions_bus_rounded,
+  'Tempat Tinggal': Icons.house_rounded,
+  'Tagihan & Langganan': Icons.receipt_long_rounded,
+  'Kesehatan': Icons.medical_services_rounded,
+  'Pendidikan': Icons.school_rounded,
+  'Keluarga': Icons.family_restroom_rounded,
+  'Sedekah & Donasi': Icons.volunteer_activism_rounded,
+  'Belanja': Icons.shopping_bag_rounded,
+  'Hiburan': Icons.movie_rounded,
+  'Hobi': Icons.palette_rounded,
+  'Gaji': Icons.work_rounded,
+  'Bonus/THR': Icons.redeem_rounded,
+  'Freelance': Icons.laptop_mac_rounded,
+  'Lainnya': Icons.more_horiz_rounded,
+};

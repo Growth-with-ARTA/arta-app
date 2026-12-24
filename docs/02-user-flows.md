@@ -18,7 +18,7 @@ Onboarding pendek, muncul selama akun belum punya dompet, dan bisa dilewati deng
 Catat → nominal (keypad langsung terbuka) → kategori → Simpan
 ```
 
-Dompet terakhir dipakai sebagai default. Tanggal default sekarang. Catatan dan merchant opsional. Setelah simpan muncul "Tersimpan" dengan tombol **Urungkan**; tidak ada layar review. Tanpa koneksi alurnya sama: transaksi tersimpan di perangkat bertanda "menunggu sinkron" dan terkirim sendiri nanti.
+Setelah kategori dipilih, daftarnya menciut menjadi satu baris sehingga Simpan langsung terlihat. Dompet terakhir dipakai sebagai default. Tanggal default sekarang. Catatan dan merchant opsional. Setelah simpan muncul "Tersimpan" dengan tombol **Urungkan**; tidak ada layar review. Tanpa koneksi alurnya sama: transaksi tersimpan di perangkat bertanda "menunggu sinkron" dan terkirim sendiri nanti.
 
 ## C. Transfer dengan admin
 
@@ -32,12 +32,13 @@ Sebelum simpan selalu tampil pratinjau: "Keluar dari BRI Rp101.000, masuk ke GoP
 ## D. Cocokkan saldo
 
 ```text
-Dompet → Cocokkan saldo → isi saldo asli → lihat selisih → Simpan
+Dompet → Cocokkan saldo → isi saldo asli → Lihat selisih
+→ Catat rinciannya (opsional, bisa berulang) → Simpan selisihnya
 ```
 
 Alur ini butuh koneksi dan semua catatan sudah terkirim, karena selisihnya dihitung server.
 
-Bila selisih negatif, tawarkan "catat rinciannya sekarang" atau "biarkan sebagai belum tercatat". Beranda mengingatkan bila ada dompet yang belum dicocokkan pada periode ini.
+Tanpa selisih, hasilnya langsung tersimpan. Bila ada selisih, "Catat rinciannya" membuka lembar Catat dengan dompet dan nominalnya sudah terisi: pengeluaran bila uangnya kurang, pemasukan bila lebih, atau transfer bila utangnya ternyata lebih kecil. Setelah itu selisihnya dihitung lagi, jadi yang tersimpan sebagai penyesuaian hanya sisanya. Beranda mengingatkan bila ada dompet yang belum dicocokkan pada periode ini.
 
 ## E. Transaksi berulang
 

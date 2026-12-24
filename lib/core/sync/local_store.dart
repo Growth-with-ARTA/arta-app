@@ -96,6 +96,8 @@ class LocalStore {
   Future<List<LocalRow>> read(RowType type) async =>
       _merge(await _rows(type).get());
 
+  // shortcut: reads every row again after each change; past some 10,000
+  // transactions, filter and page in SQL.
   Selectable<QueryRow> _rows(RowType type) => _db.customSelect(
     'SELECT 0 AS seq, id AS row_id, data AS body, 0 AS creates, '
     'NULL AS problem, NULL AS message FROM server_rows WHERE type = ?1 '
@@ -161,11 +163,15 @@ class LocalStore {
   }
 
   /// Changes that did not reach the server yet, including refused ones.
-  Stream<int> watchUnsent() {
+  Stream<int> watchUnsent() => _unsent.watchSingle();
+
+  Future<int> countUnsent() => _unsent.getSingle();
+
+  Selectable<int> get _unsent {
     final count = _db.outbox.seq.count();
     return (_db.selectOnly(
       _db.outbox,
-    )..addColumns([count])).watchSingle().map((row) => row.read(count)!);
+    )..addColumns([count])).map((row) => row.read(count)!);
   }
 
   // What the user does.
@@ -277,10 +283,20 @@ class LocalStore {
       _db.outbox,
     )..orderBy([(e) => OrderingTerm.asc(e.seq)])).get();
     final stuck = <(RowType, String)>{};
+    // Unknown to the server, so nothing that points at them can go either.
+    final missing = <String>{};
     for (final entry in entries) {
       if (entry.problem != null) {
         stuck.add((entry.type, entry.rowId));
-      } else if (!stuck.contains((entry.type, entry.rowId))) {
+        if (entry.creates) missing.add(entry.rowId);
+      } else if (stuck.contains((entry.type, entry.rowId))) {
+        continue;
+      } else if ((jsonDecode(entry.fields) as Map).values.any(
+        missing.contains,
+      )) {
+        // Later changes of this row have to wait along with it.
+        stuck.add((entry.type, entry.rowId));
+      } else {
         return entry;
       }
     }
@@ -319,7 +335,20 @@ class LocalStore {
     if (current != null) await _putServerRow(entry.type, current);
     await _updateEntry(
       entry.seq,
-      OutboxCompanion(problem: Value(problem), message: Value(message)),
+      OutboxCompanion(
+        problem: Value(problem),
+        message: Value(message),
+        // Whoever changes a row expects it to be there, also when another
+        // device has deleted it.
+        fields: current?['deleted'] == true
+            ? Value(
+                jsonEncode({
+                  'deleted': false,
+                  ...jsonDecode(entry.fields) as Map,
+                }),
+              )
+            : const Value.absent(),
+      ),
     );
   });
 
@@ -364,7 +393,12 @@ class LocalStore {
   }
 
   /// What the server works out and the user cannot change.
-  static const _serverOnly = {'version', 'sort_order', 'balance'};
+  static const _serverOnly = {
+    'version',
+    'sort_order',
+    'balance',
+    'reconciled_at',
+  };
 
   /// Another tab may have stored a newer version already.
   Future<void> _putServerRow(RowType type, Map<String, dynamic> data) async {

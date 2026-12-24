@@ -55,6 +55,7 @@ Reply page({
   int startDay = 1,
   List<Map<String, Object?>> accounts = const [],
   List<Map<String, Object?>> categories = const [],
+  List<Map<String, Object?>> transactions = const [],
   String cursor = '1',
   bool hasMore = false,
   bool reset = false,
@@ -64,6 +65,7 @@ Reply page({
     'me': profile(admin: admin, startDay: startDay),
     'accounts': accounts,
     'categories': categories,
+    'transactions': transactions,
     'cursor': cursor,
     'has_more': hasMore,
     'reset': reset,
@@ -92,6 +94,7 @@ Map<String, Object?> wallet(
   'opening_date': '2026-12-01',
   'archived': archived,
   'balance': balance,
+  'reconciled_at': null,
 };
 
 Map<String, Object?> debt(
@@ -120,6 +123,34 @@ Map<String, Object?> kategori(
   'type': type,
   'bucket': bucket,
   'archived': archived,
+};
+
+Map<String, Object?> catatan(
+  String id, {
+  int version = 1,
+  String type = 'expense',
+  int amount = 25000,
+  int fee = 0,
+  String account = 'a',
+  String? to,
+  String? category = 'm',
+  String at = '2026-12-20T05:00:00Z',
+  String merchant = '',
+  String note = '',
+  bool deleted = false,
+}) => {
+  'id': id,
+  'version': version,
+  'type': type,
+  'account_id': account,
+  'to_account_id': to,
+  'amount': amount,
+  'fee': fee,
+  'category_id': category,
+  'occurred_at': at,
+  'merchant': merchant,
+  'note': note,
+  'deleted': deleted,
 };
 
 Reply conflict(Map<String, Object?> current) => (

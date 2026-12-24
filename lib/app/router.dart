@@ -14,6 +14,8 @@ import '../features/auth/ui/register_screen.dart';
 import '../features/categories/ui/categories_screen.dart';
 import '../features/home/ui/home_screen.dart';
 import '../features/account/ui/account_screen.dart';
+import '../features/transactions/ui/transaction_detail_screen.dart';
+import '../features/transactions/ui/transactions_screen.dart';
 import '../features/onboarding/state/onboarding_view_model.dart';
 import '../features/onboarding/ui/onboarding_screen.dart';
 import 'adaptive_shell.dart';
@@ -96,6 +98,26 @@ final routerProvider = Provider<GoRouter>((ref) {
                         path: ':id',
                         builder: (_, state) =>
                             AccountDetailScreen(state.pathParameters['id']!),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              ShellRoute(
+                builder: (_, state, child) => TransactionsLayout(
+                  selectedId: state.pathParameters['id'],
+                  child: child,
+                ),
+                routes: [
+                  GoRoute(
+                    path: 'transaksi',
+                    builder: (_, _) => const TransactionsScreen(),
+                    routes: [
+                      GoRoute(
+                        path: ':id',
+                        builder: (_, state) => TransactionDetailScreen(
+                          state.pathParameters['id']!,
+                        ),
                       ),
                     ],
                   ),

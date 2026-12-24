@@ -9,7 +9,9 @@ part 'local_database.g.dart';
 /// What is kept on the device; the names are those of the API.
 enum RowType {
   account('accounts'),
-  category('categories');
+  category('categories'),
+  // After what it points at: LocalStore offers rows again in this order.
+  transaction('transactions');
 
   const RowType(this.path);
 

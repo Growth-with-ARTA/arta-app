@@ -15,7 +15,8 @@ class RowActions {
 
   final Ref _ref;
 
-  Future<void> add(RowType type, Map<String, Object?> fields) =>
+  /// Returns the id of the new row.
+  Future<String> add(RowType type, Map<String, Object?> fields) =>
       _do((store) => store.add(type, fields));
 
   /// [seen] is the row that the user was looking at.
@@ -41,9 +42,10 @@ class RowActions {
   Future<void> insist(RowType type, LocalRow row) =>
       _do((store) => store.insist(type, row));
 
-  Future<void> _do(Future<void> Function(LocalStore) work) async {
+  Future<T> _do<T>(Future<T> Function(LocalStore) work) async {
     final store = await _ref.read(localStoreProvider.future);
-    await work(store!);
+    final result = await work(store!);
     unawaited(_ref.read(syncProvider.notifier).sync());
+    return result;
   }
 }

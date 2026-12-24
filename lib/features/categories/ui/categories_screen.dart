@@ -88,7 +88,7 @@ class _Group extends StatelessWidget {
             key: ValueKey(item.id),
             leading: IconTile(
               item.row.mark == SyncMark.synced
-                  ? Icons.label_rounded
+                  ? item.icon
                   : markIcon(item.row.mark),
               color: item.row.hasProblem ? artaColors.secondary : null,
             ),

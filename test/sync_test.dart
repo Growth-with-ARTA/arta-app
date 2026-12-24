@@ -530,4 +530,70 @@ void main() {
     final RequestOptions request = app.api.to('sync').first;
     expect(request.headers['Authorization'], 'Bearer access-1');
   });
+
+  test('a transaction waits for the wallet that was refused', () async {
+    final app = _App(
+      _api({
+        'accounts': [
+          failure(422, 'invalid', 'Periksa isian.', {'name': 'Nama dipakai.'}),
+        ],
+        'transactions': [(201, catatan('t', account: 'x'))],
+      }),
+    );
+    await app.settle();
+    final store = await app.store;
+    final wallet = await store.add(_account, {'name': 'BCA'});
+    final held = await store.add(RowType.transaction, {
+      'account_id': wallet,
+      'amount': 1,
+    });
+    await store.add(RowType.transaction, {'account_id': 'lain', 'amount': 2});
+    await app.sync();
+    final sent = app.api
+        .to('transactions')
+        .map((r) => (r.data as Map)['amount']);
+    expect(sent, [2]);
+    expect(app.unsent, 2);
+
+    // Undoing it cannot overtake it.
+    final row = (await store.read(RowType.transaction))
+        .singleWhere((r) => r.id == held);
+    await store.change(RowType.transaction, row, {'deleted': true});
+    await app.sync();
+    expect(app.api.to(held), isEmpty);
+    expect(app.unsent, 3);
+  });
+
+  test('keeping a change brings back a row deleted elsewhere', () async {
+    final app = _App(
+      _api({
+        'sync': [
+          page(transactions: [catatan('t')]),
+        ],
+        'PATCH t': [
+          conflict(catatan('t', version: 2, deleted: true)),
+          (200, catatan('t', version: 3, amount: 9)),
+        ],
+      }),
+    );
+    await app.settle();
+    final store = await app.store;
+    LocalRow row() => app.container
+        .read(localRowsProvider(RowType.transaction))
+        .requireValue
+        .single;
+    app.container.listen(localRowsProvider(RowType.transaction), (_, _) {});
+    await app.settle();
+    await store.change(RowType.transaction, row(), {'amount': 9});
+    await app.sync();
+    expect(row().hasProblem, true);
+    await store.insist(RowType.transaction, row());
+    await app.sync();
+    expect(app.api.to('t').last.data, {
+      'amount': 9,
+      'deleted': false,
+      'version': 2,
+    });
+    expect(row().hasProblem, false);
+  });
 }

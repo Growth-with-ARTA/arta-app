@@ -47,7 +47,15 @@ Finder _button(String label) => find.widgetWithText(FilledButton, label);
 Finder _field(String label) => find.widgetWithText(TextFormField, label);
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
-  await tester.ensureVisible(finder);
+  // In the middle, away from the pill at the bottom.
+  if (finder.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(
+      finder,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+  }
+  await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
   await tester.pumpAndSettle();
   await tester.tap(finder);
   await tester.pumpAndSettle();
@@ -282,8 +290,26 @@ void main() {
         debt('k', 'Kartu biru'),
       ],
       categories: _categories,
+      transactions: [
+        catatan(
+          't',
+          type: 'transfer',
+          to: 'k',
+          category: null,
+          amount: 999999999999,
+          fee: 1000,
+        ),
+        catatan('u', merchant: 'Warung dengan nama yang panjang sekali'),
+      ],
     );
-    for (final path in ['/', '/dompet', '/dompet/k', '/akun/kategori']) {
+    for (final path in [
+      '/',
+      '/dompet',
+      '/dompet/k',
+      '/akun/kategori',
+      '/transaksi',
+      '/transaksi/t',
+    ]) {
       await _open(
         tester,
         _api({
@@ -298,6 +324,20 @@ void main() {
         await check('form');
         await _tap(tester, find.text('Utang').last);
         await check('debt form');
+      }
+      if (path == '/dompet/k') {
+        await _tap(tester, _button('Cocokkan saldo'));
+        await check('reconcile');
+      }
+      if (path == '/transaksi') {
+        await _tap(tester, find.byTooltip('Filter'));
+        await check('filter');
+        await _tap(tester, _button('Lihat 2 transaksi'));
+        await tester.tap(find.byTooltip('Catat'));
+        await tester.pumpAndSettle();
+        await check('record');
+        await _tap(tester, find.text('Transfer').last);
+        await check('record a transfer');
       }
       await tester.pumpWidget(const SizedBox());
     }

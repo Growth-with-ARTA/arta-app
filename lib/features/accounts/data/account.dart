@@ -78,7 +78,11 @@ class Account {
       openingBalance = row.data['opening_balance'] as int,
       openingDate = DateTime.parse(row.data['opening_date'] as String),
       archived = row.data['archived'] as bool? ?? false,
-      balance = (row.data['balance'] ?? row.data['opening_balance']) as int;
+      balance = (row.data['balance'] ?? row.data['opening_balance']) as int,
+      reconciledAt = switch (row.data['reconciled_at']) {
+        final String at => DateTime.parse(at).toLocal(),
+        _ => null,
+      };
 
   final LocalRow row;
   final String name;
@@ -94,6 +98,9 @@ class Account {
   /// From the server; zero or less for a debt. Only a wallet the server does
   /// not know yet shows what was typed in.
   final int balance;
+
+  /// When it was last compared with the real balance.
+  final DateTime? reconciledAt;
 
   String get id => row.id;
   bool get isDebt => kind == AccountKind.debt;

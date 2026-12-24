@@ -505,3 +505,36 @@ void showMessage(
       ),
     );
 }
+
+/// The light behind the open tab, which slides to the next one.
+class SlidingMarker extends StatelessWidget {
+  const SlidingMarker(this.selected, this.count, {super.key});
+
+  /// -1 when none is open.
+  final int selected;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) => AnimatedOpacity(
+    opacity: selected < 0 ? 0 : 1,
+    duration: motion(context, 200),
+    child: AnimatedAlign(
+      alignment: Alignment(-1 + 2 * max(selected, 0) / (count - 1), 0),
+      duration: motion(context, 320),
+      curve: Curves.easeOutCubic,
+      child: FractionallySizedBox(
+        widthFactor: 1 / count,
+        heightFactor: 1,
+        child: Padding(
+          padding: const EdgeInsets.all(5),
+          child: DecoratedBox(
+            decoration: ShapeDecoration(
+              color: Colors.white.withValues(alpha: 0.16),
+              shape: const StadiumBorder(),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}

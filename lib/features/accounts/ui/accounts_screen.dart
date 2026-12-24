@@ -16,9 +16,6 @@ import 'account_detail_screen.dart';
 import 'account_form.dart';
 import 'account_groups.dart';
 
-bool _twoPanes(BuildContext context) =>
-    MediaQuery.sizeOf(context).width >= twoPaneWidth;
-
 /// The first one that is in use; what a wide screen shows beside the list.
 String? _firstId(List<Account> accounts) {
   final active = accounts.where((a) => !a.archived);
@@ -39,18 +36,10 @@ class AccountsLayout extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!_twoPanes(context)) return child;
     final accounts = ref.watch(accountsProvider).value ?? const [];
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(
-          child: PrimaryScrollController.none(
-            child: _AccountList(selectedId: selectedId ?? _firstId(accounts)),
-          ),
-        ),
-        Expanded(child: child),
-      ],
+    return TwoPanes(
+      list: _AccountList(selectedId: selectedId ?? _firstId(accounts)),
+      child: child,
     );
   }
 }
@@ -61,7 +50,7 @@ class AccountsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!_twoPanes(context)) return const _AccountList();
+    if (!hasTwoPanes(context)) return const _AccountList();
     final id = _firstId(ref.watch(accountsProvider).value ?? const []);
     return id == null ? const SizedBox.shrink() : AccountDetailScreen(id);
   }

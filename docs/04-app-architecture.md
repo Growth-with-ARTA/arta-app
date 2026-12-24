@@ -2,7 +2,7 @@
 
 ## Struktur
 
-Yang sudah ada sampai F2.0: `app/`, `core/`, dan `features/` `auth`, `account`, `accounts`, `admin`, `categories`, `home`, `onboarding`. Sisanya rencana.
+Yang sudah ada sampai F2.2: `app/`, `core/`, dan `features/` `auth`, `account`, `accounts`, `admin`, `categories`, `home`, `onboarding`, `transactions`. Sisanya rencana.
 
 ```text
 lib/
@@ -61,10 +61,13 @@ SQLite (`drift`) adalah sumber data layar; API menyegarkannya ([ADR 0005](adr/00
 
 - `LocalStore` menggabungkan keduanya: layar menampilkan baris server dengan outbox di atasnya. Membatalkan perubahan berarti menghapus antreannya.
 - `SyncViewModel` mengirim outbox berurutan, lalu menarik `/sync`. Dijalankan setelah perubahan, saat aplikasi dibuka kembali, saat layar ditarik, dan tiap 30 detik selama ada yang gagal atau menunggu.
-- Tanpa koneksi, `5xx`, dan `429` berarti coba lagi nanti. `409` menjadi pilihan untuk pengguna, penolakan lain menampilkan pesannya; keduanya hanya menahan baris itu sendiri.
+- Tanpa koneksi, `5xx`, dan `429` berarti coba lagi nanti. `409` menjadi pilihan untuk pengguna, penolakan lain menampilkan pesannya; keduanya hanya menahan baris itu sendiri, dan transaksi yang menunjuk dompet atau kategori yang belum diterima server.
 - Tiap permintaan sinkron membawa pemilik datanya. Bila tab lain sudah masuk sebagai akun lain, permintaan itu batal, jadi data satu akun tidak pernah terkirim ke akun lain.
 - Tab browser berbagi penyimpanan. Sebelum menyimpan jawaban server, aplikasi memeriksa bahwa tab lain belum keluar atau berganti akun.
 - Bila server menjawab `reset`, baris yang masih punya perubahan ditawarkan ulang secara utuh, jadi tidak ada yang hilang.
+- Saldo selalu angka server terakhir. Dompet menyebut berapa catatan yang belum dihitung di dalamnya.
+- Cocokkan saldo tidak lewat outbox: `Reconciler` menyinkron dulu dan menolak bila masih ada antrean.
+- Semua transaksi dibaca ke memori lalu disaring di sana. Bila satu akun melewati sekitar 10.000 transaksi, pindahkan penyaringannya ke SQL.
 - Layar baru memakai `rowActionsProvider` untuk menulis, `WhenReady` untuk memuat, kosong, dan gagal, serta `ProblemPanel` untuk konflik.
 - Menambah jenis data: satu nilai di `RowType`, model, dan ViewModel. Tabel lokal tidak berubah.
 - Setelah mengubah tabel: naikkan `schemaVersion`, tulis migrasinya, jalankan `dart run build_runner build`, dan commit `local_database.g.dart` (CI tidak membuatnya).

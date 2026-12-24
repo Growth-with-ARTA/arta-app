@@ -42,8 +42,11 @@ Semua ada di `lib/app/surfaces.dart`. Kaca hanya terlihat sebagai kaca bila ada 
 - `Glass`: lapisan tipis yang lebih terang di sudut kiri atas, tepi 1 px yang menangkap cahaya, dan bayangan hanya di luar panel. Latarnya sudah buram, jadi panel biasa tidak memakai `BackdropFilter`.
 - `Panel`: kartu dari `Glass`, sudut halus (superellipse) 28, jarak antar kartu 12, tepi layar 16.
 - `PanelRow`: baris daftar minimal 64 dp, seluruh baris bisa diketuk.
-- `showArtaSheet`: satu-satunya permukaan yang memburamkan isi di belakangnya (blur 36), karena di belakangnya ada tulisan. Sudut 36, jarak 8 dari tepi, latar diredupkan 50%. Banyak `BackdropFilter` membuat Flutter web tersendat.
-- `Choices` dan `PeriodDayField` (`lib/app/fields.dart`): pilihan yang semuanya terlihat, minimal 48 dp. `MoneyField` memberi titik ribuan saat mengetik.
+- `showArtaSheet` (blur 36) dan pil navigasi (blur 24): hanya keduanya yang memburamkan isi di belakangnya, karena di belakangnya ada tulisan yang bergerak. Sudut 36, jarak 8 dari tepi, latar diredupkan 50%. Banyak `BackdropFilter` membuat Flutter web tersendat.
+- Pil navigasi (`lib/app/adaptive_shell.dart`): tinggi 60, penanda yang bergeser ke tab terbuka, tombol putih Catat di kanannya. Isi halaman memudar di belakangnya. Dengan teks besar hanya ikon yang tampil.
+- `Segments`: dua atau tiga pilihan pendek dalam satu baris, dengan penanda yang sama. `Choices` dan `PeriodDayField` (`lib/app/fields.dart`): pilihan yang semuanya terlihat, minimal 48 dp. `MoneyField` memberi titik ribuan saat mengetik.
+- `MoneyRow` (`lib/app/sync_widgets.dart`): baris daftar dengan nominal di kanan, untuk dompet dan transaksi.
+- Ikon kategori bawaan dipilih dari namanya (`category.dart`); kategori buatan pengguna memakai ikon label.
 - `SyncStatus` (`lib/app/sync_widgets.dart`): satu baris tentang keadaan data; ketuk untuk menyinkron atau membuka yang perlu dicek.
 - `quietButton` untuk tindakan kedua, `dangerButton` hanya untuk konfirmasi yang merusak.
 
@@ -54,7 +57,7 @@ Semua durasi lewat `motion()` di `lib/app/motion.dart`, sehingga menjadi nol bil
 | Gerak | Durasi | Kurva |
 |---|---|---|
 | Pembukaan (`Splash`): logo terbentuk, lalu memberi jalan ke layar | 2.600 ms, 560 ms | `easeInOutCubic` |
-| Masuk layar (`Entrance`): memudar dan naik 16 dp, berurutan tiap 70 ms | 420 ms | `easeOutCubic` |
+| Masuk layar (`Entrance`): memudar dan naik 16 dp, berurutan tiap 70 ms, paling banyak delapan bagian pertama | 420 ms | `easeOutCubic` |
 | Tekan (`Pressable`): mengecil ke 0,97 lalu memantul | 90 ms turun, 320 ms lepas | `easeOutBack` |
 | Lembar naik dan turun | 380 ms, 240 ms | `easeOutCubic` |
 | Isi lembar menajam (`BlurIn`) | 420 ms | `easeOutCubic` |
@@ -173,4 +176,4 @@ Tambahan untuk AI: sedang menjawab, gagal dari penyedia, percakapan kosong, kuot
 | 900 px ke atas | sidebar |
 | 1000 px ke atas | juga dua kolom pada daftar dan detail |
 
-Tabel berubah menjadi daftar di layar sempit. Navigasi pil muncul bersama Transaksi (F2.1).
+Tabel berubah menjadi daftar di layar sempit.

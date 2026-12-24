@@ -13,14 +13,14 @@ Terakhir diperbarui: 2026-12-24.
 - F1.4 **selesai** (2026-12-24): web di `https://growth-with-arta.pages.dev` dan [APK `v0.1.0`](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.1.0) dari `release.yml`. Di Samsung A35 (Android 16): terpasang, layar luncur sistem hitam polos, logo terbentuk sekali, dan layar masuk benar. Mulai pembukaan kedua, median 10 sampai 12 ms per bingkai.
 - F2.0 **selesai di kode dan diuji lokal** (2026-12-24), belum dirilis: SQLite dan outbox ([arsitektur](docs/04-app-architecture.md#offline-first)), onboarding, Dompet dan utang, Beranda dengan saldo, Kategori, Profil dan periode, peringatan saat keluar. Diuji di Chrome dengan build dan header produksi pada lebar HP dan desktop. APK rilis berhasil dibangun, belum dijalankan di HP.
 - Pengembangan hanya lewat dev server web, tanpa virtual device.
-- Navigasi pil mengambang belum ada; ditambahkan bersama Transaksi di F2.1. Akun dibuka dari avatar, Dompet dari Beranda.
+- F2.1 dan F2.2 **selesai di kode dan diuji lokal** (2026-12-24), belum dirilis: lembar Catat, Transaksi (daftar, cari, filter, detail, hapus dengan urungkan), navigasi pil, dan cocokkan saldo. Diuji di browser pada lebar HP, HP miring, dan desktop, termasuk mencatat saat API mati.
 
 ## Langkah berikutnya
 
 Fase dan tugas lengkap ada di [roadmap](https://github.com/Growth-with-ARTA/arta-api/blob/main/docs/10-roadmap.md). Di tiap fase, API dikerjakan lebih dulu.
 
-1. Rilis F2.0 (web dan APK) setelah API-nya terpasang, dengan izin pengelola.
-2. **F2.1**: transaksi dan navigasi pil. Sisa pemeriksaan F1.4 ada di [HANDOFF API](https://github.com/Growth-with-ARTA/arta-api/blob/main/HANDOFF.md#sisa-dari-f14).
+1. Rilis F2.0 sampai F2.2 (web dan APK) setelah API-nya terpasang, dengan izin pengelola. Naikkan versi di `pubspec.yaml` dulu.
+2. **F2.3**: Beranda. Sisa pemeriksaan F1.4 ada di [HANDOFF API](https://github.com/Growth-with-ARTA/arta-api/blob/main/HANDOFF.md#sisa-dari-f14).
 
 ## Belum diverifikasi
 

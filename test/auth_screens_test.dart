@@ -28,7 +28,9 @@ Finder _field(String label) => find.widgetWithText(TextFormField, label);
 Finder _button(String label) => find.widgetWithText(FilledButton, label);
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
-  await tester.ensureVisible(finder);
+  // In the middle, away from the pill at the bottom.
+  await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
+  await tester.pumpAndSettle();
   await tester.tap(finder);
   await tester.pumpAndSettle();
 }

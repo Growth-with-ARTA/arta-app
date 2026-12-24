@@ -168,6 +168,7 @@ ThemeData artaTheme() {
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: c.surfaceContainerHighest,
+      actionTextColor: c.onSurface,
       contentTextStyle: TextStyle(
         fontFamily: 'Figtree',
         color: c.onSurface,
