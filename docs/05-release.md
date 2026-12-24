@@ -4,7 +4,15 @@
 
 `applicationId`: `app.arta.finance`.
 
-Buat keystore sekali, **di luar repo**, dan simpan cadangannya. Kalau hilang, aplikasi yang sudah terpasang tidak bisa diperbarui.
+Kunci rilis dibuat sekali, **di luar repo**, dan harus punya cadangan. Kalau hilang, aplikasi yang sudah terpasang tidak bisa diperbarui. Dijalankan pengelola dari folder proyek:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tool\make_keystore.ps1
+```
+
+[Skrip itu](../tool/make_keystore.ps1) membuat kunci dan password acak di `$HOME\arta-release`, lalu mengisi ketiga secret GitHub. Aman dijalankan ulang: kunci yang sudah ada tidak diganti. Setelah itu salin folder `arta-release` ke luar laptop.
+
+Cara manualnya:
 
 ```powershell
 New-Item -ItemType Directory -Force "$HOME\arta-release"
