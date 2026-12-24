@@ -11,16 +11,17 @@ Terakhir diperbarui: 2026-12-24.
 - Tampilan dirombak 2026-12-24 atas permintaan pengelola, dengan warna yang diambil langsung dari video acuan. Aturannya di [panduan desain](docs/03-design-guidelines.md), termasuk Laws of UX dan hasil riset library UI.
 - 2026-12-24: pengelola menyetujui arah tampilannya dan meminta kaca yang lebih kuat, logo baru, dan pembukaan beranimasi. Ketiganya sudah dibuat; logonya gunungan yang terbaca sebagai "A" ([panduan desain](docs/03-design-guidelines.md#logo)), disetujui di hari yang sama. Pembukaannya lalu dibuat lebih dramatis (2,6 detik, bisa dilewati dengan ketukan) dan disetujui.
 - F1.4 **selesai** (2026-12-24): web di `https://growth-with-arta.pages.dev` dan [APK `v0.1.0`](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.1.0) dari `release.yml`. Di Samsung A35 (Android 16): terpasang, layar luncur sistem hitam polos, logo terbentuk sekali, dan layar masuk benar. Mulai pembukaan kedua, median 10 sampai 12 ms per bingkai.
-- F2.0 **selesai di kode dan diuji lokal** (2026-12-24), belum dirilis: SQLite dan outbox ([arsitektur](docs/04-app-architecture.md#offline-first)), onboarding, Dompet dan utang, Beranda dengan saldo, Kategori, Profil dan periode, peringatan saat keluar. Diuji di Chrome dengan build dan header produksi pada lebar HP dan desktop. APK rilis berhasil dibangun, belum dijalankan di HP.
+- F2.0 **selesai** (2026-12-24): SQLite dan outbox ([arsitektur](docs/04-app-architecture.md#offline-first)), onboarding, Dompet dan utang, Beranda dengan saldo, Kategori, Profil dan periode, peringatan saat keluar. Diuji di Chrome dengan build dan header produksi pada lebar HP dan desktop.
 - Pengembangan hanya lewat dev server web, tanpa virtual device.
-- F2.1 dan F2.2 **selesai di kode dan diuji lokal** (2026-12-24), belum dirilis: lembar Catat, Transaksi (daftar, cari, filter, detail, hapus dengan urungkan), navigasi pil, dan cocokkan saldo. Diuji di browser pada lebar HP, HP miring, dan desktop, termasuk mencatat saat API mati.
+- F2.1 dan F2.2 **selesai** (2026-12-24): lembar Catat, Transaksi (daftar, cari, filter, detail, hapus dengan urungkan), navigasi pil, dan cocokkan saldo. Diuji di browser pada lebar HP, HP miring, dan desktop, termasuk mencatat saat API mati.
+- `v0.2.0` (F2.0 sampai F2.2) **dirilis 2026-12-24**: web dan [APK](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.2.0). Belum dipasang di HP.
+- Panel browser di dalam aplikasi lain bisa menolak shared worker, sehingga build produksi menampilkan "Penyimpanan di perangkat ini tidak bisa dibuka". Uji build produksi di Chrome biasa.
 
 ## Langkah berikutnya
 
 Fase dan tugas lengkap ada di [roadmap](https://github.com/Growth-with-ARTA/arta-api/blob/main/docs/10-roadmap.md). Di tiap fase, API dikerjakan lebih dulu.
 
-1. Rilis F2.0 sampai F2.2 (web dan APK) setelah API-nya terpasang, dengan izin pengelola. Naikkan versi di `pubspec.yaml` dulu.
-2. **F2.3**: Beranda. Sisa pemeriksaan F1.4 ada di [HANDOFF API](https://github.com/Growth-with-ARTA/arta-api/blob/main/HANDOFF.md#sisa-dari-f14).
+1. **F2.3**: Beranda. Sisa pemeriksaan F1.4 ada di [HANDOFF API](https://github.com/Growth-with-ARTA/arta-api/blob/main/HANDOFF.md#sisa-dari-f14).
 
 ## Belum diverifikasi
 
