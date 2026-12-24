@@ -2,7 +2,13 @@ import 'package:dio/dio.dart';
 
 /// Every failed request, in one shape that screens can show.
 class ApiException implements Exception {
-  const ApiException(this.code, this.message, [this.fields = const {}]);
+  const ApiException(
+    this.code,
+    this.message, {
+    this.fields = const {},
+    this.status,
+    this.current,
+  });
 
   /// Reads the API error format, or explains a failure that never got one.
   factory ApiException.from(DioException error) {
@@ -13,10 +19,17 @@ class ApiException implements Exception {
       'error': {'code': final String code, 'message': final String message},
     }) {
       final fields = (data['error'] as Map)['fields'];
-      return ApiException(code, message, {
-        if (fields is Map)
-          for (final entry in fields.entries) '${entry.key}': '${entry.value}',
-      });
+      return ApiException(
+        code,
+        message,
+        fields: {
+          if (fields is Map)
+            for (final entry in fields.entries)
+              '${entry.key}': '${entry.value}',
+        },
+        status: error.response?.statusCode,
+        current: data['current'] as Map<String, dynamic>?,
+      );
     }
 
     return switch (error.type) {
@@ -43,6 +56,12 @@ class ApiException implements Exception {
 
   /// Validation messages keyed by request field.
   final Map<String, String> fields;
+
+  /// Null when the server gave no answer of its own.
+  final int? status;
+
+  /// The row as the server has it now, with a `conflict`.
+  final Map<String, dynamic>? current;
 
   @override
   String toString() => 'ApiException($code)';

@@ -1,0 +1,267 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:skeletonizer/skeletonizer.dart';
+
+import '../core/db/local_database.dart';
+import '../core/format.dart';
+import '../core/sync/local_store.dart';
+import '../core/sync/row_actions.dart';
+import '../core/sync/sync_view_model.dart';
+import 'fields.dart';
+import 'motion.dart';
+import 'surfaces.dart';
+import 'theme.dart';
+
+/// Shows [builder] once the rows of [type] are there; until then the shape of a
+/// list, or what went wrong.
+class WhenReady extends ConsumerWidget {
+  const WhenReady({super.key, required this.type, required this.builder});
+
+  final RowType type;
+  final WidgetBuilder builder;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      switch (ref.watch(listPhaseProvider(type))) {
+        ListPhase.loading => const _ListSkeleton(),
+        ListPhase.failed => ErrorPanel(
+          message:
+              ref.watch(syncProvider).error?.message ??
+              'Penyimpanan di perangkat ini tidak bisa dibuka.',
+          onRetry: () => unawaited(ref.read(syncProvider.notifier).sync()),
+        ),
+        ListPhase.ready => builder(context),
+      };
+}
+
+/// Whether this device and the server agree. A tap syncs, or opens what needs a
+/// decision.
+class SyncStatus extends ConsumerWidget {
+  const SyncStatus({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final sync = ref.watch(syncProvider);
+    final at = ref.watch(syncedAtProvider);
+    if (at == null) return const SizedBox.shrink(); // WhenReady says it all.
+    final problems = ref.watch(problemsProvider);
+    final waiting = (ref.watch(unsentProvider).value ?? 0) - problems.length;
+    final now = DateTime.now();
+    final today =
+        at.year == now.year && at.month == now.month && at.day == now.day;
+    final updated = 'diperbarui ${today ? formatTime(at) : formatDate(at)}';
+    final offline = switch (sync.error?.code) {
+      null => null,
+      'network' || 'timeout' => 'Tanpa koneksi',
+      _ => sync.error!.message,
+    };
+    final (icon, label, color) = switch (null) {
+      _ when problems.isNotEmpty => (
+        Icons.error_rounded,
+        '${problems.length} perubahan perlu Anda cek',
+        artaColors.secondary,
+      ),
+      _ when offline != null => (
+        Icons.cloud_off_rounded,
+        waiting > 0
+            ? '$offline · $waiting perubahan menunggu'
+            : '$offline · $updated',
+        artaColors.secondary,
+      ),
+      _ when waiting > 0 => (
+        Icons.cloud_upload_rounded,
+        '$waiting perubahan menunggu sinkron',
+        artaColors.onSurfaceVariant,
+      ),
+      _ => (
+        Icons.cloud_done_rounded,
+        'Tersinkron · $updated',
+        artaColors.tertiary,
+      ),
+    };
+    void tap() {
+      if (problems.isEmpty) {
+        unawaited(ref.read(syncProvider.notifier).sync());
+        return;
+      }
+      final (type, id) = problems.first;
+      context.go(switch (type) {
+        RowType.account => '/dompet/$id',
+        RowType.category => '/akun/kategori',
+      });
+    }
+
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Semantics(
+        button: true,
+        liveRegion: true,
+        label: label,
+        hint: problems.isEmpty ? 'Sinkronkan sekarang' : 'Buka',
+        excludeSemantics: true,
+        onTap: tap,
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: tap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              widthFactor: 1,
+              heightFactor: 1,
+              child: InfoChip(icon: icon, label: label, color: color),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// What a row says about its own sync; nothing when all is well.
+String? markLabel(SyncMark mark) => switch (mark) {
+  SyncMark.synced => null,
+  SyncMark.waiting => 'Menunggu sinkron',
+  SyncMark.conflict || SyncMark.rejected => 'Perlu Anda cek',
+};
+
+IconData markIcon(SyncMark mark) => switch (mark) {
+  SyncMark.synced => Icons.cloud_done_rounded,
+  SyncMark.waiting => Icons.cloud_upload_rounded,
+  SyncMark.conflict || SyncMark.rejected => Icons.error_rounded,
+};
+
+/// A change the server did not take, with the choice that ends it. Shows
+/// nothing for any other row.
+class ProblemPanel extends ConsumerWidget {
+  const ProblemPanel({
+    super.key,
+    required this.type,
+    required this.row,
+    required this.facts,
+    this.onDone,
+  });
+
+  final RowType type;
+  final LocalRow row;
+
+  /// Reads the values of a version, to show only where the two differ.
+  final List<(String, String)> Function(LocalRow) facts;
+  final VoidCallback? onDone;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!row.hasProblem) return const SizedBox.shrink();
+    final text = Theme.of(context).textTheme;
+    final actions = ref.read(rowActionsProvider);
+    final messenger = ScaffoldMessenger.of(context);
+    final conflict = row.mark == SyncMark.conflict;
+    final theirs = row.server == null
+        ? const <String, String>{}
+        : {for (final (label, value) in facts(row.asOnServer)) label: value};
+
+    Future<void> end(Future<void> Function() decide, String done) async {
+      await decide();
+      onDone?.call();
+      showMessage(messenger, done);
+    }
+
+    return Panel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: gap,
+        children: [
+          Row(
+            spacing: 14,
+            children: [
+              IconTile(Icons.error_rounded, color: artaColors.secondary),
+              Expanded(
+                child: Text(
+                  conflict
+                      ? 'Data ini juga diubah di perangkat lain. Pilih yang '
+                            'ingin Anda simpan.'
+                      : 'Perubahan ini belum bisa disimpan. '
+                            '${row.message ?? ''}',
+                ),
+              ),
+            ],
+          ),
+          if (conflict)
+            for (final (label, mine) in facts(row))
+              if (theirs[label] != mine)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 2,
+                  children: [
+                    GroupLabel(label),
+                    Text('Di sini: $mine', style: text.bodyMedium),
+                    Text(
+                      'Di perangkat lain: ${theirs[label] ?? '–'}',
+                      style: text.bodyMedium,
+                    ),
+                  ],
+                ),
+          if (conflict)
+            Pressable(
+              child: FilledButton(
+                onPressed: () => end(
+                  () => actions.insist(type, row),
+                  'Perubahan Anda disimpan.',
+                ),
+                child: const Text('Pakai yang di sini'),
+              ),
+            ),
+          Pressable(
+            child: FilledButton(
+              style: quietButton,
+              onPressed: () => end(
+                () => actions.discard(type, row.id),
+                'Perubahan di sini dibatalkan.',
+              ),
+              child: Text(
+                conflict
+                    ? 'Pakai yang di perangkat lain'
+                    : 'Batalkan perubahan',
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The shape of a list while it loads, so nothing jumps afterwards.
+class _ListSkeleton extends StatelessWidget {
+  const _ListSkeleton();
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: 'Memuat data',
+    excludeSemantics: true,
+    child: Skeletonizer(
+      effect: MediaQuery.disableAnimationsOf(context)
+          ? SolidColorEffect(color: artaColors.surfaceContainerHigh)
+          : ShimmerEffect(
+              baseColor: artaColors.surfaceContainerHigh,
+              highlightColor: artaColors.surfaceContainerHighest,
+            ),
+      child: Panel(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Column(
+          children: [
+            for (var i = 0; i < 3; i++)
+              const PanelRow(
+                leading: IconTile(Icons.account_balance_rounded),
+                title: 'Nama dompet',
+                subtitle: 'Rekening bank',
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+}

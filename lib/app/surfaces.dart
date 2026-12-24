@@ -485,9 +485,23 @@ ButtonStyle get dangerButton => FilledButton.styleFrom(
 );
 
 /// A short confirmation at the bottom, never wider than a card.
-void showMessage(ScaffoldMessengerState messenger, String text) {
+void showMessage(
+  ScaffoldMessengerState messenger,
+  String text, {
+  VoidCallback? onUndo,
+}) {
   final width = MediaQuery.sizeOf(messenger.context).width;
-  messenger.showSnackBar(
-    SnackBar(content: Text(text), width: min(width - 2 * pagePadding, 480)),
-  );
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(text),
+        width: min(width - 2 * pagePadding, 480),
+        // Flutter keeps a message with an action until someone closes it.
+        persist: false,
+        action: onUndo == null
+            ? null
+            : SnackBarAction(label: 'Urungkan', onPressed: onUndo),
+      ),
+    );
 }

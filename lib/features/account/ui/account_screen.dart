@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,11 +8,15 @@ import '../../../app/adaptive_shell.dart';
 import '../../../app/mark.dart';
 import '../../../app/motion.dart';
 import '../../../app/surfaces.dart';
+import '../../../app/sync_widgets.dart';
 import '../../../app/theme.dart';
+import '../../../core/format.dart';
+import '../../../core/sync/sync_view_model.dart';
 import '../state/me_view_model.dart';
 import '../../admin/state/registrations_view_model.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/state/session_view_model.dart';
+import 'profile_sheet.dart';
 
 class AccountScreen extends ConsumerWidget {
   const AccountScreen({super.key});
@@ -18,7 +24,7 @@ class AccountScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
-    final me = ref.watch(meProvider).value;
+    final me = ref.watch(meProvider);
     final user = ref.watch(sessionProvider.select((s) => s.user));
     final name = me?.displayName ?? user?.displayName ?? '';
     final email = me?.email ?? user?.email;
@@ -52,6 +58,28 @@ class AccountScreen extends ConsumerWidget {
             ],
           ),
         ),
+        const SyncStatus(),
+        Panel(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Column(
+            children: [
+              if (me != null)
+                PanelRow(
+                  leading: const IconTile(Icons.event_repeat_rounded),
+                  title: 'Profil dan periode',
+                  subtitle:
+                      'Periode ini ${formatRange(me.periodStart, me.periodEnd)}',
+                  onTap: () =>
+                      showArtaSheet<void>(context, (_) => ProfileSheet(me)),
+                ),
+              PanelRow(
+                leading: const IconTile(Icons.category_rounded),
+                title: 'Kategori',
+                onTap: () => context.go('/akun/kategori'),
+              ),
+            ],
+          ),
+        ),
         if (me?.isAdmin ?? false)
           Panel(
             padding: EdgeInsets.zero,
@@ -77,7 +105,7 @@ class AccountScreen extends ConsumerWidget {
             title: 'Keluar',
             subtitle: 'Hanya dari perangkat ini',
             opensPage: false,
-            onTap: ref.read(sessionProvider.notifier).logout,
+            onTap: () => showArtaSheet<void>(context, (_) => const _SignOut()),
           ),
         ),
       ],
@@ -113,6 +141,50 @@ class _QueueBadge extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Signing out empties this device, so it says what would be lost.
+class _SignOut extends ConsumerWidget {
+  const _SignOut();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = Theme.of(context).textTheme;
+    final unsent = ref.watch(unsentProvider).value ?? 0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: gap,
+      children: [
+        Text('Keluar dari ARTA?', style: text.displaySmall),
+        Text(
+          unsent == 0
+              ? 'Data di perangkat ini dihapus. Semuanya tetap ada di akun '
+                    'Anda dan muncul lagi saat masuk.'
+              : '$unsent perubahan belum sampai ke server dan akan hilang bila '
+                    'Anda keluar sekarang.',
+          style: text.bodyMedium?.copyWith(color: artaColors.onSurfaceVariant),
+        ),
+        const SizedBox(height: 4),
+        Pressable(
+          child: FilledButton(
+            style: unsent == 0 ? null : dangerButton,
+            onPressed: () {
+              Navigator.of(context).pop();
+              unawaited(ref.read(syncProvider.notifier).signOut());
+            },
+            child: Text(unsent == 0 ? 'Ya, keluar' : 'Keluar dan buang'),
+          ),
+        ),
+        Pressable(
+          child: FilledButton(
+            style: quietButton,
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Batal'),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -9,12 +9,16 @@ import 'fakes.dart';
 
 FakeApi _api(Map<String, List<Reply>> replies) => FakeApi({
   'refresh': [session(1)],
-  'me': [me()],
+  'sync': [
+    page(accounts: [wallet('a', 'BCA')]),
+  ],
   ...replies,
 });
 
 FakeApi _adminApi([Map<String, List<Reply>> replies = const {}]) => _api({
-  'me': [me(admin: true)],
+  'sync': [
+    page(admin: true, accounts: [wallet('a', 'BCA')]),
+  ],
   'registrations?status=pending': [
     people([person('Ada', 'pending'), person('Bima', 'pending')]),
   ],
@@ -57,8 +61,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Halo, Budi'), findsOneWidget);
     expect(find.bySemanticsLabel('Memuat ARTA'), findsNothing);
-    expect(find.text('Tersambung'), findsOneWidget);
-    expect(api.to('me').single.headers['Authorization'], 'Bearer access-1');
+    expect(find.textContaining('Tersinkron'), findsOneWidget);
+    expect(api.to('sync').single.headers['Authorization'], 'Bearer access-1');
     expect(api.to('registrations'), isEmpty);
   });
 
@@ -103,14 +107,17 @@ void main() {
     await _open(
       tester,
       _api({
-        'me': [failed, me()],
+        'sync': [
+          failed,
+          page(accounts: [wallet('a', 'BCA')]),
+        ],
       }),
     );
     expect(find.text('Server sedang bermasalah.'), findsOneWidget);
-    expect(find.text('Tersambung'), findsNothing);
+    expect(find.textContaining('Tersinkron'), findsNothing);
 
     await _tap(tester, find.text('Coba lagi'));
-    expect(find.text('Tersambung'), findsOneWidget);
+    expect(find.textContaining('Tersinkron'), findsOneWidget);
   });
 
   testWidgets('only the admin sees the approvals', (tester) async {
@@ -198,7 +205,7 @@ void main() {
       tester,
       _api({
         'refresh': [session(1), gone],
-        'me': [gone],
+        'sync': [gone],
       }),
     );
     expect(find.widgetWithText(FilledButton, 'Masuk'), findsOneWidget);
@@ -211,7 +218,10 @@ void main() {
       tester,
       _api({
         'refresh': [session(1), gone],
-        'me': [me(), gone],
+        'sync': [
+          page(accounts: [wallet('a', 'BCA')]),
+          gone,
+        ],
       }),
     );
     expect(find.text('Halo, Budi'), findsOneWidget);
@@ -280,7 +290,7 @@ void main() {
     await _open(
       tester,
       _api({
-        'me': [offline],
+        'sync': [offline],
       }),
     );
     await check('offline');

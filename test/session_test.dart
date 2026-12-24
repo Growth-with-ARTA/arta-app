@@ -101,7 +101,7 @@ void main() {
       'me': [
         failure(401, 'unauthorized', ''),
         failure(401, 'unauthorized', ''),
-        me(),
+        (200, profile()),
       ],
     });
     final container = await _start(api, MemoryTokenStore('refresh-0'));

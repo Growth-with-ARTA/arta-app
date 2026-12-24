@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/api/api_exception.dart';
-import '../features/account/state/me_view_model.dart';
 import 'mark.dart';
 import 'motion.dart';
 import 'surfaces.dart';
@@ -12,47 +10,28 @@ import 'theme.dart';
 /// From this width up there is a sidebar (docs/03-design-guidelines.md).
 const wideWidth = 900.0;
 
+/// From this width up a list and its detail stand side by side.
+const twoPaneWidth = 1000.0;
+
 /// Sidebar from [wideWidth] up, a single column below it, where the avatar of
-/// Beranda opens Akun. The floating pill bar arrives with the second tab.
-class AdaptiveShell extends ConsumerStatefulWidget {
+/// Beranda opens Akun. The floating pill bar arrives with Transaksi, its second
+/// tab (F2.1).
+class AdaptiveShell extends StatelessWidget {
   const AdaptiveShell({super.key, required this.child});
 
   final Widget child;
-
-  @override
-  ConsumerState<AdaptiveShell> createState() => _AdaptiveShellState();
-}
-
-class _AdaptiveShellState extends ConsumerState<AdaptiveShell> {
-  /// Coming back to ARTA asks the server again, so access that was taken away
-  /// in the meantime ends here too.
-  late final _lifecycle = AppLifecycleListener(
-    onResume: () => ref.invalidate(meProvider),
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    _lifecycle;
-  }
-
-  @override
-  void dispose() {
-    _lifecycle.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
       child: LayoutBuilder(
         builder: (context, constraints) => constraints.maxWidth < wideWidth
-            ? widget.child
+            ? child
             : Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const _Sidebar(),
-                  Expanded(child: widget.child),
+                  Expanded(child: child),
                 ],
               ),
       ),
@@ -187,6 +166,12 @@ class _Sidebar extends StatelessWidget {
               ),
               for (final (icon, label, to, selected) in [
                 (Icons.home_rounded, 'Beranda', '/', path == '/'),
+                (
+                  Icons.account_balance_wallet_rounded,
+                  'Dompet',
+                  '/dompet',
+                  path.startsWith('/dompet'),
+                ),
                 (
                   Icons.person_rounded,
                   'Akun',

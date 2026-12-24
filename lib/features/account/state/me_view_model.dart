@@ -1,11 +1,53 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../auth/state/session_view_model.dart';
+import '../../../core/api/api_exception.dart';
+import '../../../core/db/local_database.dart';
+import '../../../core/sync/local_store.dart';
 import '../data/account_repository.dart';
 
-/// The signed-in account as the server knows it right now.
-final meProvider = FutureProvider.autoDispose<Me>((ref) {
-  // Another account must never see what was loaded for the previous one.
-  ref.watch(sessionProvider.select((s) => s.status));
-  return ref.watch(accountRepositoryProvider).me();
+/// The signed-in account as the server last described it. Null until it has.
+final meProvider = Provider<Me?>((ref) {
+  final json = ref.watch(localFactProvider(FactName.me)).value;
+  return json == null
+      ? null
+      : Me.fromJson(jsonDecode(json) as Map<String, dynamic>);
 });
+
+class ProfileFormState {
+  const ProfileFormState({this.busy = false, this.error});
+
+  final bool busy;
+  final ApiException? error;
+}
+
+final profileFormProvider =
+    NotifierProvider.autoDispose<ProfileFormViewModel, ProfileFormState>(
+      ProfileFormViewModel.new,
+    );
+
+/// Changes the profile. This needs a connection: the profile has no version, so
+/// a change that is sent much later could undo a newer one.
+class ProfileFormViewModel extends Notifier<ProfileFormState> {
+  @override
+  ProfileFormState build() => const ProfileFormState();
+
+  Future<bool> save({String? name, int? periodStartDay}) async {
+    if (state.busy) return false;
+    state = const ProfileFormState(busy: true);
+    ApiException? error;
+    try {
+      final me = await ref.read(accountRepositoryProvider).update({
+        'display_name': ?name?.trim(),
+        'period_start_day': ?periodStartDay,
+      });
+      final store = await ref.read(localStoreProvider.future);
+      await store?.writeFact(FactName.me, jsonEncode(me));
+    } on ApiException catch (failure) {
+      error = failure;
+    }
+    if (ref.mounted) state = ProfileFormState(error: error);
+    return error == null;
+  }
+}

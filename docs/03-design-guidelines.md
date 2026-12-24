@@ -43,6 +43,8 @@ Semua ada di `lib/app/surfaces.dart`. Kaca hanya terlihat sebagai kaca bila ada 
 - `Panel`: kartu dari `Glass`, sudut halus (superellipse) 28, jarak antar kartu 12, tepi layar 16.
 - `PanelRow`: baris daftar minimal 64 dp, seluruh baris bisa diketuk.
 - `showArtaSheet`: satu-satunya permukaan yang memburamkan isi di belakangnya (blur 36), karena di belakangnya ada tulisan. Sudut 36, jarak 8 dari tepi, latar diredupkan 50%. Banyak `BackdropFilter` membuat Flutter web tersendat.
+- `Choices` dan `PeriodDayField` (`lib/app/fields.dart`): pilihan yang semuanya terlihat, minimal 48 dp. `MoneyField` memberi titik ribuan saat mengetik.
+- `SyncStatus` (`lib/app/sync_widgets.dart`): satu baris tentang keadaan data; ketuk untuk menyinkron atau membuka yang perlu dicek.
 - `quietButton` untuk tindakan kedua, `dangerButton` hanya untuk konfirmasi yang merusak.
 
 ## Gerak
@@ -74,7 +76,7 @@ Dipakai sebagai alasan keputusan, bukan hiasan. Sumber: [lawsofux.com](https://l
 | Common Region, Proximity | Kartu menjadi batas kelompok; di dalamnya jarak lebih rapat daripada antar kartu |
 | Von Restorff | Putih, hijau, kuning, dan merah jarang muncul, jadi langsung terlihat |
 | Doherty | Umpan balik tekan di bawah 100 ms; kerangka isi saat memuat, bukan layar kosong |
-| Goal-Gradient | Petunjuk panjang password berubah menjadi centang saat terpenuhi |
+| Goal-Gradient | Petunjuk panjang password berubah menjadi centang saat terpenuhi; onboarding menunjukkan langkah ke berapa |
 | Peak-End | Setiap keputusan ditutup dengan kabar yang menyebut hasilnya |
 | Tesler, Postel | Aplikasi merapikan masukan (spasi di email), bukan memarahi pengguna |
 
@@ -168,6 +170,7 @@ Tambahan untuk AI: sedang menjawab, gagal dari penyedia, percakapan kosong, kuot
 | Lebar | Tata letak |
 |---|---|
 | di bawah 900 px | satu kolom, paling lebar 640; navigasi pil mengambang |
-| 900 px ke atas | sidebar; dua kolom pada daftar dan detail (mulai F2) |
+| 900 px ke atas | sidebar |
+| 1000 px ke atas | juga dua kolom pada daftar dan detail |
 
-Tabel berubah menjadi daftar di layar sempit. Navigasi pil muncul setelah ada tujuan kedua.
+Tabel berubah menjadi daftar di layar sempit. Navigasi pil muncul bersama Transaksi (F2.1).

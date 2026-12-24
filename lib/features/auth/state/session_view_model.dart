@@ -12,9 +12,12 @@ import '../data/token_store.dart';
 enum SessionStatus { loading, signedOut, signedIn }
 
 class SessionState {
-  const SessionState(this.status, {this.user, this.notice});
+  const SessionState(this.status, {this.userId, this.user, this.notice});
 
   final SessionStatus status;
+
+  /// Known without a connection too, except right after updating from 0.1.
+  final String? userId;
 
   /// Null after starting without a connection: the account is known only once
   /// the server has answered.
@@ -38,6 +41,7 @@ final authorizedDioProvider = Provider<Dio>((ref) {
     AuthInterceptor(
       dio,
       accessToken: () => session.accessToken,
+      userId: () => ref.read(sessionProvider).userId,
       refresh: session.refresh,
     ),
   );
@@ -66,13 +70,14 @@ class SessionViewModel extends Notifier<SessionState> {
 
   Future<void> _restore() async {
     final token = await _store.read();
+    final userId = await _store.readUserId();
     if (!ref.mounted) return;
     if (token == null) {
       state = const SessionState(SessionStatus.signedOut);
       return;
     }
     // Signed in without waiting for the server, so ARTA also opens offline.
-    state = const SessionState(SessionStatus.signedIn);
+    state = SessionState(SessionStatus.signedIn, userId: userId);
     await check();
   }
 
@@ -109,6 +114,21 @@ class SessionViewModel extends Notifier<SessionState> {
       await _repository.logout(token);
     } on ApiException {
       // Signing out has to work without a connection too.
+    }
+  }
+
+  /// Catches up with the other tabs of this browser, which share the token: one
+  /// may have signed out, or in as someone else.
+  Future<void> followOtherTabs() async {
+    if (state.status != SessionStatus.signedIn) return;
+    final generation = _generation;
+    final token = await _store.read();
+    final userId = await _store.readUserId();
+    if (generation != _generation) return;
+    if (token == null) {
+      await _end();
+    } else if (userId != null && userId != state.userId) {
+      await refresh();
     }
   }
 
@@ -152,10 +172,14 @@ class SessionViewModel extends Notifier<SessionState> {
   static const _conflictPause = Duration(milliseconds: 400);
 
   Future<void> _keep(Session session) async {
-    await _store.write(session.refreshToken);
+    await _store.write(session.refreshToken, userId: session.user.id);
     _accessToken = session.accessToken;
     if (ref.mounted) {
-      state = SessionState(SessionStatus.signedIn, user: session.user);
+      state = SessionState(
+        SessionStatus.signedIn,
+        userId: session.user.id,
+        user: session.user,
+      );
     }
   }
 

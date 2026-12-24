@@ -45,7 +45,9 @@ void main() {
     final api = FakeApi({
       'login': [session(1)],
       'logout': [(204, null)],
-      'me': [me()],
+      'sync': [
+        page(accounts: [wallet('a', 'BCA')]),
+      ],
     });
     await _open(tester, api, store: store);
     expect(_button('Masuk'), findsOneWidget);
@@ -64,6 +66,8 @@ void main() {
 
     await _tap(tester, find.byTooltip('Akun'));
     await _tap(tester, find.text('Keluar'));
+    expect(store.token, isNotNull);
+    await _tap(tester, find.text('Ya, keluar'));
     expect(_button('Masuk'), findsOneWidget);
     expect(store.token, isNull);
   });
@@ -213,11 +217,14 @@ void main() {
 
     final signedIn = FakeApi({
       'refresh': [session(1)],
-      'me': [me()],
+      'sync': [
+        page(accounts: [wallet('a', 'BCA')]),
+      ],
     });
     final store = MemoryTokenStore('refresh-0');
     await _open(tester, signedIn, store: store, path: '/masuk');
     expect(find.text('Halo, Budi'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
     // Mail links stay usable for someone who is signed in.
     await _open(tester, signedIn, store: store, path: '/verifikasi?token=abc');
     expect(_button('Verifikasi'), findsOneWidget);

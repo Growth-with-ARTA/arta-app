@@ -19,7 +19,7 @@ Endpoint ditulis tanpa awalan `/api/v1`. Tabel ada di [model data](https://githu
 |---|---|---|---|---|
 | Auth | Masuk, Daftar, Verifikasi email, Menunggu persetujuan, Lupa password, Atur ulang password | `/auth/*` | `users`, `email_tokens` | F1.2 |
 | Akun | Setujui pengguna baru (hanya akun admin) | `/admin/registrations` | `users` | F1.3 |
-| Onboarding | Sambutan; Periode (tanggal gajian) | `PATCH /me` | `users` | F2.0 |
+| Onboarding (`/mulai`) | Sambutan; Periode (tanggal gajian) | `PATCH /me` | `users` | F2.0 |
 | Onboarding | Dompet dan saldo awal | `POST /accounts` | `accounts` | F2.0 |
 | Onboarding | Status keluarga dan dana darurat | `PATCH /me` | `users` | F3.2 |
 | Onboarding | Persetujuan AI | `PUT /me/ai-consent` | `users` | F5.0 |

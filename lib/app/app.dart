@@ -2,17 +2,43 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/sync/sync_view_model.dart';
 import '../features/auth/state/session_view_model.dart';
 import 'router.dart';
 import 'splash.dart';
 import 'surfaces.dart';
 import 'theme.dart';
 
-class ArtaApp extends ConsumerWidget {
+class ArtaApp extends ConsumerStatefulWidget {
   const ArtaApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => MaterialApp.router(
+  ConsumerState<ArtaApp> createState() => _ArtaAppState();
+}
+
+class _ArtaAppState extends ConsumerState<ArtaApp> {
+  /// Coming back to ARTA fetches what changed elsewhere. It also ends here when
+  /// the access was taken away in the meantime.
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () => ref.read(syncProvider.notifier).sync(),
+    );
+    // Keeps the sync running on every screen.
+    ref.listenManual(syncProvider, (_, _) {});
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => MaterialApp.router(
     title: 'ARTA',
     theme: artaTheme(),
     routerConfig: ref.watch(routerProvider),

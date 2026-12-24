@@ -2,15 +2,17 @@
 
 ## Struktur
 
-Rencana. Yang sudah ada di F1.3: `app/`, `core/` (config, klien API, format), dan `features/` `auth`, `account`, `admin`, `home`, `settings`.
+Yang sudah ada sampai F2.0: `app/`, `core/`, dan `features/` `auth`, `account`, `accounts`, `admin`, `categories`, `home`, `onboarding`. Sisanya rencana.
 
 ```text
 lib/
   main.dart          aktifkan semantik di web
   app/               router, tema, permukaan, animasi, tata letak adaptif
-  core/              config, klien API, SQLite dan outbox, penyimpanan aman, format, error
+  core/              config, api/ (klien), db/ (SQLite), sync/ (outbox dan sinkron), format
   features/
-    auth/  onboarding/  home/  transactions/  accounts/
+    auth/  onboarding/  home/  transactions/
+    accounts/        dompet dan utang
+    categories/
     plan/            anggaran, tujuan, berulang
     insights/        kesehatan, 50/30/20, tangga, compounding, insight AI
     account/         akun yang sedang masuk (/me)
@@ -41,7 +43,7 @@ Tidak ada rahasia di aplikasi. Semua yang dikompilasi bisa dibaca siapa pun.
 - Access token di memori. Refresh token di `flutter_secure_storage`. Di web penyimpanannya milik browser, jadi hindari skrip pihak ketiga.
 - `dioProvider` untuk endpoint tanpa akun, `authorizedDioProvider` untuk yang butuh akun. Permintaan yang bersamaan berbagi satu pembaruan token.
 - Tab browser berbagi refresh token, jadi token dibaca ulang dari penyimpanan sebelum dipakai. `409 refresh_conflict` berarti tab lain baru menukarnya: tunggu sebentar lalu baca lagi.
-- `/me` diperiksa ulang saat aplikasi dibuka kembali, jadi akses yang dicabut berakhir tanpa menunggu token kedaluwarsa.
+- Aplikasi menyinkron ulang (`/sync`, yang juga membawa `/me`) saat dibuka kembali, jadi akses yang dicabut berakhir tanpa menunggu token kedaluwarsa.
 - Hanya penolakan server yang mengakhiri sesi. Tanpa koneksi, pengguna tetap masuk.
 - Tautan email memakai alamat ber-`#` bawaan Flutter web: `/#/verifikasi?token=` dan `/#/atur-ulang?token=`. Keduanya terbuka baik sedang masuk maupun tidak.
 - `allowBackup` Android dimatikan: kunci perangkat tidak ikut cadangan, jadi token cadangan tidak bisa dibaca.
@@ -49,7 +51,25 @@ Tidak ada rahasia di aplikasi. Semua yang dikompilasi bisa dibaca siapa pun.
 
 ## Offline-first
 
-SQLite (`drift`) adalah sumber data layar; API menyegarkannya. Tulisan masuk ke outbox dengan UUID buatan aplikasi, sehingga aman dikirim ulang ([ADR 0005](adr/0005-offline-first-sqlite.md)). Dibangun mulai F2.0.
+SQLite (`drift`) adalah sumber data layar; API menyegarkannya ([ADR 0005](adr/0005-offline-first-sqlite.md)). Satu basis data per akun.
+
+| Bagian | Isi |
+|---|---|
+| `ServerRows` | baris persis seperti dikirim server, JSON per jenis dan `id` |
+| `Outbox` | perubahan yang belum diterima server: hanya kolom yang berubah, dan `version` yang dilihat pengguna |
+| `Facts` | cursor, profil, dan waktu sinkron terakhir |
+
+- `LocalStore` menggabungkan keduanya: layar menampilkan baris server dengan outbox di atasnya. Membatalkan perubahan berarti menghapus antreannya.
+- `SyncViewModel` mengirim outbox berurutan, lalu menarik `/sync`. Dijalankan setelah perubahan, saat aplikasi dibuka kembali, saat layar ditarik, dan tiap 30 detik selama ada yang gagal atau menunggu.
+- Tanpa koneksi, `5xx`, dan `429` berarti coba lagi nanti. `409` menjadi pilihan untuk pengguna, penolakan lain menampilkan pesannya; keduanya hanya menahan baris itu sendiri.
+- Tiap permintaan sinkron membawa pemilik datanya. Bila tab lain sudah masuk sebagai akun lain, permintaan itu batal, jadi data satu akun tidak pernah terkirim ke akun lain.
+- Tab browser berbagi penyimpanan. Sebelum menyimpan jawaban server, aplikasi memeriksa bahwa tab lain belum keluar atau berganti akun.
+- Bila server menjawab `reset`, baris yang masih punya perubahan ditawarkan ulang secara utuh, jadi tidak ada yang hilang.
+- Layar baru memakai `rowActionsProvider` untuk menulis, `WhenReady` untuk memuat, kosong, dan gagal, serta `ProblemPanel` untuk konflik.
+- Menambah jenis data: satu nilai di `RowType`, model, dan ViewModel. Tabel lokal tidak berubah.
+- Setelah mengubah tabel: naikkan `schemaVersion`, tulis migrasinya, jalankan `dart run build_runner build`, dan commit `local_database.g.dart` (CI tidak membuatnya).
+
+Tes memakai SQLite di memori (`MemoryDevice` di `test/fakes.dart`).
 
 ## Uang
 
@@ -63,7 +83,10 @@ API mengirim Server-Sent Events lewat `POST`. `EventSource` browser tidak bisa d
 
 - `web/_headers`: header keamanan, termasuk CSP yang hanya mengizinkan asal sendiri dan alamat API. Kalau alamat API berubah, ubah juga di sini. Cloudflare Pages sendiri sudah meminta browser memeriksa ulang file setiap kali.
 - `manifest.json` dan ikon untuk dipasang ke layar utama.
-- Mulai F2.0: `sqlite3.wasm` dan worker `drift` ikut disajikan dari asal sendiri.
+- `web/sqlite3.wasm` dan `web/drift_worker.js` disajikan dari asal sendiri. Keduanya dari [rilis drift](https://github.com/simolus3/drift/releases) yang versinya sama dengan `drift` di `pubspec.yaml`; perbarui bersama.
+- Header `Cross-Origin-Opener-Policy` dan `Cross-Origin-Embedder-Policy` membuat drift memakai OPFS. Tanpa keduanya ia tetap jalan dengan IndexedDB. Akibatnya, sumber dari situs lain tidak bisa dimuat tanpa izin situs itu.
+- Panel browser di dalam aplikasi lain bisa memblokir permintaan dari shared worker. Hanya saat pengembangan, aplikasi lalu memakai penyimpanan sederhana yang tidak aman untuk dua tab.
+- Memuat ulang halaman tanpa jaringan sama sekali belum bisa, karena berkas aplikasinya sendiri belum disimpan di browser. Data dan antreannya aman. APK tidak terpengaruh.
 - Tata letak lebar mulai 900 px.
 
 ## Pengujian

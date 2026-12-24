@@ -10,7 +10,7 @@ Daftar (nama, email, password) → email verifikasi → isi password untuk konfi
 
 Layar "Menunggu persetujuan" menjelaskan bahwa akun akan diperiksa dan kabarnya dikirim lewat email.
 
-Onboarding pendek. Status keluarga, dana darurat, dan persetujuan AI diminta saat fiturnya pertama dibuka, dengan penjelasan kenapa dibutuhkan.
+Onboarding pendek, muncul selama akun belum punya dompet, dan bisa dilewati dengan "Nanti saja". Status keluarga, dana darurat, dan persetujuan AI diminta saat fiturnya pertama dibuka, dengan penjelasan kenapa dibutuhkan.
 
 ## B. Catat pengeluaran (jalur tercepat)
 

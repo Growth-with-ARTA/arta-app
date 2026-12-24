@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/accounts/ui/account_detail_screen.dart';
+import '../features/accounts/ui/accounts_screen.dart';
 import '../features/admin/ui/registrations_screen.dart';
 import '../features/auth/state/session_view_model.dart';
 import '../features/auth/ui/email_link_screen.dart';
@@ -9,8 +11,11 @@ import '../features/auth/ui/email_request_screen.dart';
 import '../features/auth/ui/login_screen.dart';
 import '../features/auth/ui/pending_screen.dart';
 import '../features/auth/ui/register_screen.dart';
+import '../features/categories/ui/categories_screen.dart';
 import '../features/home/ui/home_screen.dart';
 import '../features/account/ui/account_screen.dart';
+import '../features/onboarding/state/onboarding_view_model.dart';
+import '../features/onboarding/ui/onboarding_screen.dart';
 import 'adaptive_shell.dart';
 
 /// Only for people who are not signed in.
@@ -26,6 +31,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.listen(sessionProvider.select((s) => s.status), (_, _) {
     sessionChanged.value++;
   });
+  ref.listen(needsOnboardingProvider, (_, _) => sessionChanged.value++);
 
   final router = GoRouter(
     refreshListenable: sessionChanged,
@@ -36,6 +42,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       return switch (ref.read(sessionProvider).status) {
         SessionStatus.loading => null, // ArtaApp shows no page yet.
         SessionStatus.signedOut => signedOutPath ? null : '/masuk',
+        // Akun stays open, so a new user can sign out too.
+        SessionStatus.signedIn
+            when ref.read(needsOnboardingProvider) &&
+                path != '/mulai' &&
+                !path.startsWith('/akun') =>
+          '/mulai',
         SessionStatus.signedIn => signedOutPath ? '/' : null,
       };
     },
@@ -62,6 +74,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             ResetPasswordScreen(token: state.uri.queryParameters['token']!),
       ),
+      GoRoute(path: '/mulai', builder: (_, _) => const OnboardingScreen()),
       ShellRoute(
         builder: (context, state, child) => AdaptiveShell(child: child),
         routes: [
@@ -69,10 +82,33 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: '/',
             builder: (_, _) => const HomeScreen(),
             routes: [
+              ShellRoute(
+                builder: (_, state, child) => AccountsLayout(
+                  selectedId: state.pathParameters['id'],
+                  child: child,
+                ),
+                routes: [
+                  GoRoute(
+                    path: 'dompet',
+                    builder: (_, _) => const AccountsScreen(),
+                    routes: [
+                      GoRoute(
+                        path: ':id',
+                        builder: (_, state) =>
+                            AccountDetailScreen(state.pathParameters['id']!),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
               GoRoute(
                 path: 'akun',
                 builder: (_, _) => const AccountScreen(),
                 routes: [
+                  GoRoute(
+                    path: 'kategori',
+                    builder: (_, _) => const CategoriesScreen(),
+                  ),
                   GoRoute(
                     path: 'pengguna-baru',
                     builder: (_, _) => const RegistrationsScreen(),
