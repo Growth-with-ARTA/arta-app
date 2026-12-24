@@ -60,10 +60,10 @@ flutter build web --release --no-web-resources-cdn --dart-define=APP_ENV=product
 ```
 
 ```powershell
-npx wrangler pages deploy build/pages --project-name arta-finance --branch main
+npx wrangler pages deploy build/pages --project-name growth-with-arta --branch main
 ```
 
-`arta-finance` hanya usulan nama; cek ketersediaannya. Setelah deploy pertama, tambahkan alamat `pages.dev`-nya ke `WEB_ORIGINS` dan `WEB_BASE_URL` di API. Tautan verifikasi email mengarah ke sana.
+`growth-with-arta` masih bebas pada 2026-12-24 (`arta-finance` sudah dipakai pihak lain). Setelah deploy pertama, tambahkan alamat `pages.dev`-nya ke `WEB_ORIGINS` dan `WEB_BASE_URL` di API. Tautan verifikasi email mengarah ke sana.
 
 `--no-web-resources-cdn` membuat CanvasKit disajikan dari Pages sendiri, bukan dari CDN Google.
 
