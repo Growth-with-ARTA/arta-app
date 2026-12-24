@@ -22,13 +22,13 @@ const artaColors = ColorScheme(
   onTertiary: Color(0xFF03261D),
   tertiaryContainer: Color(0xFF153026),
   onTertiaryContainer: Color(0xFFB8F5E1),
-  error: Color(0xFFFF8A8A),
+  error: Color(0xFFFF9C9C),
   onError: Color(0xFF3B0A0A),
   errorContainer: Color(0xFF3A1717),
   onErrorContainer: Color(0xFFFFDAD6),
   surface: Color(0xFF000000),
   onSurface: Color(0xFFFFFFFF),
-  onSurfaceVariant: Color(0xFFA1A1A6),
+  onSurfaceVariant: Color(0xFFB4B4BA),
   surfaceContainerLowest: Color(0xFF000000),
   surfaceContainerLow: Color(0xFF0C0C0D),
   // Cards.
@@ -44,11 +44,20 @@ const artaColors = ColorScheme(
 /// The keyboard focus ring, the only use of blue.
 const focusRing = Color(0xFF4B9BF5);
 
-/// How much of the sheet colour covers the blurred screen behind it.
-const sheetOpacity = 0.78;
+/// How bright the room behind the glass is at most.
+const ambientLight = 0.15;
+
+/// The film of a pane, from its brightest to its faintest corner.
+const glassFill = (0.13, 0.045);
+const glassFillSelected = (0.30, 0.14);
+
+/// Under the film of a sheet, over the blurred screen behind it.
+const sheetTint = Color(0x99141416);
+const sheetBarrier = 0.5;
+const sheetFill = (0.10, 0.03);
 
 /// A film, so a chip shows on a card as well as on a sheet.
-const chipFill = Color(0x12FFFFFF);
+const chipFill = Color(0x17FFFFFF);
 
 /// The side and gap that every screen shares.
 const pagePadding = 16.0;
@@ -99,11 +108,14 @@ const _text = TextTheme(
 TextStyle _button(Color? color) =>
     TextStyle(fontFamily: 'Figtree', color: color).merge(_text.labelLarge);
 
+const _fieldRim = FieldBorder(borderSide: BorderSide(color: Color(0x1FFFFFFF)));
+
 ThemeData artaTheme() {
   const c = artaColors;
   return ThemeData(
     colorScheme: c,
-    scaffoldBackgroundColor: c.surface,
+    // Ambient paints the room behind every screen.
+    scaffoldBackgroundColor: Colors.transparent,
     // Bundled (SIL OFL, assets/fonts/OFL.txt), so web never fetches it.
     fontFamily: 'Figtree',
     textTheme: _text,
@@ -118,7 +130,7 @@ ThemeData artaTheme() {
       builders: {
         for (final platform in TargetPlatform.values)
           platform: const FadeForwardsPageTransitionsBuilder(
-            backgroundColor: Color(0xFF000000),
+            backgroundColor: Colors.transparent,
           ),
       },
     ),
@@ -160,7 +172,10 @@ ThemeData artaTheme() {
         fontFamily: 'Figtree',
         color: c.onSurface,
       ).merge(_text.bodyMedium),
-      shape: smooth(18),
+      shape: smooth(
+        18,
+        side: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+      ),
       elevation: 0,
     ),
     textSelectionTheme: TextSelectionThemeData(
@@ -170,13 +185,13 @@ ThemeData artaTheme() {
     ),
     inputDecorationTheme: InputDecorationThemeData(
       filled: true,
-      fillColor: c.surfaceContainerHigh,
+      fillColor: Colors.black.withValues(alpha: 0.28),
       contentPadding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       labelStyle: TextStyle(color: c.onSurfaceVariant),
       floatingLabelStyle: TextStyle(color: c.onSurfaceVariant),
-      border: const FieldBorder(),
-      enabledBorder: const FieldBorder(),
-      disabledBorder: const FieldBorder(),
+      border: _fieldRim,
+      enabledBorder: _fieldRim,
+      disabledBorder: _fieldRim,
       focusedBorder: const FieldBorder(
         borderSide: BorderSide(color: focusRing, width: 1.5),
       ),

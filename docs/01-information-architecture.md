@@ -4,12 +4,12 @@
 
 | Lebar layar | Navigasi |
 |---|---|
-| di bawah 900 px | Pil mengambang di bawah: **Beranda, Transaksi, Rencana, Wawasan, Tanya**. Tombol **Catat** mengambang di atas tab. Dompet dibuka dari Beranda, Pengaturan dari avatar |
-| 900 px ke atas | Sidebar: Beranda, Transaksi, Dompet, Rencana, Wawasan, Tanya ARTA, Pengaturan. Tombol Catat di atas |
+| di bawah 900 px | Pil mengambang di bawah: **Beranda, Transaksi, Rencana, Wawasan, Tanya**. Tombol **Catat** mengambang di atas tab. Dompet dibuka dari Beranda, Akun dari avatar |
+| 900 px ke atas | Sidebar: Beranda, Transaksi, Dompet, Rencana, Wawasan, Tanya ARTA, Akun. Tombol Catat di atas |
 
-Halaman awal setelah masuk: Beranda. Tanya ARTA adalah tab penuh, bukan tombol melayang. Tidak ada pusat notifikasi di MVP; pengingat (jatuh tempo, cocokkan saldo) tampil di Beranda. Menu **Persetujuan pendaftaran** muncul di Pengaturan hanya bila `/me` menyatakan `is_admin`, dengan jumlah antrean sebagai penanda.
+Halaman awal setelah masuk: Beranda. Tanya ARTA adalah tab penuh, bukan tombol melayang. Tidak ada pusat notifikasi di MVP; pengingat (jatuh tempo, cocokkan saldo) tampil di Beranda. Menu **Setujui pengguna baru** muncul di Akun hanya bila `/me` menyatakan `is_admin`, dengan jumlah antrean sebagai penanda.
 
-Beranda dibangun bertahap, supaya Pengaturan dan Dompet bisa dibuka di HP sejak awal: avatar di F1.3, daftar dompet di F2.0, lalu lengkap di F2.3.
+Beranda dibangun bertahap, supaya Akun dan Dompet bisa dibuka di HP sejak awal: avatar di F1.3, daftar dompet di F2.0, lalu lengkap di F2.3.
 
 ## Layar
 
@@ -18,7 +18,7 @@ Endpoint ditulis tanpa awalan `/api/v1`. Tabel ada di [model data](https://githu
 | Area | Layar | Endpoint | Tabel utama | Fase |
 |---|---|---|---|---|
 | Auth | Masuk, Daftar, Verifikasi email, Menunggu persetujuan, Lupa password, Atur ulang password | `/auth/*` | `users`, `email_tokens` | F1.2 |
-| Pengaturan | Persetujuan pendaftaran (hanya akun admin) | `/admin/registrations` | `users` | F1.3 |
+| Akun | Setujui pengguna baru (hanya akun admin) | `/admin/registrations` | `users` | F1.3 |
 | Onboarding | Sambutan; Periode (tanggal gajian) | `PATCH /me` | `users` | F2.0 |
 | Onboarding | Dompet dan saldo awal | `POST /accounts` | `accounts` | F2.0 |
 | Onboarding | Status keluarga dan dana darurat | `PATCH /me` | `users` | F3.2 |
@@ -39,12 +39,12 @@ Endpoint ditulis tanpa awalan `/api/v1`. Tabel ada di [model data](https://githu
 | Wawasan | Simulator compounding | `POST /analysis/compounding` | tidak disimpan | F4.4 |
 | Wawasan | Insight AI: daftar dan detail | `/insights` | `insights` | F5.3 |
 | Tanya | Daftar percakapan; Percakapan | `/conversations` | `conversations`, `messages` | F5.1 |
-| Pengaturan | Profil dan periode | `GET`, `PATCH /me` | `users` | F2.0 |
-| Pengaturan | Kategori | `/categories` | `categories` | F2.0 |
-| Pengaturan | Sesi | `/auth/sessions` | `refresh_tokens` | F2.4 |
-| Pengaturan | Ekspor data; Hapus akun | `GET /me/export`, `DELETE /me` | semua | F2.4 |
-| Pengaturan | Kebijakan privasi | statis | | F2.4 |
-| Pengaturan | Tentang: kredit Figtree (sementara di Beranda sejak F1.1), atribusi 7 Tangga, disclaimer | statis | | F4.2 |
-| Pengaturan | Privasi dan AI | `PUT /me/ai-consent` | `users` | F5.0 |
+| Akun | Profil dan periode | `GET`, `PATCH /me` | `users` | F2.0 |
+| Akun | Kategori | `/categories` | `categories` | F2.0 |
+| Akun | Sesi | `/auth/sessions` | `refresh_tokens` | F2.4 |
+| Akun | Ekspor data; Hapus akun | `GET /me/export`, `DELETE /me` | semua | F2.4 |
+| Akun | Kebijakan privasi | statis | | F2.4 |
+| Akun | Tentang: kredit Figtree (sementara di Beranda sejak F1.1), atribusi 7 Tangga, disclaimer | statis | | F4.2 |
+| Akun | Privasi dan AI | `PUT /me/ai-consent` | `users` | F5.0 |
 
 Aturan navigasi: aksi utama mudah ditemukan; kembali ke konteks sebelumnya; halaman detail menyebut periodenya; fitur yang belum ada tidak ditampilkan.

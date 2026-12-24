@@ -10,7 +10,7 @@ import '../features/auth/ui/login_screen.dart';
 import '../features/auth/ui/pending_screen.dart';
 import '../features/auth/ui/register_screen.dart';
 import '../features/home/ui/home_screen.dart';
-import '../features/settings/ui/settings_screen.dart';
+import '../features/account/ui/account_screen.dart';
 import 'adaptive_shell.dart';
 
 /// Only for people who are not signed in.
@@ -70,11 +70,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (_, _) => const HomeScreen(),
             routes: [
               GoRoute(
-                path: 'pengaturan',
-                builder: (_, _) => const SettingsScreen(),
+                path: 'akun',
+                builder: (_, _) => const AccountScreen(),
                 routes: [
                   GoRoute(
-                    path: 'persetujuan',
+                    path: 'pengguna-baru',
                     builder: (_, _) => const RegistrationsScreen(),
                   ),
                 ],

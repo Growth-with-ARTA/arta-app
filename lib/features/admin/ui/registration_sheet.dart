@@ -97,7 +97,7 @@ class _RegistrationSheetState extends ConsumerState<RegistrationSheet> {
                     ),
                     AccountStatus.active => InfoChip(
                       icon: Icons.check_circle_rounded,
-                      label: 'Aktif',
+                      label: 'Disetujui',
                       color: artaColors.tertiary,
                     ),
                     AccountStatus.rejected => InfoChip(

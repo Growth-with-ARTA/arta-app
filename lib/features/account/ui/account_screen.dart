@@ -3,16 +3,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/adaptive_shell.dart';
+import '../../../app/mark.dart';
 import '../../../app/motion.dart';
 import '../../../app/surfaces.dart';
 import '../../../app/theme.dart';
-import '../../account/state/me_view_model.dart';
+import '../state/me_view_model.dart';
 import '../../admin/state/registrations_view_model.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/state/session_view_model.dart';
 
-class SettingsScreen extends ConsumerWidget {
-  const SettingsScreen({super.key});
+class AccountScreen extends ConsumerWidget {
+  const AccountScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -22,7 +23,7 @@ class SettingsScreen extends ConsumerWidget {
     final name = me?.displayName ?? user?.displayName ?? '';
     final email = me?.email ?? user?.email;
     return ArtaPage(
-      title: 'Pengaturan',
+      title: 'Akun',
       backTo: MediaQuery.sizeOf(context).width < wideWidth ? '/' : null,
       children: [
         Panel(
@@ -56,9 +57,9 @@ class SettingsScreen extends ConsumerWidget {
             padding: EdgeInsets.zero,
             child: PanelRow(
               leading: const IconTile(Icons.how_to_reg_rounded),
-              title: 'Persetujuan pendaftaran',
+              title: 'Setujui pengguna baru',
               trailing: const _QueueBadge(),
-              onTap: () => context.go('/pengaturan/persetujuan'),
+              onTap: () => context.go('/akun/pengguna-baru'),
             ),
           ),
         Panel(
@@ -126,7 +127,7 @@ class _About extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: gap,
       children: [
-        const Align(alignment: Alignment.centerLeft, child: ArtaMark(size: 40)),
+        const Align(alignment: Alignment.centerLeft, child: ArtaMark(size: 56)),
         Text('ARTA', style: text.displaySmall),
         Text(
           'Huruf Figtree karya Erik Kennedy dan para pembuat Figtree, '

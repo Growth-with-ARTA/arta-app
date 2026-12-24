@@ -62,7 +62,7 @@ void main() {
     expect(find.text('Halo, Budi'), findsOneWidget);
     expect(store.token, 'refresh-1');
 
-    await _tap(tester, find.byTooltip('Pengaturan'));
+    await _tap(tester, find.byTooltip('Akun'));
     await _tap(tester, find.text('Keluar'));
     expect(_button('Masuk'), findsOneWidget);
     expect(store.token, isNull);

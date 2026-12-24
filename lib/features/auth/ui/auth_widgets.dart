@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/mark.dart';
 import '../../../app/motion.dart';
 import '../../../app/surfaces.dart';
 import '../../../app/theme.dart';
@@ -36,8 +37,8 @@ class AuthPage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Entrance(child: Center(child: ArtaMark(size: 44))),
-                  const SizedBox(height: 28),
+                  const Entrance(child: Center(child: ArtaMark(size: 64))),
+                  const SizedBox(height: 24),
                   Entrance(
                     order: 1,
                     child: Panel(

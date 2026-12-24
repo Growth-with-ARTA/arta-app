@@ -4,6 +4,8 @@
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
+  <!-- For the opening; Flutter sets its own when it starts. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Aplikasi keuangan pribadi ARTA">
   <meta name="theme-color" content="#000000">
 
@@ -16,10 +18,45 @@
   <link rel="icon" type="image/png" href="favicon.png">
 
   <title>ARTA</title>
-  <style>body { background: #000000; }</style>
+
+  <!-- The opening while Flutter loads. Same drawing and timing as
+       lib/app/mark.dart, which carries on where this is; Flutter's opaque
+       canvas then covers it. CSS only: the CSP allows no inline script. -->
+  <style>
+    body { background: #000; }
+    #opening { position: fixed; inset: 0; display: grid; place-items: center; }
+    #opening svg {
+      grid-area: 1 / 1; width: 112px; height: 112px; overflow: visible;
+      -webkit-mask: linear-gradient(transparent 40%, #000 60%) 0 100% / 100% 250%;
+      mask: linear-gradient(transparent 40%, #000 60%) 0 100% / 100% 250%;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      #opening svg {
+        animation:
+          rise 560ms cubic-bezier(.645, .045, .355, 1) var(--late) backwards,
+          close 500ms cubic-bezier(.645, .045, .355, 1) 380ms backwards;
+      }
+      #opening stop { animation: settle 380ms cubic-bezier(.215, .61, .355, 1) 620ms backwards; }
+    }
+    @keyframes rise { from { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+    @keyframes close { from { transform: translateX(var(--apart)); } }
+    @keyframes settle { from { stop-opacity: 1; } }
+  </style>
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
+  <div id="opening" aria-hidden="true">
+    <svg viewBox="0 0 100 100" style="--late: 100ms; --apart: 10.08px">
+      <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+        <stop stop-color="#fff" stop-opacity=".8" />
+        <stop offset="1" stop-color="#fff" stop-opacity=".36" />
+      </linearGradient>
+      <path fill="url(#glass)" d="M50 9C60 34 80 58 88 90H67C63 76 57 66 50 57Z" />
+    </svg>
+    <svg viewBox="0 0 100 100" style="--late: 0ms; --apart: -10.08px">
+      <path fill="#fff" d="M50 9C40 34 20 58 12 90H33C37 76 43 66 50 57H50.3V9Z" />
+    </svg>
+  </div>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

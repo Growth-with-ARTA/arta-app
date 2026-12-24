@@ -2,14 +2,16 @@
 
 ## Karakter
 
-Hitam, tenang, dan nyaris satu warna. Angka dan satu tombol putih adalah yang paling terang di layar; warna hanya muncul bila membawa arti. Geraknya "juicy": hidup, halus, tidak lambat. Nadanya tetap terpercaya, jelas, dan menyemangati; bukan terminal trading.
+Hitam, tenang, dan nyaris satu warna, dengan kaca sebagai bahannya. Angka dan satu tombol putih adalah yang paling terang di layar; warna hanya muncul bila membawa arti. Geraknya "juicy": hidup, halus, tidak lambat. Nadanya tetap terpercaya, jelas, dan menyemangati; bukan terminal trading.
 
-Acuan dari pengelola adalah sebuah video (tidak disimpan di repo). Warna di bawah diambil dari sampel bingkainya, lalu teks pendukungnya dicerahkan supaya lolos kontras. Yang diambil kesannya, bukan tata letaknya:
+Acuan dari pengelola adalah sebuah video (tidak disimpan di repo). Yang diambil kesannya, bukan tata letaknya:
 
-- latar hitam murni, kartu abu netral **tanpa garis tepi dan tanpa cahaya warna**;
+- ruang hitam dengan panel kaca netral, tanpa cahaya berwarna;
 - label kecil abu di atas angka atau judul besar;
 - satu tombol utama putih per kartu;
 - lembar buram yang mengambang sedikit dari tepi, isinya menajam sambil naik.
+
+Pengelola menyetujui arah hitam netral pada 2026-12-24 dan meminta kacanya diperkuat.
 
 ## Palet
 
@@ -18,26 +20,29 @@ Hanya tema gelap. Sumbernya `lib/app/theme.dart`; ubah keduanya bersama. Kontras
 | Peran | Warna | Dipakai untuk |
 |---|---|---|
 | Latar | `#000000` | layar |
-| Kartu | `#141416` | pengelompokan |
-| Isian | `#1C1C1E` | kolom form, kotak ikon, lembar |
-| Tombol kedua | `#2C2C2E` | tombol selain yang utama, pilihan aktif |
+| Kaca | putih 13% di sudut terang, 4,5% di sudut redup | panel; pilihan aktif 30% dan 14% |
+| Isian | hitam 28% dengan tepi putih 12% | kolom form, tampak cekung di panel |
+| Tombol kedua | putih 12% | tombol selain yang utama |
+| Lembar | `#141416` 60% di atas latar yang diburamkan | lembar bawah |
 | Teks | `#FFFFFF` | judul, angka, isi |
-| Teks pendukung | `#A1A1A6` | label, keterangan |
+| Teks pendukung | `#B4B4BA` | label, keterangan |
 | Utama | `#FFFFFF`, teks `#0A0A0B` | tombol utama |
 | Kabar baik | `#6FD3A8` | naik, selesai, tersambung |
 | Perhatian | `#F2B84B` | antrean, tenggat, koin di logo |
-| Error | `#FF8A8A` | kegagalan dan tindakan merusak |
+| Error | `#FF9C9C` | kegagalan dan tindakan merusak |
 | Fokus | `#4B9BF5` | cincin fokus kolom dan tombol; biru tidak dipakai untuk hal lain |
 
-Jangan menambah cahaya latar, gradasi warna, atau garis tepi pada kartu. Itu yang membuat versi sebelumnya terasa ramai dan murah.
+Jangan menambah cahaya atau gradasi **berwarna**. Itu yang membuat versi pertama terasa ramai dan murah.
 
 ## Permukaan
 
-Semua ada di `lib/app/surfaces.dart`.
+Semua ada di `lib/app/surfaces.dart`. Kaca hanya terlihat sebagai kaca bila ada sesuatu di belakangnya, dan itu tugas `Ambient`.
 
-- `Panel`: kartu datar, sudut halus (superellipse) 26, jarak antar kartu 12, tepi layar 16.
+- `Ambient`: ruang hitam di belakang semua layar, berisi siluet gunungan dari logo yang jauh dan tidak fokus. Siluet itu diam saat isi digulir. Terangnya paling banyak 15%.
+- `Glass`: lapisan tipis yang lebih terang di sudut kiri atas, tepi 1 px yang menangkap cahaya, dan bayangan hanya di luar panel. Latarnya sudah buram, jadi panel biasa tidak memakai `BackdropFilter`.
+- `Panel`: kartu dari `Glass`, sudut halus (superellipse) 28, jarak antar kartu 12, tepi layar 16.
 - `PanelRow`: baris daftar minimal 64 dp, seluruh baris bisa diketuk.
-- `showArtaSheet`: satu-satunya permukaan kaca. Isi `#1C1C1E` 78%, blur 28, sudut 36 di semua sisi, jarak 8 dari tepi, latar diredupkan 55%. Banyak `BackdropFilter` membuat Flutter web tersendat.
+- `showArtaSheet`: satu-satunya permukaan yang memburamkan isi di belakangnya (blur 36), karena di belakangnya ada tulisan. Sudut 36, jarak 8 dari tepi, latar diredupkan 50%. Banyak `BackdropFilter` membuat Flutter web tersendat.
 - `quietButton` untuk tindakan kedua, `dangerButton` hanya untuk konfirmasi yang merusak.
 
 ## Gerak
@@ -46,6 +51,7 @@ Semua durasi lewat `motion()` di `lib/app/motion.dart`, sehingga menjadi nol bil
 
 | Gerak | Durasi | Kurva |
 |---|---|---|
+| Pembukaan (`Splash`): logo terbentuk, lalu memberi jalan ke layar | 1.000 ms, 380 ms | `easeInOutCubic` |
 | Masuk layar (`Entrance`): memudar dan naik 16 dp, berurutan tiap 70 ms | 420 ms | `easeOutCubic` |
 | Tekan (`Pressable`): mengecil ke 0,97 lalu memantul | 90 ms turun, 320 ms lepas | `easeOutBack` |
 | Lembar naik dan turun | 380 ms, 240 ms | `easeOutCubic` |
@@ -61,7 +67,7 @@ Dipakai sebagai alasan keputusan, bukan hiasan. Sumber: [lawsofux.com](https://l
 | Hukum | Penerapannya di ARTA |
 |---|---|
 | Aesthetic-Usability | Satu sistem warna, sudut, dan jarak di semua layar |
-| Jakob | Pola yang sudah dikenal: tombol kembali di kiri atas, avatar membuka Pengaturan, "Lupa password?" di bawah kolomnya |
+| Jakob | Pola yang sudah dikenal: tombol kembali di kiri atas, avatar membuka Akun, "Lupa password?" di bawah kolomnya |
 | Fitts | Tombol utama 54 dp selebar kartu; seluruh baris dan kartu bisa diketuk; tindakan lembar ada di bawah, dekat ibu jari |
 | Hick, Choice Overload | Satu tombol putih per kartu; pilihan lain lebih redup atau di lembar |
 | Miller, Chunking | Paling banyak tiga angka ringkasan sebaris; isi dikelompokkan per kartu |
@@ -97,7 +103,21 @@ Angka dan judul besar: bobot 700 dengan jarak huruf sedikit rapat.
 ## Ikon
 
 - Di aplikasi: Material Icons varian `rounded` yang terisi, kecil dan abu; warna hanya untuk status.
-- Ikon aplikasi: huruf "A" putih yang naik seperti puncak grafik, dengan koin emas `#F2B84B` sebagai palang, di atas hitam `#0C0C0D`. Widget `ArtaMark` menggambar bentuk yang sama. Semua ukuran Android dan web dibuat oleh `python tool/make_icons.py` (butuh Pillow). Menunggu persetujuan pengelola.
+- Ikon aplikasi dan logo: lihat di bawah.
+
+## Logo
+
+Sebuah **gunungan** yang terbaca sebagai huruf "A". Dalam wayang, gunungan membuka dan menutup cerita; di sini ia membuka aplikasi.
+
+- **Dua sisi, satu puncak.** "Arta" berasal dari *artha* (Jawa Kuno dari Sanskerta), yang berarti harta sekaligus makna atau tujuan. Sisi putih adalah yang sudah dimiliki; sisi kaca adalah yang dituju.
+- Ruang di antara kedua kaki berbentuk puncak yang lebih kecil: tumbuh dari dalam.
+- Tidak ada koin, grafik, atau tulisan di logo. Warnanya hanya putih.
+
+Aturan pakai: di atas latar gelap; sisi terang selalu di kiri; jangan diputar, diberi warna, atau diberi garis tepi. Di latar terang, pakai hitam `#0A0A0B` dengan kepekatan yang sama.
+
+Bentuknya digambar di tiga tempat yang harus diubah bersama: `lib/app/mark.dart`, `web/index.html`, dan `tool/make_icons.py` (semua ukuran ikon; butuh Pillow).
+
+**Pembukaan.** Kedua sisi naik dari tanah, merapat menjadi satu gunung, lalu cahaya mengendap di sisi kiri. Lamanya satu detik, sesuai [anjuran Android](https://developer.android.com/develop/ui/views/launch/splash-screen). Di web animasinya sudah berjalan lewat CSS selama Flutter dimuat, lalu Flutter melanjutkan dari titik yang sama, sehingga tidak menambah waktu tunggu. Pembukaan tidak menunggu jaringan dan dilewati bila sistem meminta kurangi gerakan. Layar luncur bawaan Android 12 dibuat hitam polos supaya logo tidak muncul dua kali.
 
 ## Bahasa
 

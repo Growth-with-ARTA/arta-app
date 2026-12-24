@@ -25,7 +25,7 @@ const _tabs = <AccountStatus, _Tab>{
   ),
   AccountStatus.active: (
     icon: Icons.check_circle_rounded,
-    label: 'Aktif',
+    label: 'Disetujui',
     empty: 'Belum ada akun yang disetujui.',
   ),
   AccountStatus.rejected: (
@@ -50,8 +50,8 @@ class _RegistrationsScreenState extends ConsumerState<RegistrationsScreen> {
   Widget build(BuildContext context) {
     final registrations = ref.watch(registrationsProvider);
     return ArtaPage(
-      title: 'Pendaftaran',
-      backTo: '/pengaturan',
+      title: 'Pengguna baru',
+      backTo: '/akun',
       onRefresh: () => ref.refresh(registrationsProvider.future),
       children: [
         if (registrations.error case final error? when !registrations.isLoading)
@@ -143,7 +143,7 @@ class _CountTile extends StatelessWidget {
         onTap: onTap,
         radius: 22,
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
-        color: selected ? artaColors.surfaceContainerHighest : null,
+        selected: selected,
         child: Column(
           spacing: 6,
           children: [

@@ -47,7 +47,7 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
-const _approvals = '/pengaturan/persetujuan';
+const _approvals = '/akun/pengguna-baru';
 
 void main() {
   testWidgets('shows loading, then the account', (tester) async {
@@ -56,9 +56,34 @@ void main() {
     expect(find.bySemanticsLabel('Memuat ARTA'), findsOneWidget);
     await tester.pumpAndSettle();
     expect(find.text('Halo, Budi'), findsOneWidget);
+    expect(find.bySemanticsLabel('Memuat ARTA'), findsNothing);
     expect(find.text('Tersambung'), findsOneWidget);
     expect(api.to('me').single.headers['Authorization'], 'Bearer access-1');
     expect(api.to('registrations'), isEmpty);
+  });
+
+  testWidgets('the opening forms the mark before any page', (tester) async {
+    await tester.pumpWidget(artaWith(_api({}), MemoryTokenStore('refresh-0')));
+    for (var i = 0; i < 9; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.bySemanticsLabel('Memuat ARTA'), findsOneWidget);
+    expect(find.byType(Scaffold), findsNothing);
+    await tester.pumpAndSettle();
+    expect(find.byType(Scaffold), findsOneWidget);
+    expect(find.bySemanticsLabel('Memuat ARTA'), findsNothing);
+  });
+
+  testWidgets('reduced motion skips the opening', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pumpWidget(artaWith(_api({}), MemoryTokenStore('refresh-0')));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 1));
+    }
+    expect(find.text('Halo, Budi'), findsOneWidget);
+    expect(find.bySemanticsLabel('Memuat ARTA'), findsNothing);
   });
 
   testWidgets('shows the API message and can retry', (tester) async {
@@ -77,17 +102,18 @@ void main() {
   });
 
   testWidgets('only the admin sees the approvals', (tester) async {
-    await _open(tester, _api({}), '/pengaturan');
+    await _open(tester, _api({}), '/akun');
     expect(find.text('budi@example.com'), findsOneWidget);
-    expect(find.text('Persetujuan pendaftaran'), findsNothing);
+    expect(find.text('Setujui pengguna baru'), findsNothing);
     await tester.pumpWidget(const SizedBox());
 
     await _open(tester, _adminApi());
-    expect(find.text('2 pendaftar'), findsOneWidget);
-    await _tap(tester, find.byTooltip('Pengaturan'));
+    // Beranda says nothing about approvals.
+    expect(find.textContaining('pendaftar'), findsNothing);
+    await _tap(tester, find.byTooltip('Akun'));
     expect(find.bySemanticsLabel(RegExp('2 menunggu')), findsOneWidget);
-    await _tap(tester, find.text('Persetujuan pendaftaran'));
-    expect(find.text('Pendaftaran'), findsOneWidget);
+    await _tap(tester, find.text('Setujui pengguna baru'));
+    expect(find.text('Pengguna baru'), findsOneWidget);
   });
 
   testWidgets('approves someone in the queue', (tester) async {
@@ -109,7 +135,7 @@ void main() {
     expect(find.text('Ada'), findsNothing);
     expect(find.bySemanticsLabel('Menunggu, 1 akun'), findsOneWidget);
 
-    await _tap(tester, find.text('Aktif'));
+    await _tap(tester, find.text('Disetujui'));
     expect(find.text('Ada'), findsOneWidget);
     expect(find.text('Citra'), findsOneWidget);
   });
@@ -119,7 +145,7 @@ void main() {
       'reject': [(200, person('Citra', 'rejected'))],
     });
     await _open(tester, api, _approvals);
-    await _tap(tester, find.text('Aktif'));
+    await _tap(tester, find.text('Disetujui'));
     await _tap(tester, find.text('Citra'));
     await _tap(tester, find.text('Cabut akses'));
     expect(find.text('Cabut akses Citra?'), findsOneWidget);
@@ -191,7 +217,7 @@ void main() {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-    await _open(tester, _api({}), '/pengaturan');
+    await _open(tester, _api({}), '/akun');
     await _tap(tester, find.text('Tentang & kredit'));
     expect(find.textContaining('Figtree'), findsOneWidget);
     expect(find.text('Lihat semua lisensi'), findsOneWidget);
@@ -228,7 +254,7 @@ void main() {
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     }
 
-    for (final path in ['/', '/pengaturan', _approvals]) {
+    for (final path in ['/', '/akun', _approvals]) {
       await _open(tester, _adminApi(), path);
       await check(path);
       if (path == _approvals) {

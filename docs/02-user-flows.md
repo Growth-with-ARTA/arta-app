@@ -107,20 +107,20 @@ Wawasan → Insight → pilih periode → temuan, penafsiran, saran, batasan
 ## Keluar
 
 ```text
-Pengaturan → Keluar → (bila ada yang belum terkirim: peringatan) → konfirmasi → data lokal dihapus
+Akun → Keluar → (bila ada yang belum terkirim: peringatan) → konfirmasi → data lokal dihapus
 ```
 
 ## M. Hapus akun
 
 ```text
-Pengaturan → Hapus akun → penjelasan apa yang hilang → tawaran ekspor
+Akun → Hapus akun → penjelasan apa yang hilang → tawaran ekspor
 → masukkan password → konfirmasi
 ```
 
 ## N. Menyetujui pendaftaran (admin)
 
 ```text
-Email "ada pendaftaran baru" → Pengaturan → Persetujuan pendaftaran
+Email "ada pendaftaran baru" → Akun → Setujui pengguna baru
 → Setujui atau Tolak (nama, email, tanggal daftar)
 Akun aktif → Cabut akses (dengan konfirmasi)
 ```

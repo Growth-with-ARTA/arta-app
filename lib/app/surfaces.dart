@@ -1,12 +1,206 @@
 import 'dart:math';
-import 'dart:ui';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import 'mark.dart';
 import 'motion.dart';
 import 'theme.dart';
 
-/// The flat card that groups what belongs together. With [onTap] the whole
+/// The dark room behind every screen: the mountain of the mark, far away and out
+/// of focus, under a colourless light. It stays in place while the screen
+/// scrolls, so the glass in front of it has something to let through.
+class Ambient extends StatelessWidget {
+  const Ambient({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    painter: const _AmbientPainter(),
+    isComplex: true,
+    child: child,
+  );
+}
+
+class _AmbientPainter extends CustomPainter {
+  const _AmbientPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final all = Offset.zero & size;
+    canvas.drawRect(all, Paint()..color = artaColors.surface);
+    canvas.drawRect(
+      all,
+      Paint()
+        ..shader = ui.Gradient.radial(
+          Offset(size.width * 0.1, 0),
+          max(size.width, size.height) * 0.6,
+          [
+            for (final share in const [0.35, 0.14, 0.0])
+              Colors.white.withValues(alpha: ambientLight * share),
+          ],
+          const [0, 0.45, 1],
+        ),
+    );
+    // Out of focus already, so no pane has to blur it.
+    final width = min(size.width * 1.7, size.height * 1.15);
+    canvas.clipRect(all);
+    canvas.translate(size.width * 0.66 - width / 2, size.height * 0.02);
+    canvas.scale(width / 100);
+    for (final (side, light) in [
+      (MarkPainter.right, 0.24),
+      (MarkPainter.left, 0.65),
+    ]) {
+      canvas.drawPath(
+        side,
+        Paint()
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.2)
+          ..shader = ui.Gradient.linear(
+            const Offset(0, 9),
+            const Offset(0, 90),
+            [
+              Colors.white.withValues(alpha: ambientLight * light),
+              Colors.white.withValues(alpha: 0),
+            ],
+          ),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_AmbientPainter oldDelegate) => false;
+}
+
+/// A pane of glass: a thin film that is brighter where the light falls, a rim
+/// that catches it, and a shadow that lifts the pane off the room.
+///
+/// The room behind it has no detail, so it needs no blur. Only a pane over
+/// real content sets [blur]: many blurs make Flutter web stutter.
+class Glass extends StatelessWidget {
+  const Glass({
+    super.key,
+    required this.child,
+    this.radius = 28,
+    this.fill = glassFill,
+    this.blur = 0,
+    this.tint = Colors.transparent,
+    this.onTap,
+  });
+
+  final Widget child;
+  final double radius;
+
+  /// The film at its brightest and at its faintest corner.
+  final (double, double) fill;
+  final double blur;
+
+  /// Under the film, to keep text readable over any content.
+  final Color tint;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final shape = smooth(radius);
+    Widget pane = DecoratedBox(
+      decoration: ShapeDecoration(color: tint, shape: shape),
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          shape: shape,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Colors.white.withValues(alpha: fill.$1),
+              Colors.white.withValues(alpha: fill.$2),
+            ],
+          ),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          shape: shape,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(onTap: onTap, child: child),
+        ),
+      ),
+    );
+    if (blur > 0) {
+      pane = ClipPath(
+        clipper: ShapeBorderClipper(shape: shape),
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+          child: pane,
+        ),
+      );
+    }
+    return CustomPaint(
+      painter: _Shadow(radius),
+      foregroundPainter: _Rim(radius),
+      child: pane,
+    );
+  }
+}
+
+/// Only outside the pane, or it would darken the glass itself.
+class _Shadow extends CustomPainter {
+  const _Shadow(this.radius);
+
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final pane = (Offset.zero & size);
+    final shape = BorderRadius.circular(radius).toRSuperellipse(pane);
+    canvas.save();
+    canvas.clipPath(
+      Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRect(pane.inflate(60))
+        ..addRSuperellipse(shape),
+    );
+    canvas.drawRSuperellipse(
+      shape.shift(const Offset(0, 14)).deflate(6),
+      Paint()
+        ..color = Colors.black.withValues(alpha: 0.5)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 16),
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_Shadow oldDelegate) => oldDelegate.radius != radius;
+}
+
+class _Rim extends CustomPainter {
+  const _Rim(this.radius);
+
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final pane = Offset.zero & size;
+    canvas.drawRSuperellipse(
+      BorderRadius.circular(radius).toRSuperellipse(pane).deflate(0.5),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            for (final light in const [0.42, 0.12, 0.05, 0.18])
+              Colors.white.withValues(alpha: light),
+          ],
+          stops: const [0, 0.35, 0.7, 1],
+        ).createShader(pane),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_Rim oldDelegate) => oldDelegate.radius != radius;
+}
+
+/// The glass card that groups what belongs together. With [onTap] the whole
 /// card is the target.
 class Panel extends StatelessWidget {
   const Panel({
@@ -14,26 +208,23 @@ class Panel extends StatelessWidget {
     required this.child,
     this.onTap,
     this.padding = const EdgeInsets.all(20),
-    this.color,
-    this.radius = 26,
+    this.selected = false,
+    this.radius = 28,
   });
 
   final Widget child;
   final VoidCallback? onTap;
   final EdgeInsets padding;
-  final Color? color;
+  final bool selected;
   final double radius;
 
   @override
   Widget build(BuildContext context) {
-    final panel = Material(
-      color: color ?? artaColors.surfaceContainer,
-      shape: smooth(radius),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(padding: padding, child: child),
-      ),
+    final panel = Glass(
+      radius: radius,
+      fill: selected ? glassFillSelected : glassFill,
+      onTap: onTap,
+      child: Padding(padding: padding, child: child),
     );
     return onTap == null ? panel : Pressable(child: panel);
   }
@@ -117,10 +308,7 @@ class IconTile extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: 40,
     height: 40,
-    decoration: ShapeDecoration(
-      color: artaColors.surfaceContainerHigh,
-      shape: smooth(13),
-    ),
+    decoration: ShapeDecoration(color: chipFill, shape: smooth(13)),
     child: Icon(icon, size: 20, color: color ?? artaColors.onSurface),
   );
 }
@@ -140,7 +328,15 @@ class Avatar extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: artaColors.surfaceContainerHighest,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.white.withValues(alpha: 0.26),
+            Colors.white.withValues(alpha: 0.08),
+          ],
+        ),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
       ),
       child: Text(
         name.trim().isEmpty ? '?' : name.trim().characters.first.toUpperCase(),
@@ -225,7 +421,7 @@ class ErrorPanel extends StatelessWidget {
 }
 
 /// A frosted sheet that floats just off the edges while the screen behind it
-/// dims. The only blurred surface: many of them make Flutter web stutter.
+/// dims.
 Future<T?> showArtaSheet<T>(BuildContext context, WidgetBuilder builder) =>
     showModalBottomSheet<T>(
       context: context,
@@ -234,7 +430,7 @@ Future<T?> showArtaSheet<T>(BuildContext context, WidgetBuilder builder) =>
       useSafeArea: true,
       elevation: 0,
       backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.55),
+      barrierColor: Colors.black.withValues(alpha: sheetBarrier),
       constraints: const BoxConstraints(maxWidth: 520),
       sheetAnimationStyle: AnimationStyle(
         duration: motion(context, 380),
@@ -248,39 +444,30 @@ Future<T?> showArtaSheet<T>(BuildContext context, WidgetBuilder builder) =>
           8,
           8 + MediaQuery.viewInsetsOf(context).bottom,
         ),
-        child: ClipPath(
-          clipper: ShapeBorderClipper(shape: smooth(36)),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-            child: Material(
-              color: artaColors.surfaceContainerHigh.withValues(
-                alpha: sheetOpacity,
-              ),
-              shape: smooth(
-                36,
-                side: BorderSide(color: Colors.white.withValues(alpha: 0.10)),
-              ),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 36,
-                        height: 5,
-                        margin: const EdgeInsets.only(bottom: 20),
-                        decoration: ShapeDecoration(
-                          color: artaColors.outline,
-                          shape: const StadiumBorder(),
-                        ),
-                      ),
+        child: Glass(
+          radius: 36,
+          blur: 36,
+          tint: sheetTint,
+          fill: sheetFill,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 36,
+                    height: 5,
+                    margin: const EdgeInsets.only(bottom: 20),
+                    decoration: ShapeDecoration(
+                      color: artaColors.outline,
+                      shape: const StadiumBorder(),
                     ),
-                    BlurIn(child: builder(context)),
-                  ],
+                  ),
                 ),
-              ),
+                BlurIn(child: builder(context)),
+              ],
             ),
           ),
         ),
@@ -290,7 +477,7 @@ Future<T?> showArtaSheet<T>(BuildContext context, WidgetBuilder builder) =>
 /// The button next to the white one, for everything that is not the main
 /// action.
 ButtonStyle get quietButton => FilledButton.styleFrom(
-  backgroundColor: artaColors.surfaceContainerHighest,
+  backgroundColor: Colors.white.withValues(alpha: 0.12),
   foregroundColor: artaColors.onSurface,
 );
 
@@ -299,52 +486,6 @@ ButtonStyle get dangerButton => FilledButton.styleFrom(
   backgroundColor: artaColors.error,
   foregroundColor: artaColors.onError,
 );
-
-/// The icon mark: an "A" that rises like a chart peak, with a coin. The same
-/// drawing as tool/make_icons.py.
-class ArtaMark extends StatelessWidget {
-  const ArtaMark({super.key, this.size = 40});
-
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    label: 'ARTA',
-    image: true,
-    child: CustomPaint(size: Size.square(size), painter: const _MarkPainter()),
-  );
-}
-
-class _MarkPainter extends CustomPainter {
-  const _MarkPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    // The mark covers 29..79 by 27..79 of the 108 unit icon canvas.
-    canvas.scale(size.width / 52);
-    canvas.translate(-28, -27);
-    canvas.drawPath(
-      Path()
-        ..moveTo(34, 74)
-        ..lineTo(54, 32)
-        ..lineTo(74, 74),
-      Paint()
-        ..color = artaColors.onSurface
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 10
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
-    canvas.drawCircle(
-      const Offset(54, 64),
-      7,
-      Paint()..color = artaColors.secondary,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_MarkPainter oldDelegate) => false;
-}
 
 /// A short confirmation at the bottom, never wider than a card.
 void showMessage(ScaffoldMessengerState messenger, String text) {

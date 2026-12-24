@@ -12,9 +12,19 @@ double _contrast(Color a, Color b) {
   return x > y ? x / y : y / x;
 }
 
-final _sheet = Color.alphaBlend(
-  artaColors.surfaceContainerHigh.withValues(alpha: sheetOpacity),
-  Color.alphaBlend(Colors.black.withValues(alpha: 0.55), artaColors.onSurface),
+Color _over(Color below, double white) =>
+    Color.alphaBlend(Colors.white.withValues(alpha: white), below);
+
+/// Each at its brightest corner, the worst case for text.
+final _panel = _over(_over(artaColors.surface, ambientLight), glassFill.$1);
+final _sheet = _over(
+  Color.alphaBlend(
+    sheetTint,
+    // The brightest thing behind a sheet is a white button of 54 dp. A blur of
+    // 36 dp leaves at most 55% of it, and the barrier dims that.
+    _over(artaColors.surface, 0.55 * (1 - sheetBarrier)),
+  ),
+  sheetFill.$1,
 );
 
 DioException _error(DioExceptionType type, {int? status, Object? data}) {
@@ -91,8 +101,9 @@ void main() {
       ('tertiaryContainer', c.onTertiaryContainer, c.tertiaryContainer),
       ('error on field', c.error, c.surfaceContainerHigh),
       ('good news on field', c.tertiary, c.surfaceContainerHigh),
+      ('variant on panel', c.onSurfaceVariant, _panel),
+      ('error on panel', c.error, _panel),
       ('error on sheet', c.error, _sheet),
-      // Sheet over the dimmed white button behind it, the worst case.
       ('variant on sheet', c.onSurfaceVariant, _sheet),
     ]) {
       expect(

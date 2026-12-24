@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/api/api_exception.dart';
 import '../features/account/state/me_view_model.dart';
+import 'mark.dart';
 import 'motion.dart';
 import 'surfaces.dart';
 import 'theme.dart';
@@ -12,7 +13,7 @@ import 'theme.dart';
 const wideWidth = 900.0;
 
 /// Sidebar from [wideWidth] up, a single column below it, where the avatar of
-/// Beranda opens Pengaturan. The floating pill bar arrives with the second tab.
+/// Beranda opens Akun. The floating pill bar arrives with the second tab.
 class AdaptiveShell extends ConsumerStatefulWidget {
   const AdaptiveShell({super.key, required this.child});
 
@@ -97,8 +98,9 @@ class ArtaPage extends StatelessWidget {
                 onPressed: () => context.go(back),
                 style: IconButton.styleFrom(
                   fixedSize: const Size.square(48),
-                  backgroundColor: artaColors.surfaceContainer,
+                  backgroundColor: Colors.white.withValues(alpha: 0.10),
                   foregroundColor: artaColors.onSurface,
+                  side: BorderSide(color: Colors.white.withValues(alpha: 0.16)),
                 ),
                 icon: const Icon(Icons.arrow_back_rounded, size: 20),
               ),
@@ -180,16 +182,16 @@ class _Sidebar extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(12, 12, 12, 24),
-                  child: ArtaMark(size: 32),
+                  child: ArtaMark(size: 40),
                 ),
               ),
               for (final (icon, label, to, selected) in [
                 (Icons.home_rounded, 'Beranda', '/', path == '/'),
                 (
-                  Icons.settings_rounded,
-                  'Pengaturan',
-                  '/pengaturan',
-                  path.startsWith('/pengaturan'),
+                  Icons.person_rounded,
+                  'Akun',
+                  '/akun',
+                  path.startsWith('/akun'),
                 ),
               ])
                 Padding(
@@ -202,7 +204,7 @@ class _Sidebar extends StatelessWidget {
                     iconColor: artaColors.onSurfaceVariant,
                     textColor: artaColors.onSurfaceVariant,
                     selectedColor: artaColors.onSurface,
-                    selectedTileColor: artaColors.surfaceContainerHighest,
+                    selectedTileColor: Colors.white.withValues(alpha: 0.14),
                     selected: selected,
                     onTap: () => context.go(to),
                   ),
