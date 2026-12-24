@@ -54,6 +54,7 @@ Semua ada di `lib/shared/surfaces.dart`. Kaca hanya terlihat sebagai kaca bila a
 - `ShareBar` dengan `mark`: garis tegak di posisi pembanding, dipakai di 50/30/20. Batang dan garisnya putih; tidak ada warna untuk "di atas" atau "di bawah". Kalimat di bawahnya membandingkan persen yang tampil, jadi 30% tidak pernah disebut di atas 30%.
 - 7 Tangga (`ladder_screen.dart`): keadaan tiap tangga selalu tertulis di samping ikonnya. Hijau hanya untuk yang sudah terpenuhi; yang belum terpenuhi tetap netral. Hanya tangga saat ini yang punya tombol.
 - Rencana alokasi (`allocation_screen.dart`): setiap nominal punya alasan di bawahnya, dan yang sudah tercatat ditulis di samping sarannya. Kekurangan ditulis netral, tanpa warna peringatan.
+- Grafik (`compounding_screen.dart`): batang bertumpuk per tahun, setoran abu (`outline`) dan hasil pengembangan putih, dengan celah 2 px di antaranya. Tidak memakai hijau, karena simulasi bukan kabar baik. Keterangan warnanya menyatu dengan nominalnya, sumbunya diringkas ("400 jt"), dan semua angka juga ada di daftar per tahun di bawahnya. Untuk pembaca layar, grafik adalah satu kalimat.
 - `SyncStatus` (`lib/shared/sync_widgets.dart`): satu baris di kepala halaman tentang keadaan data, keadaannya di kiri dan rinciannya di kanan; ketuk untuk menyinkron atau membuka yang perlu dicek.
 - `quietButton` untuk tindakan kedua, `dangerButton` hanya untuk konfirmasi yang merusak.
 
@@ -71,9 +72,9 @@ Semua durasi lewat `motion()` di `lib/shared/motion.dart`, sehingga menjadi nol 
 | Angka bergulir (`RollingCount`) | 320 ms | `easeOutCubic` |
 | Kartu Beranda miring mengikuti kursor, lalu rebah kembali | 160 ms, 620 ms | `easeOutCubic` |
 | Sidebar dibuka dan ditutup | 280 ms | `easeOutCubic` |
-| Batang bagian di Beranda memanjang dari kiri | 420 ms | `easeOutCubic` |
+| Batang bagian di Beranda memanjang dari kiri; batang grafik tumbuh dari bawah | 420 ms | `easeOutCubic` |
 
-Menyusul bersama grafik pertama: batang grafik tumbuh dari bawah, garis grafik tergambar. Gerak tidak boleh menunda angka terbaca atau menghalangi ketukan.
+Gerak tidak boleh menunda angka terbaca atau menghalangi ketukan.
 
 ## Laws of UX
 
@@ -103,7 +104,7 @@ Diperiksa 2026-12-24. Kesan premium datang dari token dan gerak di atas, bukan d
 |---|---|
 | [`skeletonizer`](https://pub.dev/packages/skeletonizer) 3.0.0 | **dipakai**: kerangka isi saat memuat, dibuat dari widget aslinya |
 | `RoundedSuperellipseBorder` (bawaan Flutter) | **dipakai**: sudut halus ala iOS tanpa paket tambahan |
-| [`fl_chart`](https://pub.dev/packages/fl_chart) 1.3.2 | dipilih untuk grafik di F4.0; dipasang di fase yang pertama membutuhkannya. Indikator F4.0 dan 50/30/20 cukup memakai `ShareBar` |
+| [`fl_chart`](https://pub.dev/packages/fl_chart) 1.3.2 | **dipakai** sejak F4.4 untuk grafik Simulator. Indikator, 50/30/20, dan alokasi cukup memakai `ShareBar` |
 | [`shadcn_ui`](https://pub.dev/packages/shadcn_ui) 0.61.2 | tidak: cocok versinya, tetapi membawa gaya sendiri yang harus dilawan |
 | [`forui`](https://pub.dev/packages/forui) 0.28.1 | tidak: butuh Flutter 3.50, proyek ini 3.47 |
 | [`liquid_glass_widgets`](https://pub.dev/packages/liquid_glass_widgets) 1.32.1 | tidak: di web jatuh ke efek yang lebih sederhana, padahal pengguna iOS memakai web |
@@ -113,7 +114,7 @@ Diperiksa 2026-12-24. Kesan premium datang dari token dan gerak di atas, bukan d
 
 **[Figtree](https://github.com/erikdkennedy/figtree)** karya Erik Kennedy dan para pembuat Figtree, lisensi SIL Open Font License 1.1 (gratis dipakai dan dibundel). Bobot 400, 500, 600, 700 ada di `assets/fonts/` beserta `OFL.txt`, sehingga web tidak mengambil font dari pihak ketiga. Kredit tampil di lembar "Tentang & kredit" dan di halaman lisensi aplikasi.
 
-Angka dan judul besar: bobot 700 dengan jarak huruf sedikit rapat.
+Angka dan judul besar: bobot 700 dengan jarak huruf sedikit rapat. Judul halaman ikut membesar sampai 150%; lebih dari itu katanya terpotong di lebar HP.
 
 ## Ikon
 

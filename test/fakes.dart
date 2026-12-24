@@ -323,6 +323,36 @@ Reply allocationReply({
   },
 );
 
+/// Each row is the year, the deposits, the gain and the real value.
+Reply compoundingReply({
+  int initial = 0,
+  int monthly = 0,
+  num returnPercent = 5,
+  num inflationPercent = 0,
+  List<(int, int, int, int)> rows = const [(1, 0, 0, 0)],
+}) => (
+  200,
+  {
+    'scenario': {
+      'initial': initial,
+      'monthly': monthly,
+      'return_percent': returnPercent,
+      'years': rows.length,
+      'inflation_percent': inflationPercent,
+    },
+    'rows': [
+      for (final (year, deposits, gain, real) in rows)
+        {
+          'year': year,
+          'deposits': deposits,
+          'gain': gain,
+          'value': deposits + gain,
+          'real_value': real,
+        },
+    ],
+  },
+);
+
 Map<String, Object?> walletJson(
   String id,
   String name, {
@@ -543,6 +573,7 @@ class FakeApi implements HttpClientAdapter {
           if (name == 'benchmark') benchmarkReply(),
           if (name == 'ladder') ladderReply(),
           if (name == 'allocation') allocationReply(),
+          if (name == 'compounding') compoundingReply(),
         ];
     final (status, json) = queue.length > 1 ? queue.removeAt(0) : queue.first;
     if (status == 0) {

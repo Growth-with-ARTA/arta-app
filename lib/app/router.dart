@@ -16,6 +16,7 @@ import '../features/chat/ui/chat_screen.dart';
 import '../features/home/ui/home_screen.dart';
 import '../features/insights/ui/allocation_screen.dart';
 import '../features/insights/ui/benchmark_screen.dart';
+import '../features/insights/ui/compounding_screen.dart';
 import '../features/insights/ui/insights_screen.dart';
 import '../features/insights/ui/ladder_screen.dart';
 import '../features/onboarding/state/onboarding_view_model.dart';
@@ -149,6 +150,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'rencana-alokasi',
                     builder: (_, _) => const AllocationScreen(),
+                  ),
+                  GoRoute(
+                    path: 'simulator',
+                    builder: (_, _) => const CompoundingScreen(),
                   ),
                 ],
               ),

@@ -9,6 +9,7 @@ import '../../../shared/sync_widgets.dart';
 import '../../../shared/theme.dart';
 import 'allocation_screen.dart';
 import 'benchmark_screen.dart';
+import 'compounding_screen.dart';
 import 'health_panels.dart';
 import 'ladder_screen.dart';
 
@@ -26,7 +27,12 @@ class InsightsScreen extends ConsumerWidget {
       const Panel(
         padding: EdgeInsets.symmetric(vertical: 6),
         child: Column(
-          children: [BenchmarkEntry(), LadderEntry(), AllocationEntry()],
+          children: [
+            BenchmarkEntry(),
+            LadderEntry(),
+            AllocationEntry(),
+            CompoundingEntry(),
+          ],
         ),
       ),
       Padding(
@@ -39,11 +45,6 @@ class InsightsScreen extends ConsumerWidget {
         ),
       ),
       const ComingSoon([
-        (
-          Icons.show_chart_rounded,
-          'Simulator compounding',
-          'Setoran rutin yang tumbuh bertahun-tahun',
-        ),
         (
           Icons.auto_awesome_rounded,
           'Insight AI',

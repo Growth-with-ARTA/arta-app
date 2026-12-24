@@ -136,6 +136,9 @@ class ArtaPage extends StatelessWidget {
                                 child: Text(
                                   title,
                                   style: theme.textTheme.displaySmall,
+                                  // Large already; more breaks its words.
+                                  textScaler: MediaQuery.textScalerOf(context)
+                                      .clamp(maxScaleFactor: 1.5),
                                 ),
                               ),
                             ],

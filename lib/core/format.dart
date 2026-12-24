@@ -14,6 +14,14 @@ String formatRupiah(int amount) =>
 String formatPercent(int percent) =>
     '${percent < 0 ? '−' : ''}${percent.abs()}%';
 
+/// 5.5 becomes "5,5".
+String formatDecimal(num number) =>
+    NumberFormat.decimalPattern('id_ID').format(number);
+
+/// 150000000 becomes "150 jt", for an axis.
+String formatCompact(num amount) =>
+    NumberFormat.compact(locale: 'id_ID').format(amount);
+
 /// "1250000" typed so far becomes "1.250.000".
 String formatDigits(int amount) =>
     NumberFormat.decimalPattern('id_ID').format(amount);

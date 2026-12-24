@@ -84,7 +84,7 @@ Tangga yang tidak berlaku ditampilkan sebagai "tidak berlaku". Bila status turun
 ## J. Compounding
 
 ```text
-Wawasan → Compounding → setoran awal, bulanan, imbal hasil, durasi, inflasi
+Wawasan → Simulator compounding → setoran awal, bulanan, imbal hasil, durasi, inflasi
 → hasil: total setoran dan nilai akhir terpisah, grafik dan tabel
 ```
 
