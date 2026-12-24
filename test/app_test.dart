@@ -64,7 +64,7 @@ void main() {
 
   testWidgets('the opening forms the mark before any page', (tester) async {
     await tester.pumpWidget(artaWith(_api({}), MemoryTokenStore('refresh-0')));
-    for (var i = 0; i < 33; i++) {
+    for (var i = 0; i < 25; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(find.bySemanticsLabel('Memuat ARTA'), findsOneWidget);

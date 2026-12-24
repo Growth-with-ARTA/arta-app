@@ -16,7 +16,7 @@ class OpeningPainter extends CustomPainter {
   /// 0 is darkness, 1 the finished mark.
   final Animation<double> scene;
 
-  static const duration = Duration(milliseconds: 3400);
+  static const duration = Duration(milliseconds: 2600);
 
   /// The size of the mark; the light around it reaches further.
   static const size = 128.0;
@@ -59,12 +59,12 @@ class OpeningPainter extends CustomPainter {
       const Offset(50, 58),
       95,
       95,
-      0.26 * _swell(2100, 2850, 3400),
+      0.26 * _swell(1610, 2180, 2600),
     );
 
     // The horizon.
-    final width = 95 * _at(0, 1100, Curves.easeOutCubic);
-    final horizon = 1 - _at(2200, 2900);
+    final width = 95 * _at(0, 840, Curves.easeOutCubic);
+    final horizon = 1 - _at(1680, 2220);
     if (width > 0 && horizon > 0) {
       canvas.drawRect(
         Rect.fromLTRB(50 - width, 89.6, 50 + width, 90.4),
@@ -82,15 +82,15 @@ class OpeningPainter extends CustomPainter {
       );
     }
 
-    final apart = _apart * (1 - _at(2050, 2850));
-    final settled = _at(2750, 3400, Curves.easeOutCubic);
+    final apart = _apart * (1 - _at(1570, 2180));
+    final settled = _at(2100, 2600, Curves.easeOutCubic);
     // Right first: the left side covers the fold.
     canvas.save();
     canvas.translate(apart, 0);
     _fill(
       canvas,
       markRight,
-      _at(1620, 2420),
+      _at(1240, 1850),
       1 - (1 - markGlass.$1) * settled,
       1 - (1 - markGlass.$2) * settled,
     );
@@ -101,12 +101,12 @@ class OpeningPainter extends CustomPainter {
 
     canvas.save();
     canvas.translate(-apart, 0);
-    _fill(canvas, markLeft, _at(1500, 2300), 1, 1);
+    _fill(canvas, markLeft, _at(1150, 1760), 1, 1);
     _thread(canvas);
     canvas.restore();
 
     // The light that escapes as the gate closes.
-    _glow(canvas, const Offset(50, 33), 2, 62, _swell(2600, 2850, 3300));
+    _glow(canvas, const Offset(50, 33), 2, 62, _swell(1990, 2180, 2520));
   }
 
   void _glow(Canvas canvas, Offset at, double rx, double ry, double light) {
@@ -132,8 +132,8 @@ class OpeningPainter extends CustomPainter {
   }
 
   void _thread(Canvas canvas) {
-    final drawn = _at(500, 1600);
-    final light = 1 - _at(2100, 2600);
+    final drawn = _at(380, 1220);
+    final light = 1 - _at(1610, 1990);
     if (drawn == 0 || light == 0) return;
     for (final path in _threads) {
       final metric = path.computeMetrics().single;

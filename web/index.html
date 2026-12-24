@@ -57,22 +57,22 @@
         --in-out: cubic-bezier(.645, .045, .355, 1);
         --out: cubic-bezier(.215, .61, .355, 1);
       }
-      #opening .horizon { animation: widen 1100ms var(--out) backwards, dim 700ms var(--in-out) 2200ms backwards; }
-      #opening .thread { animation: dim 500ms var(--in-out) 2100ms backwards; }
-      #opening .thread path { animation: climb 1100ms var(--in-out) 500ms backwards; }
-      #opening .fill { animation: rise 800ms var(--in-out) var(--late) backwards; }
-      #opening .side { animation: close 800ms var(--in-out) 2050ms backwards; }
-      #opening .glow { animation: glow 1300ms var(--in-out) 2100ms backwards; }
-      #opening .gate { animation: gate 700ms var(--in-out) 2600ms backwards; }
-      #opening stop { animation: settle 650ms var(--out) 2750ms backwards; }
+      #opening .horizon { animation: widen 840ms var(--out) backwards, dim 540ms var(--in-out) 1680ms backwards; }
+      #opening .thread { animation: dim 380ms var(--in-out) 1610ms backwards; }
+      #opening .thread path { animation: climb 840ms var(--in-out) 380ms backwards; }
+      #opening .fill { animation: rise 610ms var(--in-out) var(--late) backwards; }
+      #opening .side { animation: close 610ms var(--in-out) 1570ms backwards; }
+      #opening .glow { animation: glow 990ms var(--in-out) 1610ms backwards; }
+      #opening .gate { animation: gate 530ms var(--in-out) 1990ms backwards; }
+      #opening stop { animation: settle 500ms var(--out) 2100ms backwards; }
     }
     @keyframes widen { from { transform: scaleX(0); } to { transform: none; } }
     @keyframes dim { from { opacity: 1; } }
     @keyframes climb { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
     @keyframes rise { from { -webkit-mask-position: 0 0; mask-position: 0 0; } }
     @keyframes close { from { transform: translateX(var(--apart)); } }
-    @keyframes glow { 57.692% { opacity: 1; } }
-    @keyframes gate { 35.714% { opacity: 1; } }
+    @keyframes glow { 57.576% { opacity: 1; } }
+    @keyframes gate { 35.849% { opacity: 1; } }
     @keyframes settle { from { stop-opacity: 1; } }
   </style>
   <link rel="manifest" href="manifest.json">
@@ -83,7 +83,7 @@
       <div class="glow"></div>
       <div class="horizon"></div>
       <div class="side" style="--apart: 12%">
-        <svg class="fill" viewBox="0 0 100 100" style="--late: 1620ms">
+        <svg class="fill" viewBox="0 0 100 100" style="--late: 1240ms">
           <linearGradient id="glass" gradientUnits="userSpaceOnUse" x1="0" y1="9" x2="0" y2="90">
             <stop stop-color="#fff" stop-opacity=".8" />
             <stop offset="1" stop-color="#fff" stop-opacity=".36" />
@@ -93,7 +93,7 @@
         <svg class="thread" viewBox="0 0 100 100"><g transform="matrix(-1 0 0 1 100 0)"><path pathLength="1" d="M12 90C20 58 40 34 50 9" /><path pathLength="1" d="M33 90C37 76 43 66 50 57V9" /></g></svg>
       </div>
       <div class="side" style="--apart: -12%">
-        <svg class="fill" viewBox="0 0 100 100" style="--late: 1500ms">
+        <svg class="fill" viewBox="0 0 100 100" style="--late: 1150ms">
           <path fill="#fff" d="M50 9C40 34 20 58 12 90H33C37 76 43 66 50 57H50.3V9Z" />
         </svg>
         <svg class="thread" viewBox="0 0 100 100"><path pathLength="1" d="M12 90C20 58 40 34 50 9" /><path pathLength="1" d="M33 90C37 76 43 66 50 57V9" /></svg>

@@ -51,7 +51,7 @@ Semua durasi lewat `motion()` di `lib/app/motion.dart`, sehingga menjadi nol bil
 
 | Gerak | Durasi | Kurva |
 |---|---|---|
-| Pembukaan (`Splash`): logo terbentuk, lalu memberi jalan ke layar | 3.400 ms, 560 ms | `easeInOutCubic` |
+| Pembukaan (`Splash`): logo terbentuk, lalu memberi jalan ke layar | 2.600 ms, 560 ms | `easeInOutCubic` |
 | Masuk layar (`Entrance`): memudar dan naik 16 dp, berurutan tiap 70 ms | 420 ms | `easeOutCubic` |
 | Tekan (`Pressable`): mengecil ke 0,97 lalu memantul | 90 ms turun, 320 ms lepas | `easeOutBack` |
 | Lembar naik dan turun | 380 ms, 240 ms | `easeOutCubic` |
@@ -117,15 +117,15 @@ Aturan pakai: di atas latar gelap; sisi terang selalu di kiri; jangan diputar, d
 
 Disetujui pengelola pada 2026-12-24. Bentuknya digambar di tiga tempat yang harus diubah bersama: `lib/app/mark.dart`, `web/index.html`, dan `tool/make_icons.py` (semua ukuran ikon; butuh Pillow).
 
-**Pembukaan.** Satu adegan 3,4 detik, atas permintaan pengelola supaya dramatis dan tidak terburu-buru. Semua cahayanya putih.
+**Pembukaan.** Satu adegan 2,6 detik. Pengelola meminta yang dramatis, menilai 3,4 detik terlalu lama, dan menyetujui adegannya (2026-12-24). Semua cahayanya putih.
 
 | Waktu | Yang terjadi |
 |---|---|
-| 0 sampai 1,1 dtk | garis cahaya terbentang di cakrawala |
-| 0,5 sampai 1,6 dtk | dua pasang garis tipis merambat dari tanah dan bertemu di puncak |
-| 1,5 sampai 2,4 dtk | cahaya mengisi kedua sisi dari bawah |
-| 2,05 sampai 2,85 dtk | kedua sisi menutup seperti gerbang, dengan kilau dari balik gunung |
-| 2,75 sampai 3,4 dtk | sisi kanan mengendap menjadi kaca, lalu layar pertama muncul |
+| 0 sampai 0,84 dtk | garis cahaya terbentang di cakrawala |
+| 0,38 sampai 1,22 dtk | dua pasang garis tipis merambat dari tanah dan bertemu di puncak |
+| 1,15 sampai 1,85 dtk | cahaya mengisi kedua sisi dari bawah |
+| 1,57 sampai 2,18 dtk | kedua sisi menutup seperti gerbang, dengan kilau dari balik gunung |
+| 2,1 sampai 2,6 dtk | sisi kanan mengendap menjadi kaca, lalu layar pertama muncul |
 
 Adegannya ada di dua tempat dengan waktu yang sama: `lib/app/opening.dart` dan CSS di `web/index.html`. Di web ia sudah berjalan selama Flutter dimuat, lalu Flutter melanjutkan dari titik yang sama. Ketukan melewatinya setelah Flutter siap. Pembukaan tidak menunggu jaringan, hanya diputar saat aplikasi mulai (bukan saat kembali dari latar), dan dilewati bila sistem meminta kurangi gerakan. Ini lebih lama dari [anjuran Android](https://developer.android.com/develop/ui/views/launch/splash-screen) (1 detik) secara sadar. Layar luncur bawaan Android 12 dibuat hitam polos supaya logo tidak muncul dua kali.
 
