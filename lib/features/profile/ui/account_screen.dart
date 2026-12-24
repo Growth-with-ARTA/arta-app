@@ -20,6 +20,7 @@ import '../../admin/state/registrations_view_model.dart';
 import '../state/me_view_model.dart';
 import 'my_data_sheets.dart';
 import 'profile_sheet.dart';
+import 'support_sheet.dart';
 import 'update_sheet.dart';
 
 class AccountScreen extends ConsumerWidget {
@@ -141,6 +142,12 @@ class AccountScreen extends ConsumerWidget {
                 subtitle: 'Versi ${AppConfig.version}',
                 onTap: () =>
                     showArtaSheet<void>(context, (_) => const UpdateSheet()),
+              ),
+              PanelRow(
+                leading: const IconTile(Icons.local_cafe_rounded),
+                title: 'Traktir kopi',
+                subtitle: 'Dukung pembuat ARTA lewat Saweria',
+                onTap: () => openSupport(context),
               ),
               PanelRow(
                 leading: const IconTile(Icons.info_rounded),

@@ -77,8 +77,9 @@ class _Choice extends ConsumerWidget {
               ),
               Text(
                 enabled
-                    ? 'Setelah dicabut, ARTA tidak mengirim apa pun lagi. Yang '
-                          'sudah terkirim tidak bisa ditarik kembali.'
+                    ? 'Setelah dicabut, ARTA tidak mengirim apa pun lagi dan '
+                          'menghapus indeks pencariannya. Yang sudah terkirim '
+                          'tidak bisa ditarik kembali.'
                     : 'Tanya ARTA memakai model bahasa milik pihak lain untuk '
                           'menjawab. Sebelum Anda setuju, tidak ada data yang '
                           'dikirim ke sana.',
@@ -98,7 +99,9 @@ class _Choice extends ConsumerWidget {
               subtitle:
                   'Pertanyaan dan percakapan Anda, angka yang dihitung ARTA '
                   'seperti saldo dan total per kategori, serta semua catatan '
-                  'transaksi, nama merchant, dan ringkasan periode.',
+                  'transaksi, nama merchant, dan ringkasan periode. Catatan '
+                  'dan ringkasan itu juga dikirim sebelum Anda bertanya, untuk '
+                  'dibuatkan indeks pencarian.',
             ),
             PanelRow(
               leading: IconTile(Icons.lock_rounded),

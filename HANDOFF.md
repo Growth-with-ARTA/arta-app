@@ -5,7 +5,7 @@ Terakhir diperbarui: 2026-12-24.
 ## Ringkas
 
 - Rilis terbaru `v0.5.0` (F1.0 sampai F5.1): web, [APK](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.5.0), dan terpasang di Samsung A35.
-- Tanya ARTA (F5.0 dan F5.1) sudah dirilis: persetujuan AI dan percakapan di Tanya ARTA. Baru satu pertanyaan fiktif yang dijawab model sungguhan. Berikutnya **F5.2 RAG**, dimulai di arta-api.
+- Tanya ARTA (F5.0 dan F5.1) sudah dirilis: persetujuan AI dan percakapan di Tanya ARTA. Baru satu pertanyaan fiktif yang dijawab model sungguhan. **F5.2 (sitasi) dan grafik harga sudah dibuat, belum di-commit dan belum dirilis.** Berikutnya F5.3, dimulai di arta-api.
 
 ## Posisi sekarang
 
@@ -36,6 +36,8 @@ Terakhir diperbarui: 2026-12-24.
 - F5.0 **selesai di aplikasi** (2026-12-24): persetujuan AI di Tanya, halaman Privasi dan AI di Akun, kebijakan privasi yang menyebut OpenRouter, dan keputusan [streaming di web](docs/04-app-architecture.md#chat-streaming). Diuji di browser pada lebar HP dan desktop: setuju, tetap setelah dimuat ulang, cabut, dan tanpa koneksi. Butuh API dengan `/me/ai-consent`.
 - F5.1 **selesai dibuat** (2026-12-24): `/tanya` (tulis pertanyaan, contoh, daftar percakapan) dan `/tanya/:id` (jawaban mengalir, berhenti, coba lagi, hapus), serta `StreamingAdapter` untuk web. Diuji di Chrome pada lebar HP dan desktop dengan penyedia AI tiruan. Belum diuji di Safari. Butuh API dengan `/conversations`.
 - `v0.5.0` (F4.1 sampai F5.1) **dirilis 2026-12-24**: web dan [APK](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.5.0). Butuh API `v0.5.0`. Alamat kontak di kebijakan privasi diganti. Di Samsung A35 berkasnya cocok dengan rilis dan aplikasinya terbuka sampai layar masuk. Itu pemasangan baru, karena aplikasi lamanya sudah dihapus dari HP, jadi pembaruan langsung dari `v0.4.0` ke `v0.5.0` (termasuk basis data lokalnya) belum dicoba di HP.
+- F5.2 **selesai dibuat di aplikasi** (2026-12-24): sumber di bawah jawaban, lembar isinya, **Buka transaksi**, dan teks persetujuan serta kebijakan privasi yang menyebut indeks pencarian. Diuji dengan tes otomatis dan di browser pada lebar HP bersama API lokal dan penyedia AI tiruan. Butuh API dengan `citations`.
+- Diminta pengelola 2026-12-24: harga di Beranda bisa diketuk dan membuka grafiknya (`lib/features/market/`). Diuji dengan tes otomatis dan di browser pada lebar HP dan desktop. Butuh API dengan `/market/history`. Belum dicoba di HP sungguhan.
 - Setelah isi halaman memendek jauh, lapisan aksesibilitas Flutter web bisa tertinggal dari gambarnya sampai halaman digulir. Tab Tanya mengatasinya dengan `ValueKey` pada `ArtaPage`, sehingga halamannya mulai lagi dari atas.
 - 2026-12-24, perapian atas permintaan pengelola, sebelum F4.4: arah impor antarfolder dibetulkan dan dijaga tes ([arsitektur](docs/04-app-architecture.md#struktur)), `account` menjadi `profile`, komponen bersama pindah ke `lib/shared/`, dan aturan formulir Catat pindah ke `TransactionDraft`. Nama yang tersimpan di perangkat tidak berubah.
 - Di hari yang sama, web dibuat lebih ringan. Panel memakai `Clip.hardEdge`, dan `Entrance` hanya menggambar ulang. Setelah 12 kali pindah layar di Edge (1700 x 950, data sama), dibanding build yang sama tanpa perubahan itu: tab sekitar 210 menjadi 180 MB, puncak GPU sekitar 460 menjadi 380 sampai 400 MB. Di lebar HP hampir tidak berubah. Peramban kosong saja sudah memakai sekitar 120 MB GPU. Yang dicoba dan tidak banyak menolong: membuang blur navigasi, latar, atau garis tepi kaca. Mematikan semantik menolong, tetapi menghilangkan akses pembaca layar.
@@ -46,7 +48,7 @@ Terakhir diperbarui: 2026-12-24.
 
 Fase dan tugas lengkap ada di [roadmap](https://github.com/Growth-with-ARTA/arta-api/blob/main/docs/10-roadmap.md). Di tiap fase, API dikerjakan lebih dulu.
 
-1. **F5.2**: sitasi yang bisa diketuk, setelah RAG di arta-api jadi.
+1. **F5.3**: daftar dan detail insight, setelah `/insights` di arta-api jadi.
 2. Sisa pemeriksaan F1.4 dan butir untuk pengelola ada di [HANDOFF API](https://github.com/Growth-with-ARTA/arta-api/blob/main/HANDOFF.md#langkah-berikutnya).
 
 Setiap rilis: naikkan versi di `pubspec.yaml` dan `AppConfig.version` bersama, pasang API lebih dulu, lalu ikuti [docs/05-release.md](docs/05-release.md). APK untuk HP pengelola diambil dari rilis GitHub, jadi kunci di laptop tidak perlu dipakai.
@@ -58,6 +60,8 @@ Setiap rilis: naikkan versi di `pubspec.yaml` dan `AppConfig.version` bersama, p
 - Mencatat transaksi dan menyimpan file unduhan di HP Android sungguhan.
 - Unduh data di Safari iOS.
 - Pengingat jatuh tempo dan unduhan pembaruan di HP Android sungguhan.
+- Grafik harga dan sumber jawaban di HP Android sungguhan.
+- Di lebar 320 dp, baris dompet di Beranda (`PanelRow`) meluap 24 px pada tes widget. Sudah begitu sebelum grafik harga, belum diperbaiki.
 - SQLite di Safari iOS.
 
 ## Rahasia (tidak pernah ada di repo)

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:intl/intl.dart';
 
 final _rupiah = NumberFormat.currency(
@@ -21,6 +23,34 @@ String formatDecimal(num number) =>
 /// 150000000 becomes "150 jt", for an axis.
 String formatCompact(num amount) =>
     NumberFormat.compact(locale: 'id_ID').format(amount);
+
+/// A value on an axis whose lines are [step] apart, with as many decimals as
+/// it takes to tell them apart: "18,4 rb", "2,14 jt", "880 jt".
+String formatAxis(num value, num step) {
+  final (unit, word) = switch (value.abs()) {
+    >= 1e9 => (1e9, ' M'),
+    >= 1e6 => (1e6, ' jt'),
+    >= 1e3 => (1e3, ' rb'),
+    _ => (1.0, ''),
+  };
+  var decimals = 0;
+  while (decimals < 3 && (step / unit * pow(10, decimals)) % 1 > 1e-6) {
+    decimals++;
+  }
+  return NumberFormat.decimalPatternDigits(
+        locale: 'id_ID',
+        decimalDigits: decimals,
+      ).format(value / unit) +
+      word;
+}
+
+/// "23 Des"
+String formatDayMonth(DateTime date) =>
+    DateFormat('d MMM', 'id_ID').format(date);
+
+/// "Des 2026"
+String formatMonthYear(DateTime date) =>
+    DateFormat('MMM yyyy', 'id_ID').format(date);
 
 /// "1250000" typed so far becomes "1.250.000".
 String formatDigits(int amount) =>

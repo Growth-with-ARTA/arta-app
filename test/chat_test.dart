@@ -22,11 +22,13 @@ Map<String, Object?> _message(
   String content, {
   List<String> tools = const [],
   bool cut = false,
+  List<Object> citations = const [],
 }) => {
   'id': id,
   'role': role,
   'content': content,
   'tools': tools,
+  'citations': citations,
   'cut': cut,
   'created_at': '2026-12-24T03:00:00Z',
 };
@@ -174,6 +176,67 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Percakapan'), findsOneWidget);
     expect(find.text(_question), findsOneWidget);
+  });
+
+  testWidgets('shows where an answer comes from, and opens it', (tester) async {
+    Object source(int n, String kind, String id, String title, String text) => {
+      'n': n,
+      'kind': kind,
+      'source_id': id,
+      'title': title,
+      'text': text,
+    };
+    final api = _api({
+      'GET messages': [
+        _items([
+          _message('q1', 'user', _question),
+          _message(
+            'a1',
+            'assistant',
+            'Dana darurat untuk hal tak terduga [1]. Ada kopi [2].',
+            tools: ['search_knowledge', 'search_my_notes'],
+            citations: [
+              source(
+                1,
+                'knowledge',
+                'dana-darurat#Apa itu',
+                'Materi: Dana darurat › Apa itu dana darurat',
+                'Uang untuk hal tidak terduga.',
+              ),
+              source(2, 'note', 't1', 'Catatan 23 Des 2026', 'Kedai Kopi'),
+            ],
+          ),
+        ]),
+      ],
+    });
+    final container = await _open(
+      tester,
+      api,
+      path: '/tanya/c1',
+      size: const Size(360, 800),
+      textScale: 2,
+    );
+    expect(find.text('Dari data ARTA: materi ARTA, catatan Anda'), findsOne);
+
+    await tester.ensureVisible(
+      find.text('Materi: Dana darurat › Apa itu dana darurat'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Materi: Dana darurat › Apa itu dana darurat'));
+    await tester.pumpAndSettle();
+    expect(find.text('Uang untuk hal tidak terduga.'), findsOne);
+    expect(find.text('Buka transaksi'), findsNothing);
+    await tester.tapAt(const Offset(4, 4));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Catatan 23 Des 2026'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Catatan 23 Des 2026'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Buka transaksi'));
+    await tester.pumpAndSettle();
+    expect(container.read(routerProvider).state.uri.path, '/transaksi/t1');
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('asks again after renewing an expired session', (tester) async {

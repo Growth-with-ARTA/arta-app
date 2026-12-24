@@ -26,10 +26,31 @@ class Conversation {
   final DateTime updatedAt;
 }
 
+/// What an answer points to as `[n]`, as it was when the answer was made.
+class Citation {
+  Citation.fromJson(Map<String, dynamic> json)
+    : number = json['n'] as int,
+      kind = json['kind'] as String,
+      sourceId = json['source_id'] as String,
+      title = json['title'] as String,
+      text = json['text'] as String;
+
+  final int number;
+
+  /// `knowledge`, `note`, or `period_summary`.
+  final String kind;
+
+  /// For a note, the id of its transaction.
+  final String sourceId;
+  final String title;
+  final String text;
+}
+
 class ChatMessage {
   const ChatMessage.question(this.id, this.content)
     : isQuestion = true,
       tools = const [],
+      citations = const [],
       isCut = false;
 
   ChatMessage.fromJson(Map<String, dynamic> json)
@@ -37,6 +58,10 @@ class ChatMessage {
       isQuestion = json['role'] == 'user',
       content = json['content'] as String,
       tools = [for (final name in json['tools'] as List) name as String],
+      citations = [
+        for (final item in json['citations'] as List? ?? const [])
+          Citation.fromJson(item as Map<String, dynamic>),
+      ],
       isCut = json['cut'] as bool;
 
   final String id;
@@ -45,6 +70,9 @@ class ChatMessage {
 
   /// What the answer looked up, by the names of the API.
   final List<String> tools;
+
+  /// The sources that [content] points to.
+  final List<Citation> citations;
 
   /// Whether the answer stopped at its longest length.
   final bool isCut;

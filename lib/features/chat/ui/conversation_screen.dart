@@ -31,6 +31,8 @@ const _sources = {
   'get_ladder': '7 Tangga',
   'get_allocation_plan': 'rencana alokasi',
   'simulate_compounding': 'simulasi compounding',
+  'search_knowledge': 'materi ARTA',
+  'search_my_notes': 'catatan Anda',
 };
 
 String _source(String tool) => _sources[tool] ?? 'data Anda';
@@ -212,6 +214,14 @@ class _Answer extends StatelessWidget {
         spacing: 10,
         children: [
           Text(message.content),
+          if (message.citations.isNotEmpty)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final citation in message.citations)
+                  _CitationRow(citation),
+              ],
+            ),
           if (message.isCut)
             IconLine(
               Icons.content_cut_rounded,
@@ -227,6 +237,103 @@ class _Answer extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// One source under an answer; the whole line opens it.
+class _CitationRow extends StatelessWidget {
+  const _CitationRow(this.citation);
+
+  final Citation citation;
+
+  @override
+  Widget build(BuildContext context) {
+    final small = Theme.of(context).textTheme.bodySmall;
+    return Semantics(
+      button: true,
+      label: 'Sumber ${citation.number}: ${citation.title}',
+      excludeSemantics: true,
+      onTap: () => _open(context),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => _open(context),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(
+              spacing: 8,
+              children: [
+                Text(
+                  '[${citation.number}]',
+                  style: small?.copyWith(color: artaColors.onSurfaceVariant),
+                ),
+                Expanded(
+                  child: Text(
+                    citation.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: small,
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 20,
+                  color: artaColors.outline,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _open(BuildContext context) => unawaited(
+    showArtaSheet<void>(
+      context,
+      (_) => _Source(citation, router: GoRouter.of(context)),
+    ),
+  );
+}
+
+class _Source extends StatelessWidget {
+  const _Source(this.citation, {required this.router});
+
+  final Citation citation;
+
+  /// Of the conversation: a sheet lies above it.
+  final GoRouter router;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: gap,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(citation.title, style: text.titleLarge),
+        ),
+        SelectableText(citation.text),
+        Text(
+          'Isinya seperti saat jawaban ini dibuat.',
+          style: text.bodySmall?.copyWith(color: artaColors.onSurfaceVariant),
+        ),
+        if (citation.kind == 'note')
+          Pressable(
+            child: FilledButton(
+              style: quietButton,
+              onPressed: () {
+                Navigator.of(context).pop();
+                router.go('/transaksi/${citation.sourceId}');
+              },
+              child: const Text('Buka transaksi'),
+            ),
+          ),
+      ],
+    );
+  }
 }
 
 /// The answer as it comes in.

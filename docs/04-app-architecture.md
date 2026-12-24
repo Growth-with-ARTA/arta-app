@@ -18,6 +18,7 @@ lib/
     plan/            anggaran, tujuan, berulang
     insights/        kesehatan, 50/30/20, tangga, alokasi, compounding, insight AI
     profile/         akun yang sedang masuk (/me)
+    market/          grafik harga dolar, emas, dan bitcoin
     admin/           persetujuan pendaftaran
     chat/            Tanya ARTA: percakapan di server, tidak disimpan di perangkat
 test/

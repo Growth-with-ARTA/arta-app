@@ -29,7 +29,15 @@ List<_Destination> _destinations(BuildContext context, {required bool wide}) {
       (Icons.forum_rounded, 'Tanya ARTA', '/tanya'),
       if (wide) (Icons.person_rounded, 'Akun', '/akun'),
     ])
-      (icon, label, to, to == '/' ? path == '/' : path.startsWith(to)),
+      // The charts of prices open from Beranda.
+      (
+        icon,
+        label,
+        to,
+        to == '/'
+            ? path == '/' || path.startsWith('/harga')
+            : path.startsWith(to),
+      ),
   ];
 }
 

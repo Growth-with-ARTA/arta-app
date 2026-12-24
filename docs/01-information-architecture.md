@@ -25,6 +25,7 @@ Endpoint ditulis tanpa awalan `/api/v1`. Tabel ada di [model data](https://githu
 | Onboarding | Dompet dan saldo awal | `POST /accounts` | `accounts` | F2.0 |
 | Rencana | Dana darurat: status keluarga, basis, dan pengali, saat pertama dibuat | `PATCH /me`, `/goals` | `users`, `goals` | F3.2 |
 | Beranda | Total uang, ke mana uang pergi, belum tercatat, perhatian, harga pasar, saldo per dompet | `GET /overview`, `/sync` | `accounts`, `transactions` | F2.3 |
+| Beranda | Grafik harga (`/harga/dolar`, `/harga/emas`, `/harga/bitcoin`): hari, minggu, bulan, 1 tahun, 5 tahun. Hanya saat online | `GET /market/history` | tidak disimpan | setelah F5.1 |
 | Catat | Lembar Pemasukan, Pengeluaran, Transfer | `POST /transactions` | `transactions` | F2.1 |
 | Transaksi | Daftar dan filter; Detail dan ubah | `/transactions` | `transactions` | F2.1 |
 | Dompet | Daftar; Detail; Tambah dan ubah | `/accounts` | `accounts` | F2.0 |
@@ -41,12 +42,13 @@ Endpoint ditulis tanpa awalan `/api/v1`. Tabel ada di [model data](https://githu
 | Wawasan | Insight AI: daftar dan detail | `/insights` | `insights` | F5.3 |
 | Tanya | Persetujuan AI, sebelum pertama dipakai | `PUT /me/ai-consent` | `users` | F5.0 |
 | Tanya (`/tanya`) | Tulis pertanyaan, contoh pertanyaan, daftar percakapan | `GET /conversations` | `conversations` | F5.1 |
-| Tanya | Percakapan (`/tanya/:id`): jawaban mengalir, berhenti, coba lagi, hapus | `/conversations/{id}/messages`, `DELETE /conversations/{id}` | `messages` | F5.1 |
+| Tanya | Percakapan (`/tanya/:id`): jawaban mengalir, berhenti, coba lagi, hapus, dan sumber jawaban yang bisa diketuk (F5.2) | `/conversations/{id}/messages`, `DELETE /conversations/{id}` | `messages` | F5.1 |
 | Akun | Profil (nama, jenis kelamin, tempat dan tanggal lahir) dan periode | `GET`, `PATCH /me` | `users` | F2.0 |
 | Akun | Kategori | `/categories` | `categories` | F2.0 |
 | Akun | Perangkat (sesi) | `/auth/sessions` | `refresh_tokens` | F2.4 |
 | Akun | Unduh data; Hapus akun (tidak untuk admin) | `GET /me/export`, `DELETE /me` | semua | F2.4 |
 | Akun | Cek pembaruan | rilis GitHub (Android), `version.json` (web) | | F3.0 |
+| Akun | Traktir kopi: halaman Saweria di dalam lembar (Android) atau jendela kecil (web) | `AppConfig.support` | | diminta 2026-12-24 |
 | Akun | Kebijakan privasi, juga dari Daftar dan tanpa masuk | statis | | F2.4 |
 | Akun | Tentang & kredit (lembar): disclaimer, atribusi 7 Tangga, kredit Figtree, lisensi | statis | | F4.2 |
 | Akun | Privasi dan AI (`/akun/ai`): isi persetujuan, setujui, cabut | `PUT /me/ai-consent` | `users` | F5.0 |

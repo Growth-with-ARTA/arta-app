@@ -20,6 +20,8 @@ import '../features/insights/ui/benchmark_screen.dart';
 import '../features/insights/ui/compounding_screen.dart';
 import '../features/insights/ui/insights_screen.dart';
 import '../features/insights/ui/ladder_screen.dart';
+import '../features/market/data/price_history.dart';
+import '../features/market/ui/price_screen.dart';
 import '../features/onboarding/state/onboarding_view_model.dart';
 import '../features/onboarding/ui/onboarding_screen.dart';
 import '../features/plan/ui/plan_screen.dart';
@@ -135,6 +137,18 @@ final routerProvider = Provider<GoRouter>((ref) {
                     ],
                   ),
                 ],
+              ),
+              GoRoute(
+                path: 'harga/:asset',
+                redirect: (_, state) =>
+                    PriceAsset.of(state.pathParameters['asset']) == null
+                    ? '/'
+                    : null,
+                builder: (_, state) {
+                  final asset = PriceAsset.of(state.pathParameters['asset'])!;
+                  // Of another price, nothing of this one may stay.
+                  return PriceScreen(asset, key: ValueKey(asset));
+                },
               ),
               GoRoute(path: 'rencana', builder: (_, _) => const PlanScreen()),
               GoRoute(
