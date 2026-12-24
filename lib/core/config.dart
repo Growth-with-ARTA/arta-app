@@ -13,9 +13,9 @@ abstract final class AppConfig {
 
   /// The same as in pubspec.yaml; test/core_test.dart compares them. A plugin
   /// would ask the server on the web, and always find itself up to date.
-  static const version = '0.4.0';
+  static const version = '0.5.0';
 
   /// Where people reach ARTA about their data; shown in the privacy policy.
-  static const contactEmail = 'arta.official@gmail.com';
+  static const contactEmail = 'arta.application@gmail.com';
   static const contactPlace = 'Kasomalang, Subang';
 }

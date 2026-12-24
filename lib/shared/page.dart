@@ -34,6 +34,26 @@ class TwoPanes extends StatelessWidget {
       : child;
 }
 
+/// The round back button of a page.
+class BackTo extends StatelessWidget {
+  const BackTo(this.onPressed, {super.key});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => IconButton.filled(
+    tooltip: 'Kembali',
+    onPressed: onPressed,
+    style: IconButton.styleFrom(
+      fixedSize: const Size.square(48),
+      backgroundColor: Colors.white.withValues(alpha: 0.10),
+      foregroundColor: artaColors.onSurface,
+      side: BorderSide(color: Colors.white.withValues(alpha: 0.16)),
+    ),
+    icon: const Icon(Icons.arrow_back_rounded, size: 20),
+  );
+}
+
 /// A scrolling page under a card with its title. Every screen inside the shell
 /// uses it.
 class ArtaPage extends StatelessWidget {
@@ -100,25 +120,7 @@ class ArtaPage extends StatelessWidget {
                     Row(
                       spacing: 14,
                       children: [
-                        if (back != null)
-                          IconButton.filled(
-                            tooltip: 'Kembali',
-                            onPressed: back,
-                            style: IconButton.styleFrom(
-                              fixedSize: const Size.square(48),
-                              backgroundColor: Colors.white.withValues(
-                                alpha: 0.10,
-                              ),
-                              foregroundColor: artaColors.onSurface,
-                              side: BorderSide(
-                                color: Colors.white.withValues(alpha: 0.16),
-                              ),
-                            ),
-                            icon: const Icon(
-                              Icons.arrow_back_rounded,
-                              size: 20,
-                            ),
-                          ),
+                        if (back != null) BackTo(back),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,

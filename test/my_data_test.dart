@@ -190,9 +190,12 @@ void main() {
     expect(find.textContaining('Tidak bisa tersambung'), findsOneWidget);
     expect(agree, findsOneWidget, reason: 'nothing changed');
     await _tap(tester, agree);
-    expect(find.textContaining('Percakapannya belum ada'), findsOneWidget);
+    expect(find.text('Contoh pertanyaan'), findsOneWidget);
 
-    await _tap(tester, _button('Buka Privasi dan AI'));
+    ProviderScope.containerOf(tester.element(find.byType(Scaffold).first))
+        .read(routerProvider)
+        .go('/akun/ai');
+    await tester.pumpAndSettle();
     expect(find.text('Anda sudah menyetujui AI'), findsOneWidget);
     await _tap(tester, _button('Cabut persetujuan'));
     await tester.scrollUntilVisible(

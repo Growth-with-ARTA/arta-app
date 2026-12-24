@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api_client.dart';
 import '../api/api_exception.dart';
 import '../api/auth_interceptor.dart';
+import '../api/streaming_adapter.dart';
 import 'auth_repository.dart';
 import 'token_store.dart';
 
@@ -33,10 +35,21 @@ final sessionProvider = NotifierProvider<SessionViewModel, SessionState>(
 
 /// For every endpoint that needs an account: adds the access token and renews
 /// it when the server says it expired.
-final authorizedDioProvider = Provider<Dio>((ref) {
-  final plain = ref.watch(dioProvider);
+final authorizedDioProvider = Provider<Dio>(
+  (ref) => _authorized(ref, ref.watch(dioProvider).httpClientAdapter),
+);
+
+/// Like [authorizedDioProvider], for an answer that arrives piece by piece.
+final streamingDioProvider = Provider<Dio>((ref) {
+  if (!kIsWeb) return ref.watch(authorizedDioProvider);
+  final adapter = StreamingAdapter();
+  ref.onDispose(adapter.close);
+  return _authorized(ref, adapter);
+});
+
+Dio _authorized(Ref ref, HttpClientAdapter adapter) {
   final session = ref.watch(sessionProvider.notifier);
-  final dio = Dio(plain.options)..httpClientAdapter = plain.httpClientAdapter;
+  final dio = Dio(ref.watch(dioProvider).options)..httpClientAdapter = adapter;
   dio.interceptors.add(
     AuthInterceptor(
       dio,
@@ -46,7 +59,7 @@ final authorizedDioProvider = Provider<Dio>((ref) {
     ),
   );
   return dio;
-});
+}
 
 class SessionViewModel extends Notifier<SessionState> {
   String? _accessToken;

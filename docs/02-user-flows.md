@@ -93,11 +93,15 @@ Label "simulasi, bukan jaminan" selalu terlihat.
 ## K. Tanya ARTA
 
 ```text
-Tanya → percakapan baru atau lanjutkan → tulis atau pilih contoh pertanyaan
-→ indikator sedang mengambil data → jawaban mengalir → sitasi bisa diketuk
+Tanya → tulis atau pilih contoh pertanyaan, atau lanjutkan percakapan lama
+→ "Membaca saldo dompet" → jawaban mengalir → "Dari data ARTA: saldo dompet"
 ```
 
-Sebelum pertama kali: persetujuan di tab yang sama, dengan apa yang dikirim, kepada siapa, dan batas jawabannya. Dicabut di Akun, Privasi dan AI. Keduanya butuh koneksi. Saat gagal: tombol coba lagi. Saat kuota habis: jelaskan kapan bisa lagi.
+Sitasi yang bisa diketuk menyusul di F5.2.
+
+Sebelum pertama kali: persetujuan di tab yang sama, dengan apa yang dikirim, kepada siapa, dan batas jawabannya. Dicabut di Akun, Privasi dan AI. Keduanya butuh koneksi. Tombol kirim berubah menjadi berhenti selama menjawab. Saat gagal, terputus, atau dihentikan: alasannya dan tombol coba lagi di bawah pertanyaannya. Saat kuota habis: jelaskan kapan bisa lagi. Pindah layar tidak menghentikan jawaban; keluar dari akun menghentikannya.
+
+Percakapan hanya ada di server. Setelah persetujuan dicabut, percakapan lama tetap bisa dibaca dan dihapus.
 
 ## L. Insight
 

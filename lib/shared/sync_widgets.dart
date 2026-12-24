@@ -26,7 +26,7 @@ class WhenReady extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) =>
       switch (ref.watch(listPhaseProvider(type))) {
-        ListPhase.loading => const _ListSkeleton(),
+        ListPhase.loading => const ListSkeleton(),
         ListPhase.failed => ErrorPanel(
           message:
               ref.watch(syncProvider).error?.message ??
@@ -365,8 +365,8 @@ PaintingEffect skeletonEffect(BuildContext context) =>
       );
 
 /// The shape of a list while it loads, so nothing jumps afterwards.
-class _ListSkeleton extends StatelessWidget {
-  const _ListSkeleton();
+class ListSkeleton extends StatelessWidget {
+  const ListSkeleton({super.key});
 
   @override
   Widget build(BuildContext context) => Semantics(

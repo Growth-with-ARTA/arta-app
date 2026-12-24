@@ -15,6 +15,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:sqlite3/sqlite3.dart' show Database, sqlite3;
 
+/// A [Stream] of bytes is handed over as it comes in, anything else as JSON.
 typedef Reply = (int status, Object? json);
 
 const offline = (0, null);
@@ -574,6 +575,7 @@ class FakeApi implements HttpClientAdapter {
           if (name == 'ladder') ladderReply(),
           if (name == 'allocation') allocationReply(),
           if (name == 'compounding') compoundingReply(),
+          if (name == 'conversations') (200, {'items': <Object>[]}),
         ];
     final (status, json) = queue.length > 1 ? queue.removeAt(0) : queue.first;
     if (status == 0) {
@@ -582,6 +584,7 @@ class FakeApi implements HttpClientAdapter {
         reason: 'offline',
       );
     }
+    if (json is Stream<Uint8List>) return ResponseBody(json, status);
     return ResponseBody.fromString(
       json == null ? '' : jsonEncode(json),
       status,

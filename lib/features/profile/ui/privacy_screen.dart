@@ -33,9 +33,10 @@ const _sections = [
         'tidak menyimpan isinya dan tidak memakainya untuk melatih model. '
         'OpenRouter memeriksa semua permintaan untuk mencari konten pelecehan '
         'anak, dan bisa menyimpan yang dicurigai bila hukum mewajibkannya. '
-        'Persetujuan bisa dicabut kapan saja di Akun, Privasi dan AI. ARTA '
-        'mencatat jumlah pertanyaan dan biayanya per hari untuk membatasi '
-        'pemakaian.',
+        'Persetujuan bisa dicabut kapan saja di Akun, Privasi dan AI. '
+        'Percakapannya disimpan di server ARTA sampai Anda menghapusnya di '
+        'Tanya ARTA, juga setelah persetujuan dicabut. ARTA mencatat jumlah '
+        'pertanyaan dan biayanya per hari untuk membatasi pemakaian.',
   ),
   (
     'Siapa yang bisa melihat',

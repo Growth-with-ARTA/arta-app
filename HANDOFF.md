@@ -4,8 +4,8 @@ Terakhir diperbarui: 2026-12-24.
 
 ## Ringkas
 
-- Rilis terbaru `v0.4.0` (F1.0 sampai F4.0): web, [APK](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.4.0), dan terpasang di Samsung A35. F4.1 sampai F4.4 sudah jadi, tetapi belum dirilis.
-- F5.0 di aplikasi sudah jadi, belum dirilis. Berikutnya **F5.1 Chat dengan data**, dimulai di arta-api. Tab Tanya ARTA baru berisi persetujuan AI; percakapannya belum ada.
+- Rilis terbaru `v0.4.0` (F1.0 sampai F4.0): web, [APK](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.4.0), dan terpasang di Samsung A35 (diperiksa 2026-12-24: berkasnya identik dengan APK di rilis). F4.1 sampai F5.1 baru sampai di HP setelah `v0.5.0` dirilis, karena API produksi belum punya alamatnya.
+- F5.0 dan F5.1 di aplikasi sudah jadi, belum dirilis: persetujuan AI dan percakapan di Tanya ARTA. Baru satu pertanyaan fiktif yang dijawab model sungguhan. Berikutnya **F5.2 RAG**, dimulai di arta-api.
 
 ## Posisi sekarang
 
@@ -34,6 +34,7 @@ Terakhir diperbarui: 2026-12-24.
 - 2026-12-24, atas permintaan pengelola: judul transfer memakai panah ("Bank Contoh → Dana Darurat"), dan server lokal memakai build rilis karena build debug terlalu berat. Terukur di Edge dengan data yang sama setelah masuk: memori tab di Beranda 971 MB menjadi 184 MB. Memori GPU tetap sekitar 500 MB setelah berpindah layar. Jangan membatasinya dengan `Skia.setResourceCacheMaxBytes`: di Flutter 3.47 dengan WebAssembly layarnya berhenti di logo.
 - F4.4 **selesai** (2026-12-24), belum dirilis: Simulator compounding dengan total setoran dan hasil pengembangan terpisah, grafik, dan daftar per tahun. Diuji di browser pada lebar HP dan desktop, termasuk isian salah, teks besar, dan tanpa koneksi. Butuh API dengan `/analysis/compounding`.
 - F5.0 **selesai di aplikasi** (2026-12-24), belum dirilis: persetujuan AI di Tanya, halaman Privasi dan AI di Akun, kebijakan privasi yang menyebut OpenRouter, dan keputusan [streaming di web](docs/04-app-architecture.md#chat-streaming). Diuji di browser pada lebar HP dan desktop: setuju, tetap setelah dimuat ulang, cabut, dan tanpa koneksi. Butuh API dengan `/me/ai-consent`.
+- F5.1 **selesai dibuat** (2026-12-24), belum dirilis: `/tanya` (tulis pertanyaan, contoh, daftar percakapan) dan `/tanya/:id` (jawaban mengalir, berhenti, coba lagi, hapus), serta `StreamingAdapter` untuk web. Diuji di Chrome pada lebar HP dan desktop dengan penyedia AI tiruan. Belum diuji di Safari. Butuh API dengan `/conversations`.
 - Setelah isi halaman memendek jauh, lapisan aksesibilitas Flutter web bisa tertinggal dari gambarnya sampai halaman digulir. Tab Tanya mengatasinya dengan `ValueKey` pada `ArtaPage`, sehingga halamannya mulai lagi dari atas.
 - 2026-12-24, perapian atas permintaan pengelola, sebelum F4.4: arah impor antarfolder dibetulkan dan dijaga tes ([arsitektur](docs/04-app-architecture.md#struktur)), `account` menjadi `profile`, komponen bersama pindah ke `lib/shared/`, dan aturan formulir Catat pindah ke `TransactionDraft`. Nama yang tersimpan di perangkat tidak berubah.
 - Di hari yang sama, web dibuat lebih ringan. Panel memakai `Clip.hardEdge`, dan `Entrance` hanya menggambar ulang. Setelah 12 kali pindah layar di Edge (1700 x 950, data sama), dibanding build yang sama tanpa perubahan itu: tab sekitar 210 menjadi 180 MB, puncak GPU sekitar 460 menjadi 380 sampai 400 MB. Di lebar HP hampir tidak berubah. Peramban kosong saja sudah memakai sekitar 120 MB GPU. Yang dicoba dan tidak banyak menolong: membuang blur navigasi, latar, atau garis tepi kaca. Mematikan semantik menolong, tetapi menghilangkan akses pembaca layar.
@@ -44,14 +45,15 @@ Terakhir diperbarui: 2026-12-24.
 
 Fase dan tugas lengkap ada di [roadmap](https://github.com/Growth-with-ARTA/arta-api/blob/main/docs/10-roadmap.md). Di tiap fase, API dikerjakan lebih dulu.
 
-1. **F5.1**: Chat dengan data, dimulai di arta-api. Sisa F5.0 hanya uji penyedia di arta-api, yang menunggu API key.
-2. Sisa pemeriksaan F1.4 dan butir untuk pengelola ada di [HANDOFF API](https://github.com/Growth-with-ARTA/arta-api/blob/main/HANDOFF.md#langkah-berikutnya).
+1. **F5.2**: sitasi yang bisa diketuk, setelah RAG di arta-api jadi.
+2. Rilis `v0.5.0` bila diminta pengelola, setelah API-nya terpasang. Di dalamnya juga ada alamat kontak baru di kebijakan privasi (`AppConfig.contactEmail`).
+3. Sisa pemeriksaan F1.4 dan butir untuk pengelola ada di [HANDOFF API](https://github.com/Growth-with-ARTA/arta-api/blob/main/HANDOFF.md#langkah-berikutnya).
 
 Setiap rilis: naikkan versi di `pubspec.yaml` dan `AppConfig.version` bersama, pasang API lebih dulu, lalu ikuti [docs/05-release.md](docs/05-release.md). APK untuk HP pengelola diambil dari rilis GitHub, jadi kunci di laptop tidak perlu dipakai.
 
 ## Belum diverifikasi
 
-- Streaming chat di Safari (di Chrome sudah; lihat [docs/04-app-architecture.md](docs/04-app-architecture.md#chat-streaming)).
+- Streaming chat di Safari dan di Android (di Chrome sudah; lihat [docs/04-app-architecture.md](docs/04-app-architecture.md#chat-streaming)).
 - Tampilan dan PWA di perangkat iOS sungguhan.
 - Mencatat transaksi dan menyimpan file unduhan di HP Android sungguhan.
 - Unduh data di Safari iOS.

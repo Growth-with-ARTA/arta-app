@@ -2,7 +2,7 @@
 
 ## Struktur
 
-Dibagi per fitur, lalu per lapisan di dalam fiturnya. Yang belum ada: insight AI di `insights`; `chat` baru berisi halaman pembuka.
+Dibagi per fitur, lalu per lapisan di dalam fiturnya. Yang belum ada: insight AI di `insights`.
 
 ```text
 lib/
@@ -19,7 +19,7 @@ lib/
     insights/        kesehatan, 50/30/20, tangga, alokasi, compounding, insight AI
     profile/         akun yang sedang masuk (/me)
     admin/           persetujuan pendaftaran
-    chat/
+    chat/            Tanya ARTA: percakapan di server, tidak disimpan di perangkat
 test/
 ```
 
@@ -102,7 +102,7 @@ Tes memakai SQLite di memori (`MemoryDevice` di `test/fakes.dart`).
 
 API mengirim Server-Sent Events lewat `POST`. `EventSource` browser tidak bisa dipakai karena hanya `GET` tanpa header `Authorization`.
 
-Keputusan (F5.0, 2026-12-24): di web, Dio memakai `HttpClientAdapter` kecil di atas paket `http`, yang di web memakai `fetch` (dicek di 1.7.0). Dengan begitu `AuthInterceptor` tetap berlaku. Paketnya sudah terpasang sebagai ketergantungan paket lain; jadikan ketergantungan langsung saat adapternya dibuat di F5.1.
+Keputusan (F5.0, 2026-12-24): di web, `streamingDioProvider` memakai `StreamingAdapter`, `HttpClientAdapter` kecil di atas paket `http`, yang di web memakai `fetch`. `AuthInterceptor` tetap berlaku. Di Android adapter bawaan Dio sudah mengalir. Permintaan lain tidak berubah.
 
 Diuji pada build rilis WebAssembly di Chrome, dengan server SSE tiruan dari asal lain yang mengirim 10 potongan tiap 300 ms lewat `POST` dengan `Authorization`:
 
@@ -111,10 +111,13 @@ Diuji pada build rilis WebAssembly di Chrome, dengan server SSE tiruan dari asal
 | Dio bawaan | 3.167 ms | semuanya tiba sekaligus di akhir |
 | Dio dengan `http` | 3 ms | satu per satu tiap 300 ms |
 
-Pembatalan sampai ke server dalam satu potongan, `401` tetap menjadi `DioException`, dan huruf yang terbelah antarpotongan utuh dengan `utf8.decoder`. Untuk F5.1:
+Pembatalan sampai ke server dalam satu potongan, `401` tetap menjadi `DioException`, dan huruf yang terbelah antarpotongan utuh dengan `utf8.decoder`.
 
-- `AbortableRequest` dengan `abortTrigger: cancelFuture` membuat tombol berhenti bekerja. Tangkap galat yang muncul di alirannya sesudah itu.
-- `receiveTimeout` Dio (20 detik) tetap berlaku di antara dua potongan, sedangkan API boleh menunggu model sampai 90 detik per panggilan. Atur batasnya per permintaan, atau minta API mengirim baris komentar SSE selama menunggu. `connectTimeout` tidak berlaku di adapter ini.
+- Tombol berhenti memakai `CancelToken`, yang diteruskan ke `AbortableRequest` hanya sampai jawaban mulai datang; sesudahnya Dio membatalkan alirannya. Memakai keduanya sekaligus memunculkan galat yang tidak bisa ditangkap.
+- `receiveTimeout` Dio berlaku di antara dua potongan, sedangkan API boleh menunggu model sampai 90 detik per panggilan. Batas untuk pertanyaan 100 detik. `connectTimeout` tidak berlaku di adapter ini.
+- Penolakan seperti `quota_exceeded` tetap JSON, tetapi tiba sebagai aliran, jadi badannya dibaca dulu sebelum menjadi `ApiException`.
+- Aliran yang berakhir tanpa `done` dianggap terputus.
+- Hanya gelembung yang sedang terisi yang dibangun ulang tiap potongan. Pembaca layar membacakan jawabannya sekali, setelah lengkap.
 - Caddy sudah tidak memampatkan `/api/v1/conversations/*/messages`, dan API tidak punya `WriteTimeout`.
 - Belum diuji di Safari.
 
