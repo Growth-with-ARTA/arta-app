@@ -129,6 +129,22 @@ class IconLine extends StatelessWidget {
   }
 }
 
+/// Lets a screen reader say what an amount is of before what it is compared to.
+class ReadAs extends StatelessWidget {
+  const ReadAs(this.parts, {super.key, required this.child});
+
+  final List<String> parts;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    excludeSemantics: true,
+    label: parts.join(', '),
+    child: child,
+  );
+}
+
 /// An amount in rupiah that gets its dots while typing. Reads as whole digits
 /// through [amountOf].
 class MoneyField extends StatelessWidget {

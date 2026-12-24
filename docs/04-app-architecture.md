@@ -2,7 +2,7 @@
 
 ## Struktur
 
-Yang sudah ada sampai F4.2: `app/`, `core/`, dan `features/` `auth`, `account`, `accounts`, `admin`, `categories`, `home`, `insights` (kesehatan, 50/30/20, 7 Tangga), `onboarding`, `plan` (berulang, anggaran, tujuan), `transactions`. `chat` baru berisi halaman pembuka.
+Yang sudah ada sampai F4.3: `app/`, `core/`, dan `features/` `auth`, `account`, `accounts`, `admin`, `categories`, `home`, `insights` (kesehatan, 50/30/20, 7 Tangga, rencana alokasi), `onboarding`, `plan` (berulang, anggaran, tujuan), `transactions`. `chat` baru berisi halaman pembuka.
 
 ```text
 lib/
@@ -30,7 +30,7 @@ Kontrak API dibaca dari Swagger di `/docs` API sebelum layar dibuat.
 Pengembangan **selalu lewat dev server web**. Jangan menjalankan emulator, simulator, atau virtual device.
 
 ```powershell
-flutter run -d web-server --web-hostname localhost --web-port 8081 --no-web-resources-cdn
+flutter run -d web-server --web-hostname localhost --web-port 8081 --release --wasm --no-web-resources-cdn
 ```
 
 `APP_ENV` dan `API_BASE_URL` diisi lewat `--dart-define`; bawaannya cocok untuk API lokal.
@@ -108,4 +108,4 @@ API mengirim Server-Sent Events lewat `POST`. `EventSource` browser tidak bisa d
 - Harian: dev server web di lebar HP, tablet, dan desktop.
 - Manual tiap rilis: HP Android sungguhan, Chrome desktop, Safari iOS.
 
-Paket grafik: `fl_chart`, dipasang bersama grafik pertama. Indikator kesehatan, 50/30/20, dan 7 Tangga disimpan di perangkat saat sinkron, jadi tetap terbaca tanpa koneksi; API yang belum punya `/analysis/health`, `/analysis/benchmark`, atau `/analysis/ladder` tidak menggagalkan sinkron. Notifikasi memakai `flutter_local_notifications`.
+Paket grafik: `fl_chart`, dipasang bersama grafik pertama. Indikator kesehatan, 50/30/20, 7 Tangga, dan rencana alokasi disimpan di perangkat saat sinkron, jadi tetap terbaca tanpa koneksi; API yang belum punya `/analysis/health`, `/analysis/benchmark`, `/analysis/ladder`, atau `/analysis/allocation` tidak menggagalkan sinkron. Notifikasi memakai `flutter_local_notifications`.

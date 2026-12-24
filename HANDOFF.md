@@ -4,8 +4,8 @@ Terakhir diperbarui: 2026-12-24.
 
 ## Ringkas
 
-- Rilis terbaru `v0.4.0` (F1.0 sampai F4.0): web, [APK](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.4.0), dan terpasang di Samsung A35. F4.1 dan F4.2 sudah jadi, tetapi belum dirilis.
-- Berikutnya **F4.3 Rencana alokasi**, setelah API-nya ada. Layarnya masuk ke tab Wawasan (`lib/features/insights/`) seperti 50/30/20 dan 7 Tangga: satu baris di Wawasan yang membuka halamannya, menggantikan barisnya di kartu "Segera hadir". `fl_chart` belum dipasang; grafik pertama kemungkinan simulator compounding (F4.4).
+- Rilis terbaru `v0.4.0` (F1.0 sampai F4.0): web, [APK](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.4.0), dan terpasang di Samsung A35. F4.1 sampai F4.3 sudah jadi, tetapi belum dirilis.
+- Berikutnya **F4.4 Simulator compounding**, setelah API-nya ada. Layarnya masuk ke tab Wawasan (`lib/features/insights/`) seperti Rencana alokasi: satu baris di Wawasan yang membuka halamannya, menggantikan barisnya di kartu "Segera hadir". `fl_chart` belum dipasang; ini grafik pertamanya.
 
 ## Posisi sekarang
 
@@ -30,13 +30,15 @@ Terakhir diperbarui: 2026-12-24.
 - `v0.4.0` (F2.4 sampai F4.0) **dirilis 2026-12-24**: web dan [APK](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.4.0). Butuh API `v0.4.0`. Di Samsung A35 diperbarui dengan APK dari rilis itu: sesi lama tetap masuk, dan server menjawab 200 untuk sinkron, ringkasan, serta indikator. Layar barunya di HP belum dilihat.
 - F4.1 **selesai** (2026-12-24), belum dirilis: layar 50/30/20 dengan pembanding, periode lalu, dan rincian kebutuhan serta keinginan. Diuji di dev server web pada lebar HP dan desktop. Butuh API dengan `/analysis/benchmark`; dengan API lama layarnya mengatakan belum tersedia dan sinkron tetap jalan.
 - F4.2 **selesai** (2026-12-24), belum dirilis: layar 7 Tangga dengan tangga saat ini, syarat, progres, dan satu tombol ke tindakannya; atribusi dan disclaimer ada di sana dan di Akun, Tentang & kredit. Diuji di dev server web pada lebar HP dan desktop, termasuk saat API mati. Butuh API dengan `/analysis/ladder`; dengan API lama layarnya mengatakan belum tersedia dan sinkron tetap jalan.
+- F4.3 **selesai** (2026-12-24), belum dirilis: layar Rencana alokasi dengan bagian kebutuhan, keinginan, dan tabungan, yang sudah tercatat di sampingnya, serta alasan tiap baris. Diuji di browser pada lebar HP dan desktop. Butuh API dengan `/analysis/allocation`; dengan API lama layarnya mengatakan belum tersedia dan sinkron tetap jalan.
+- 2026-12-24, atas permintaan pengelola: judul transfer memakai panah ("Bank Contoh → Dana Darurat"), dan server lokal memakai build rilis karena build debug terlalu berat. Terukur di Edge dengan data yang sama setelah masuk: memori tab di Beranda 971 MB menjadi 184 MB. Memori GPU tetap sekitar 500 MB setelah berpindah layar. Jangan membatasinya dengan `Skia.setResourceCacheMaxBytes`: di Flutter 3.47 dengan WebAssembly layarnya berhenti di logo.
 - Panel browser di dalam aplikasi lain bisa menolak shared worker, sehingga build produksi menampilkan "Penyimpanan di perangkat ini tidak bisa dibuka". Uji build produksi di Chrome biasa.
 
 ## Langkah berikutnya
 
 Fase dan tugas lengkap ada di [roadmap](https://github.com/Growth-with-ARTA/arta-api/blob/main/docs/10-roadmap.md). Di tiap fase, API dikerjakan lebih dulu.
 
-1. **F4.3**: Rencana alokasi.
+1. **F4.4**: Simulator compounding.
 2. Sisa pemeriksaan F1.4 dan butir untuk pengelola ada di [HANDOFF API](https://github.com/Growth-with-ARTA/arta-api/blob/main/HANDOFF.md#langkah-berikutnya).
 
 Setiap rilis: naikkan versi di `pubspec.yaml` dan `AppConfig.version` bersama, pasang API lebih dulu, lalu ikuti [docs/05-release.md](docs/05-release.md). APK untuk HP pengelola diambil dari rilis GitHub, jadi kunci di laptop tidak perlu dipakai.

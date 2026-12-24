@@ -7,6 +7,7 @@ import '../../../app/surfaces.dart';
 import '../../../app/sync_widgets.dart';
 import '../../../app/theme.dart';
 import '../../../core/sync/sync_view_model.dart';
+import 'allocation_screen.dart';
 import 'benchmark_screen.dart';
 import 'health_panels.dart';
 import 'ladder_screen.dart';
@@ -24,7 +25,9 @@ class InsightsScreen extends ConsumerWidget {
       const HealthPanels(),
       const Panel(
         padding: EdgeInsets.symmetric(vertical: 6),
-        child: Column(children: [BenchmarkEntry(), LadderEntry()]),
+        child: Column(
+          children: [BenchmarkEntry(), LadderEntry(), AllocationEntry()],
+        ),
       ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
@@ -36,11 +39,6 @@ class InsightsScreen extends ConsumerWidget {
         ),
       ),
       const ComingSoon([
-        (
-          Icons.call_split_rounded,
-          'Rencana alokasi',
-          'Saran pembagian uang, dengan alasannya',
-        ),
         (
           Icons.show_chart_rounded,
           'Simulator compounding',

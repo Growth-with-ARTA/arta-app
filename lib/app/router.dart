@@ -19,6 +19,7 @@ import '../features/account/ui/privacy_screen.dart';
 import '../features/transactions/ui/transaction_detail_screen.dart';
 import '../features/transactions/ui/transactions_screen.dart';
 import '../features/chat/ui/chat_screen.dart';
+import '../features/insights/ui/allocation_screen.dart';
 import '../features/insights/ui/benchmark_screen.dart';
 import '../features/insights/ui/insights_screen.dart';
 import '../features/insights/ui/ladder_screen.dart';
@@ -144,6 +145,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: '7-tangga',
                     builder: (_, _) => const LadderScreen(),
+                  ),
+                  GoRoute(
+                    path: 'rencana-alokasi',
+                    builder: (_, _) => const AllocationScreen(),
                   ),
                 ],
               ),

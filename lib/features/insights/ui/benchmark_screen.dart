@@ -204,7 +204,7 @@ class _Part extends StatelessWidget {
         }} pembanding ${target.percent}% (${formatRupiah(target.amount)})',
       if (previous case final previous?) 'Periode lalu ${_figures(previous)}',
     ];
-    return _ReadAs(
+    return ReadAs(
       [label, _figures(part), ...lines],
       child: Padding(
         padding: const EdgeInsets.only(bottom: 10),
@@ -268,7 +268,7 @@ class _Pieces extends ConsumerWidget {
             ? 'Tidak ada di periode lalu'
             : 'Periode lalu ${formatRupiah(before)}',
     ];
-    return _ReadAs(
+    return ReadAs(
       key: ValueKey((p.kind, p.categoryId)),
       [title, amount, ...about],
       child: AmountRow(
@@ -284,22 +284,6 @@ class _Pieces extends ConsumerWidget {
       ),
     );
   }
-}
-
-/// Lets a screen reader say what an amount is of before what it is compared to.
-class _ReadAs extends StatelessWidget {
-  const _ReadAs(this.parts, {super.key, required this.child});
-
-  final List<String> parts;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    container: true,
-    excludeSemantics: true,
-    label: parts.join(', '),
-    child: child,
-  );
 }
 
 /// The shape of the first card, so nothing jumps when the numbers arrive.

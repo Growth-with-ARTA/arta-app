@@ -17,7 +17,7 @@ Butuh Flutter 3.47 dan [API lokal](https://github.com/Growth-with-ARTA/arta-api#
 Selalu lewat dev server web; jangan menjalankan emulator atau virtual device. Port 8081 sudah diizinkan oleh `WEB_ORIGINS` bawaan API.
 
 ```powershell
-flutter run -d web-server --web-hostname localhost --web-port 8081 --no-web-resources-cdn
+flutter run -d web-server --web-hostname localhost --web-port 8081 --release --wasm --no-web-resources-cdn
 ```
 
 Lalu buka `http://localhost:8081`.

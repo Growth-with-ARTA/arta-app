@@ -37,7 +37,7 @@ Endpoint ditulis tanpa awalan `/api/v1`. Tabel ada di [model data](https://githu
 | Wawasan | Kesehatan (4 indikator) | `GET /analysis/health` | `transactions`, `accounts` | F4.0 |
 | Wawasan | 50/30/20 (`/wawasan/50-30-20`) | `GET /analysis/benchmark` | `transactions` | F4.1 |
 | Wawasan | 7 Tangga (`/wawasan/7-tangga`) | `GET /analysis/ladder` | `accounts`, `goals`, `users` | F4.2 |
-| Wawasan | Rencana alokasi | `GET /analysis/allocation` | `transactions`, `goals` | F4.3 |
+| Wawasan | Rencana alokasi (`/wawasan/rencana-alokasi`) | `GET /analysis/allocation` | `transactions`, `recurring`, `accounts`, `goals` | F4.3 |
 | Wawasan | Simulator compounding | `POST /analysis/compounding` | tidak disimpan | F4.4 |
 | Wawasan | Insight AI: daftar dan detail | `/insights` | `insights` | F5.3 |
 | Tanya | Daftar percakapan; Percakapan | `/conversations` | `conversations`, `messages` | F5.1 |

@@ -53,6 +53,7 @@ Semua ada di `lib/app/surfaces.dart`. Kaca hanya terlihat sebagai kaca bila ada 
 - Bagian di Beranda (`overview_panels.dart`): nominal dan persentase selalu tertulis, batang hanya membantu membandingkan. Nilai negatif tidak punya batang dan diberi satu kalimat penjelas. Sisa yang belum dialokasikan lebih redup.
 - `ShareBar` dengan `mark`: garis tegak di posisi pembanding, dipakai di 50/30/20. Batang dan garisnya putih; tidak ada warna untuk "di atas" atau "di bawah". Kalimat di bawahnya membandingkan persen yang tampil, jadi 30% tidak pernah disebut di atas 30%.
 - 7 Tangga (`ladder_screen.dart`): keadaan tiap tangga selalu tertulis di samping ikonnya. Hijau hanya untuk yang sudah terpenuhi; yang belum terpenuhi tetap netral. Hanya tangga saat ini yang punya tombol.
+- Rencana alokasi (`allocation_screen.dart`): setiap nominal punya alasan di bawahnya, dan yang sudah tercatat ditulis di samping sarannya. Kekurangan ditulis netral, tanpa warna peringatan.
 - `SyncStatus` (`lib/app/sync_widgets.dart`): satu baris di kepala halaman tentang keadaan data, keadaannya di kiri dan rinciannya di kanan; ketuk untuk menyinkron atau membuka yang perlu dicek.
 - `quietButton` untuk tindakan kedua, `dangerButton` hanya untuk konfirmasi yang merusak.
 

@@ -93,7 +93,7 @@ class Names {
   String title(Transaction t) => switch (t.type) {
     TransactionType.adjustment => t.type.label,
     TransactionType.transfer =>
-      '${account(t.accountId)} ke ${account(t.toAccountId)}',
+      '${account(t.accountId)} → ${account(t.toAccountId)}',
     _ when t.merchant.isNotEmpty => t.merchant,
     _ => category(t.categoryId),
   };

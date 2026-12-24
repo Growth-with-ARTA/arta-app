@@ -174,7 +174,7 @@ void main() {
     );
     expect(find.text('Sudah dihapus'), findsNothing);
     expect(find.text('+Rp5.000.000'), findsOneWidget);
-    expect(find.text('BRI ke GoPay'), findsOneWidget);
+    expect(find.text('BRI → GoPay'), findsOneWidget);
     expect(find.text('Makan & Minum · Dompet'), findsOneWidget);
 
     await tester.enterText(
@@ -195,9 +195,9 @@ void main() {
     await _tap(tester, find.byTooltip('Filter'));
     await _tap(tester, find.text('Periode ini'));
     await _tap(tester, _button('Lihat 3 transaksi'));
-    expect(find.text('BRI ke GoPay'), findsNothing);
+    expect(find.text('BRI → GoPay'), findsNothing);
     await _tap(tester, find.bySemanticsLabel('Hapus filter Periode ini'));
-    expect(find.text('BRI ke GoPay'), findsOneWidget);
+    expect(find.text('BRI → GoPay'), findsOneWidget);
   });
 
   testWidgets('changes, deletes and brings back', (tester) async {

@@ -257,6 +257,72 @@ Reply tangga({
   );
 }
 
+/// December, with a plan when [income] is given. Each row is from, kind, reason,
+/// the id of its debt or goal, amount and needed.
+Reply alokasi({
+  int periods = 3,
+  int step = 1,
+  (int, String, int, int)? income,
+  (int, int, String, int, int) needs = (0, 0, 'average', 0, 0),
+  (int, int, String) wants = (0, 0, 'share'),
+  (int, int) savings = (0, 0),
+  int needsShort = 0,
+  int installmentsShort = 0,
+  List<(String, String, String, String?, int, int)> rows = const [],
+  (int, int, int) recorded = (0, 0, 0),
+}) => (
+  200,
+  {
+    'period': {'start': '2026-12-01', 'end': '2026-12-31'},
+    'periods': periods,
+    'summary': {
+      'income': income?.$3 ?? 0,
+      'needs': {'amount': recorded.$1, 'percent': null},
+      'wants': {'amount': recorded.$2, 'percent': null},
+      'savings': {'amount': recorded.$3, 'percent': null},
+      'unallocated': {'amount': 0, 'percent': null},
+    },
+    'plan': income == null
+        ? null
+        : {
+            'current_step': step,
+            'income': {
+              'amount': income.$1,
+              'basis': income.$2,
+              'recorded': income.$3,
+              'average': income.$4,
+            },
+            'needs': {
+              'amount': needs.$1,
+              'percent': needs.$2,
+              'basis': needs.$3,
+              'average': needs.$4,
+              'recurring': needs.$5,
+            },
+            'wants': {
+              'amount': wants.$1,
+              'percent': wants.$2,
+              'basis': wants.$3,
+            },
+            'savings': {'amount': savings.$1, 'percent': savings.$2},
+            'needs_short': needsShort,
+            'installments_short': installmentsShort,
+            'rows': [
+              for (final (from, kind, reason, id, amount, needed) in rows)
+                {
+                  'from': from,
+                  'kind': kind,
+                  'reason': reason,
+                  'account_id': kind == 'debt' ? id : null,
+                  'goal_id': kind == 'goal' ? id : null,
+                  'amount': amount,
+                  'needed': needed,
+                },
+            ],
+          },
+  },
+);
+
 Map<String, Object?> wallet(
   String id,
   String name, {
@@ -476,6 +542,7 @@ class FakeApi implements HttpClientAdapter {
           if (name == 'health') kesehatan(),
           if (name == 'benchmark') pembanding(),
           if (name == 'ladder') tangga(),
+          if (name == 'allocation') alokasi(),
         ];
     final (status, json) = queue.length > 1 ? queue.removeAt(0) : queue.first;
     if (status == 0) {
