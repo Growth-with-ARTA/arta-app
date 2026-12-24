@@ -2,13 +2,13 @@
 
 Aplikasi ARTA untuk Android dan web: catat uang secara manual, lihat ke mana perginya, susun rencana, dan tanya AI berdasarkan data Anda sendiri. Di iOS dipakai lewat web yang dipasang ke layar utama.
 
-**Status (2026-12-24):** rilis terbaru [`v0.3.0`](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.3.0), dengan akun dan persetujuan pengguna baru, dompet, utang, kategori, offline-first, transaksi, cocokkan saldo, dan Beranda lengkap (F1.0 sampai F2.3). Mulai dari [HANDOFF.md](HANDOFF.md).
+**Status (2026-12-24):** rilis terbaru [`v0.3.0`](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.3.0), dengan akun dan persetujuan pengguna baru, dompet, utang, kategori, offline-first, transaksi, cocokkan saldo, dan Beranda lengkap (F1.0 sampai F2.3). F2.4 sampai F4.0 sudah ada di kode dan belum dirilis. Mulai dari [HANDOFF.md](HANDOFF.md).
 
 Backend, aturan bisnis, dan API: [arta-api](https://github.com/Growth-with-ARTA/arta-api)
 
 ## Stack
 
-Flutter · Riverpod (MVVM) · go_router · Dio · `flutter_secure_storage` · Cloudflare Pages. Menyusul: SQLite (`drift`) untuk offline-first.
+Flutter · Riverpod (MVVM) · go_router · Dio · SQLite (`drift`) untuk offline-first · `flutter_secure_storage` · Cloudflare Pages.
 
 ## Menjalankan lokal
 

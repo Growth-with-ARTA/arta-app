@@ -6,6 +6,7 @@ import '../../../app/surfaces.dart';
 import '../../auth/ui/auth_widgets.dart';
 import '../data/account_repository.dart';
 import '../state/me_view_model.dart';
+import 'person_fields.dart';
 
 class ProfileSheet extends ConsumerStatefulWidget {
   const ProfileSheet(this.me, {super.key});
@@ -19,11 +20,13 @@ class ProfileSheet extends ConsumerStatefulWidget {
 class _ProfileSheetState extends ConsumerState<ProfileSheet> {
   final _form = GlobalKey<FormState>();
   late final _name = TextEditingController(text: widget.me.displayName);
+  late final _person = PersonDraft(widget.me);
   late int _day = widget.me.periodStartDay;
 
   @override
   void dispose() {
     _name.dispose();
+    _person.place.dispose();
     super.dispose();
   }
 
@@ -32,7 +35,7 @@ class _ProfileSheetState extends ConsumerState<ProfileSheet> {
     final messenger = ScaffoldMessenger.of(context);
     final saved = await ref
         .read(profileFormProvider.notifier)
-        .save(name: _name.text, periodStartDay: _day);
+        .save(name: _name.text, periodStartDay: _day, person: _person.fields);
     if (!saved || !mounted) return;
     Navigator.of(context).pop();
     showMessage(messenger, 'Profil tersimpan.');
@@ -66,6 +69,7 @@ class _ProfileSheetState extends ConsumerState<ProfileSheet> {
             validator: (value) =>
                 value!.trim().isEmpty ? 'Isi nama Anda.' : null,
           ),
+          PersonFields(_person, errors: state.error?.fields ?? const {}),
           PeriodDayField(
             selected: _day,
             onSelect: (day) => setState(() => _day = day),

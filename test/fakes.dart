@@ -6,6 +6,7 @@ import 'package:arta/core/api/api_client.dart';
 import 'package:arta/core/db/local_database.dart';
 import 'package:arta/core/sync/local_store.dart';
 import 'package:arta/features/auth/data/token_store.dart';
+import 'package:arta/features/plan/state/reminders.dart';
 import 'package:arta/main.dart';
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart' show DatabaseConnection, driftRuntimeOptions;
@@ -55,7 +56,11 @@ Reply page({
   int startDay = 1,
   List<Map<String, Object?>> accounts = const [],
   List<Map<String, Object?>> categories = const [],
+  List<Map<String, Object?>> recurring = const [],
   List<Map<String, Object?>> transactions = const [],
+  List<Map<String, Object?>> budgets = const [],
+  List<Map<String, Object?>> goals = const [],
+  List<Map<String, Object?>> entries = const [],
   String cursor = '1',
   bool hasMore = false,
   bool reset = false,
@@ -65,7 +70,11 @@ Reply page({
     'me': profile(admin: admin, startDay: startDay),
     'accounts': accounts,
     'categories': categories,
+    'recurring': recurring,
     'transactions': transactions,
+    'budgets': budgets,
+    'goals': goals,
+    'goal_entries': entries,
     'cursor': cursor,
     'has_more': hasMore,
     'reset': reset,
@@ -83,6 +92,10 @@ Reply ringkasan({
   int out = 0,
   int into = 0,
   List<String> toReconcile = const [],
+  List<Map<String, Object?>> budgets = const [],
+  List<Map<String, Object?>> goals = const [],
+  Map<String, Object?>? emergency,
+  Map<String, Object?>? market,
 }) {
   Map<String, Object?> part((int, int?) p) => {'amount': p.$1, 'percent': p.$2};
   return (
@@ -100,6 +113,10 @@ Reply ringkasan({
         'unallocated': part(unallocated),
       },
       'unrecorded': {'out': out, 'in': into},
+      'budgets': budgets,
+      'goals': goals,
+      'emergency': emergency,
+      'market': market,
       'attention': [
         for (final id in toReconcile) {'type': 'reconcile', 'account_id': id},
         {'type': 'jenis_baru', 'account_id': 'x'},
@@ -107,6 +124,43 @@ Reply ringkasan({
     },
   );
 }
+
+Reply kesehatan({
+  (int, int, int?) surplus = (0, 0, null),
+  (int, int?, double?) emergency = (0, null, null),
+  int periods = 0,
+  (int, int?, int?) obligations = (0, null, null),
+  (int, int, int?) completeness = (0, 0, null),
+}) => (
+  200,
+  {
+    'period': {'start': '2026-12-01', 'end': '2026-12-31'},
+    'surplus': {
+      'income': surplus.$1,
+      'spent': surplus.$2,
+      'amount': surplus.$1 - surplus.$2,
+      'percent': surplus.$3,
+    },
+    'emergency': {
+      'saved': emergency.$1,
+      'average': emergency.$2,
+      'months': emergency.$3,
+      'periods': periods,
+    },
+    'obligations': {
+      'per_period': obligations.$1,
+      'average': obligations.$2,
+      'percent': obligations.$3,
+      'periods': periods,
+    },
+    'completeness': {
+      'recorded': surplus.$2,
+      'adjusted': completeness.$1,
+      'to_reconcile': completeness.$2,
+      'percent': completeness.$3,
+    },
+  },
+);
 
 Map<String, Object?> wallet(
   String id,
@@ -189,6 +243,92 @@ Map<String, Object?> catatan(
   'deleted': deleted,
 };
 
+Map<String, Object?> berulang(
+  String id, {
+  int version = 1,
+  String type = 'expense',
+  int amount = 350000,
+  String merchant = 'Internet rumah',
+  String unit = 'month',
+  int every = 1,
+  required String due,
+  bool deleted = false,
+}) => {
+  ...catatan(
+    id,
+    version: version,
+    type: type,
+    amount: amount,
+    merchant: merchant,
+    deleted: deleted,
+  )..remove('occurred_at'),
+  'unit': unit,
+  'every': every,
+  'next_due': due,
+};
+
+Map<String, Object?> anggaran(
+  String id, {
+  int version = 1,
+  String? category,
+  int amount = 1500000,
+  bool deleted = false,
+}) => {
+  'id': id,
+  'version': version,
+  'category_id': category,
+  'amount': amount,
+  'deleted': deleted,
+};
+
+Map<String, Object?> realisasi(String id, int spent, int amount) => {
+  'budget_id': id,
+  'spent': spent,
+  'left': amount - spent,
+  'percent': spent * 100 ~/ amount,
+  'status': spent > amount
+      ? 'over'
+      : spent * 100 >= amount * 80
+      ? 'near'
+      : 'safe',
+};
+
+Map<String, Object?> tujuan(
+  String id,
+  String name, {
+  int version = 1,
+  String kind = 'general',
+  int? target = 12000000,
+  String? deadline,
+  int priority = 2,
+  String status = 'active',
+}) => {
+  'id': id,
+  'version': version,
+  'name': name,
+  'kind': kind,
+  'target_amount': target,
+  'deadline': deadline,
+  'priority': priority,
+  'status': status,
+  'sort_order': null,
+};
+
+Map<String, Object?> kemajuan(
+  String id,
+  int saved, {
+  int? target = 12000000,
+  int? periodsLeft,
+  int? perPeriod,
+}) => {
+  'goal_id': id,
+  'saved': saved,
+  'target': target,
+  'percent': target == null ? null : saved * 100 ~/ target,
+  'periods_left': periodsLeft,
+  'per_period': perPeriod,
+};
+
 Reply conflict(Map<String, Object?> current) => (
   409,
   {
@@ -236,7 +376,10 @@ class FakeApi implements HttpClientAdapter {
         replies['$name?${options.uri.query}'] ??
         replies['${options.method} $name'] ??
         replies[name] ??
-        [if (name == 'overview') ringkasan()];
+        [
+          if (name == 'overview') ringkasan(),
+          if (name == 'health') kesehatan(),
+        ];
     final (status, json) = queue.length > 1 ? queue.removeAt(0) : queue.first;
     if (status == 0) {
       throw DioException.connectionError(
@@ -309,6 +452,7 @@ List<Override> fakeOverrides(
   dioProvider.overrideWithValue(fakeDio(api)),
   tokenStoreProvider.overrideWithValue(store),
   databaseOpenerProvider.overrideWithValue((device ?? MemoryDevice()).open),
+  remindersProvider.overrideWithValue(null),
 ];
 
 Widget artaWith(FakeApi api, TokenStore store, [MemoryDevice? device]) =>

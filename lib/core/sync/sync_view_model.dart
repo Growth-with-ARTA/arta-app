@@ -98,6 +98,21 @@ class SyncViewModel extends Notifier<SyncState> {
     return _running ??= _run();
   }
 
+  /// For what only makes sense when the server knows every change of this
+  /// device. Throws when it does not.
+  Future<void> sendEverything() async {
+    await sync();
+    if (state.error case final error?) throw error;
+    final store = await ref.read(localStoreProvider.future);
+    if (store == null || await store.countUnsent() > 0) {
+      throw const ApiException(
+        'unsent',
+        'Masih ada perubahan yang belum sampai ke server. Selesaikan dulu di '
+            'Beranda, lalu coba lagi.',
+      );
+    }
+  }
+
   Future<void> _run() async {
     // At least one step later, so that _running is set before it is cleared.
     await null;
@@ -186,6 +201,13 @@ class SyncViewModel extends Notifier<SyncState> {
     );
     final overview = await _request(store, 'GET', '/overview');
     await store.writeFact(FactName.overview, jsonEncode(overview));
+    try {
+      final health = await _request(store, 'GET', '/analysis/health');
+      await store.writeFact(FactName.health, jsonEncode(health));
+    } on ApiException catch (error) {
+      // A server that is older than this app does not have it.
+      if (error.status != 404) rethrow;
+    }
   }
 
   Future<Map<String, dynamic>> _request(

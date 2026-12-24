@@ -2,7 +2,7 @@
 
 ## Struktur
 
-Yang sudah ada sampai F2.3: `app/`, `core/`, dan `features/` `auth`, `account`, `accounts`, `admin`, `categories`, `home`, `onboarding`, `transactions`. Sisanya rencana.
+Yang sudah ada sampai F4.0: `app/`, `core/`, dan `features/` `auth`, `account`, `accounts`, `admin`, `categories`, `home`, `insights` (kesehatan), `onboarding`, `plan` (berulang, anggaran, tujuan), `transactions`. `chat` baru berisi halaman pembuka.
 
 ```text
 lib/
@@ -57,7 +57,7 @@ SQLite (`drift`) adalah sumber data layar; API menyegarkannya ([ADR 0005](adr/00
 |---|---|
 | `ServerRows` | baris persis seperti dikirim server, JSON per jenis dan `id` |
 | `Outbox` | perubahan yang belum diterima server: hanya kolom yang berubah, dan `version` yang dilihat pengguna |
-| `Facts` | cursor, profil, dan waktu sinkron terakhir |
+| `Facts` | cursor, profil, waktu sinkron terakhir, angka Beranda, dan pilihan di perangkat ini (sidebar, pengingat) |
 
 - `LocalStore` menggabungkan keduanya: layar menampilkan baris server dengan outbox di atasnya. Membatalkan perubahan berarti menghapus antreannya.
 - `SyncViewModel` mengirim outbox berurutan, lalu menarik `/sync`. Dijalankan setelah perubahan, saat aplikasi dibuka kembali, saat layar ditarik, dan tiap 30 detik selama ada yang gagal atau menunggu.
@@ -67,13 +67,21 @@ SQLite (`drift`) adalah sumber data layar; API menyegarkannya ([ADR 0005](adr/00
 - Bila server menjawab `reset`, baris yang masih punya perubahan ditawarkan ulang secara utuh, jadi tidak ada yang hilang.
 - Angka Beranda diambil dari `/overview` di akhir setiap sinkron dan disimpan sebagai `FactName.overview`, jadi tetap terbaca tanpa koneksi, lengkap dengan tanggal periodenya.
 - Saldo selalu angka server terakhir. Dompet menyebut berapa catatan yang belum dihitung di dalamnya.
-- Cocokkan saldo tidak lewat outbox: `Reconciler` menyinkron dulu dan menolak bila masih ada antrean.
+- Cocokkan saldo tidak lewat outbox: `SyncViewModel.sendEverything` menyinkron dulu dan menolak bila masih ada antrean. Unduh data memakai cara yang sama, supaya filenya lengkap.
+- Menyimpan file memakai `file_picker` (dialog simpan di Android, unduhan di browser). Hapus akun baru mengosongkan perangkat setelah server menjawab berhasil.
 - Semua transaksi dibaca ke memori lalu disaring di sana. Bila satu akun melewati sekitar 10.000 transaksi, pindahkan penyaringannya ke SQL.
 - Layar baru memakai `rowActionsProvider` untuk menulis, `WhenReady` untuk memuat, kosong, dan gagal, serta `ProblemPanel` untuk konflik.
-- Menambah jenis data: satu nilai di `RowType`, model, dan ViewModel. Tabel lokal tidak berubah.
+- Menambah jenis data: satu nilai di `RowType` setelah jenis yang ditunjuknya, model, ViewModel, dan **naikkan `schemaVersion`**. Aplikasi versi lama melewati jenis yang tidak dikenalnya sambil memajukan cursor, jadi setelah diperbarui semuanya harus ditarik ulang; migrasinya menghapus cursor. Tabel lokal tidak berubah.
+- Konfirmasi dan lewati transaksi berulang tidak lewat outbox (`Occurrences`): sinkron dulu, kirim `due` yang dilihat pengguna, lalu sinkron lagi. Membuat dan mengubah aturannya tetap bisa tanpa koneksi.
 - Setelah mengubah tabel: naikkan `schemaVersion`, tulis migrasinya, jalankan `dart run build_runner build`, dan commit `local_database.g.dart` (CI tidak membuatnya).
 
 Tes memakai SQLite di memori (`MemoryDevice` di `test/fakes.dart`).
+
+## Pengingat dan pembaruan
+
+- Pengingat (`lib/features/plan/state/reminders.dart`) hanya di Android, mati sampai pengguna menyalakannya di Rencana. `reminderPlanProvider` menyusun ulang notifikasi pukul 08.00 setiap aturan berubah, dan menghapus semuanya saat keluar atau hapus akun. Isinya tidak menyebut nominal. Waktunya boleh meleset beberapa menit, jadi tidak butuh izin alarm tepat waktu.
+- Cek pembaruan: Android membaca rilis terbaru di GitHub dan membuka APK-nya di browser; web membaca `version.json` dari alamatnya sendiri lalu menawarkan muat ulang. Memakai Dio tersendiri, supaya token tidak pernah terkirim ke GitHub.
+- Versi yang terpasang ditulis di `AppConfig.version`. Saat merilis, ubah bersama `pubspec.yaml`; tes menolak bila berbeda.
 
 ## Uang
 
@@ -100,4 +108,4 @@ API mengirim Server-Sent Events lewat `POST`. `EventSource` browser tidak bisa d
 - Harian: dev server web di lebar HP, tablet, dan desktop.
 - Manual tiap rilis: HP Android sungguhan, Chrome desktop, Safari iOS.
 
-Paket grafik dipilih di F4.0. Notifikasi pengingat di Android (`flutter_local_notifications`) masuk F3.0.
+Paket grafik: `fl_chart`, dipasang bersama grafik pertama. Indikator kesehatan disimpan di perangkat saat sinkron, jadi tetap terbaca tanpa koneksi; API yang belum punya `/analysis/health` tidak menggagalkan sinkron. Notifikasi memakai `flutter_local_notifications`.

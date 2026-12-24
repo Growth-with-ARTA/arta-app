@@ -1,0 +1,272 @@
+import 'package:arta/app/router.dart';
+import 'package:arta/core/format.dart';
+import 'package:arta/features/plan/state/reminders.dart';
+import 'package:arta/main.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'fakes.dart';
+
+String _day(int offset) {
+  final now = DateTime.now();
+  return apiDate(DateTime(now.year, now.month, now.day + offset));
+}
+
+Reply _sync(List<Map<String, Object?>> rules, {String cursor = '1'}) => page(
+  accounts: [
+    wallet('a', 'BRI'),
+    wallet('b', 'GoPay', kind: 'ewallet'),
+  ],
+  categories: [
+    kategori('m', 'Tagihan'),
+    kategori('g', 'Gaji', type: 'income', bucket: null),
+  ],
+  recurring: rules,
+  cursor: cursor,
+);
+
+FakeApi _api(
+  List<Map<String, Object?>> rules, [
+  Map<String, List<Reply>> replies = const {},
+]) => FakeApi({
+  'refresh': [session(1)],
+  'sync': [_sync(rules)],
+  ...replies,
+});
+
+class _FakeReminders implements Reminders {
+  bool allow = true;
+  List<Reminder> planned = [];
+
+  @override
+  Future<bool> allowed() async => allow;
+
+  @override
+  Future<void> replaceWith(List<Reminder> reminders) async =>
+      planned = reminders;
+}
+
+Future<void> _open(
+  WidgetTester tester,
+  FakeApi api, {
+  String path = '/rencana',
+  double textScale = 1,
+  Reminders? reminders,
+}) async {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = Size(textScale == 1 ? 390 : 360, 1600);
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  await tester.pumpWidget(
+    ArtaRoot(
+      overrides: [
+        ...fakeOverrides(api, MemoryTokenStore('refresh-0', '1'))..removeLast(),
+        remindersProvider.overrideWithValue(reminders),
+      ],
+    ),
+  );
+  await tester.pumpAndSettle();
+  ProviderScope.containerOf(tester.element(find.byType(Scaffold).first))
+      .read(routerProvider)
+      .go(path);
+  await tester.pumpAndSettle();
+}
+
+Finder _button(String label) => find.widgetWithText(FilledButton, label);
+
+Future<void> _tap(WidgetTester tester, Finder finder) async {
+  await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('plans something that comes back, without a connection', (
+    tester,
+  ) async {
+    final api = _api([], {
+      'recurring': [offline],
+    });
+    await _open(tester, api);
+    await _tap(tester, _button('Tambah transaksi berulang'));
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Nominal'),
+      '350000',
+    );
+    await _tap(tester, find.text('Tagihan'));
+    await _tap(tester, find.text('Setiap bulan'));
+    await _tap(tester, find.text('Setiap 2 minggu'));
+    await _tap(tester, _button('Simpan'));
+    expect({...api.to('recurring').last.data as Map}..remove('id'), {
+      'type': 'expense',
+      'account_id': 'a',
+      'category_id': 'm',
+      'amount': 350000,
+      'fee': 0,
+      'unit': 'week',
+      'every': 2,
+      'next_due': _day(0),
+      'merchant': '',
+      'note': '',
+    });
+    expect(find.text('Menunggu sinkron'), findsWidgets);
+  });
+
+  testWidgets('records what is due only after a yes, once', (tester) async {
+    final settled = berulang('r', version: 2, due: _day(30));
+    Reply done(int status) => (
+      status,
+      {'transaction': catatan('t', amount: 365000), 'recurring': settled},
+    );
+    final api = _api([], {
+      'sync': [
+        _sync([berulang('r', due: _day(-2))]),
+      ],
+      'confirm': [offline, done(200)],
+    });
+    await _open(tester, api, path: '/');
+    expect(find.text('Menunggu konfirmasi'), findsOneWidget);
+    expect(
+      find.text('Terlewat, ${formatDate(DateTime.parse(_day(-2)))}'),
+      findsOneWidget,
+    );
+    expect(api.to('confirm'), isEmpty);
+
+    await _tap(tester, find.text('Internet rumah'));
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Nominal'),
+      '365000',
+    );
+    await _tap(tester, _button('Ya, catat'));
+    expect(find.textContaining('Tidak bisa tersambung'), findsWidgets);
+    api.replies['sync'] = [
+      _sync([settled], cursor: '2'),
+    ];
+    await _tap(tester, _button('Ya, catat'));
+    final [first, second] = api.to('confirm');
+    expect(first.data, second.data); // the same id, so never twice
+    expect(first.data['due'], _day(-2));
+    expect(first.data['amount'], 365000);
+    expect(
+      find.text(
+        'Tercatat: Rp365.000. Berikutnya '
+        '${formatDate(DateTime.parse(_day(30)))}.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Menunggu konfirmasi'), findsNothing);
+  });
+
+  testWidgets('skips one, and says when another device was faster', (
+    tester,
+  ) async {
+    final rule = berulang('r', due: _day(0));
+    final moved = berulang('r', version: 2, due: _day(30));
+    final api = _api(
+      [rule],
+      {
+        'skip': [conflict(moved)],
+      },
+    );
+    await _open(tester, api, path: '/');
+    await _tap(tester, find.text('Jatuh tempo hari ini'));
+    api.replies['sync'] = [
+      _sync([rule]),
+      _sync([moved], cursor: '2'),
+    ];
+    await _tap(tester, _button('Lewati kali ini'));
+    expect(api.to('skip').single.data, {'due': _day(0)});
+    expect(find.textContaining('sudah diselesaikan'), findsOneWidget);
+    await _tap(tester, _button('Tutup'));
+    expect(find.text('Menunggu konfirmasi'), findsNothing);
+  });
+
+  testWidgets('changes and deletes a rule', (tester) async {
+    final rule = berulang('r', unit: 'month', every: 2, due: _day(1));
+    final api = _api(
+      [rule],
+      {
+        'PATCH r': [
+          (200, {...rule, 'version': 2, 'amount': 400000}),
+          (200, {...rule, 'version': 3, 'deleted': true}),
+        ],
+      },
+    );
+    await _open(tester, api);
+    expect(find.text('Setiap 2 bulan · Besok'), findsOneWidget);
+    expect(find.text('Menunggu konfirmasi'), findsNothing);
+    await _tap(tester, find.text('Internet rumah'));
+    await _tap(tester, _button('Ubah'));
+    // A rhythm this app does not offer stays as it is.
+    expect(find.text('Setiap 2 bulan'), findsOneWidget);
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Nominal'),
+      '400000',
+    );
+    await _tap(tester, _button('Simpan'));
+    expect(api.to('r').single.data, {'amount': 400000, 'version': 1});
+
+    await _tap(tester, find.text('Internet rumah'));
+    await _tap(tester, _button('Hapus'));
+    expect(api.to('r').last.data, {'deleted': true, 'version': 2});
+    expect(find.text('Internet rumah'), findsNothing);
+    expect(find.text('Urungkan'), findsOneWidget);
+  });
+
+  testWidgets('reminds only when asked to, and stops at sign-out', (
+    tester,
+  ) async {
+    final reminders = _FakeReminders()..allow = false;
+    await _open(
+      tester,
+      _api([
+        berulang('r', due: _day(3)),
+        berulang('s', merchant: 'Sewa', due: _day(-1)),
+      ]),
+      reminders: reminders,
+    );
+    await _tap(tester, find.text('Ingatkan di HP ini'));
+    expect(find.textContaining('belum diizinkan'), findsOneWidget);
+    expect(reminders.planned, isEmpty);
+
+    reminders.allow = true;
+    await _tap(tester, find.text('Ingatkan di HP ini'));
+    final at = DateTime.parse(_day(3)).add(const Duration(hours: 8));
+    expect(reminders.planned, [(title: 'Internet rumah', at: at)]);
+
+    ProviderScope.containerOf(tester.element(find.byType(Scaffold).first))
+        .read(routerProvider)
+        .go('/akun');
+    await tester.pumpAndSettle();
+    await _tap(tester, find.text('Keluar'));
+    await _tap(tester, _button('Ya, keluar'));
+    expect(reminders.planned, isEmpty);
+  });
+
+  testWidgets('fits a small phone with large text', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _open(
+      tester,
+      _api([berulang('r', due: _day(0))]),
+      textScale: 2,
+      reminders: _FakeReminders(),
+    );
+    Future<void> check(String what) async {
+      expect(tester.takeException(), isNull, reason: what);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    }
+
+    await check('list');
+    await _tap(tester, find.text('Internet rumah').first);
+    await check('due');
+    await tester.tapAt(const Offset(180, 4));
+    await tester.pumpAndSettle();
+    await _tap(tester, find.text('Tambah transaksi berulang'));
+    await check('form');
+    handle.dispose();
+  });
+}

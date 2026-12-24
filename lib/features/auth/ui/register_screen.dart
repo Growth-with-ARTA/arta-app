@@ -54,6 +54,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           onPressed: () => context.go('/masuk'),
           child: const Text('Sudah punya akun? Masuk'),
         ),
+        TextButton(
+          onPressed: () => context.push('/privasi'),
+          child: const Text('Kebijakan privasi'),
+        ),
       ],
       children: [
         Form(

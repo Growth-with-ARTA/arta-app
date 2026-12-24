@@ -35,7 +35,12 @@ class ProfileFormViewModel extends Notifier<ProfileFormState> {
   @override
   ProfileFormState build() => const ProfileFormState();
 
-  Future<bool> save({String? name, int? periodStartDay}) async {
+  Future<bool> save({
+    String? name,
+    int? periodStartDay,
+    Map<String, Object?> person = const {},
+    Map<String, Object?> emergency = const {},
+  }) async {
     if (state.busy) return false;
     state = const ProfileFormState(busy: true);
     // Read now: the form may be closed before the answer is here.
@@ -46,11 +51,13 @@ class ProfileFormViewModel extends Notifier<ProfileFormState> {
       final me = await ref.read(accountRepositoryProvider).update({
         'display_name': ?name?.trim(),
         'period_start_day': ?periodStartDay,
+        ...person,
+        ...emergency,
       });
       final store = await opening;
       await store?.writeFact(FactName.me, jsonEncode(me));
-      // The numbers of the home screen are about another period now.
-      if (periodStartDay != null) {
+      // The server works out other numbers now.
+      if (periodStartDay != null || emergency.isNotEmpty) {
         unawaited(sync.sync());
       }
     } on ApiException catch (failure) {

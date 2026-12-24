@@ -14,6 +14,8 @@ import '../../accounts/state/accounts_view_model.dart';
 import '../../accounts/ui/account_form.dart';
 import '../../categories/data/category.dart';
 import '../../categories/state/categories_view_model.dart';
+import '../../plan/data/goal.dart';
+import '../../plan/data/recurring.dart';
 import '../data/transaction.dart';
 import '../state/transactions_view_model.dart';
 
@@ -38,12 +40,51 @@ Future<bool> showRecordForm(
     ) ??
     false;
 
+/// Records a transaction that puts money aside for [goal], or with [take] uses
+/// what was put aside.
+Future<void> showGoalTransaction(
+  BuildContext context,
+  Goal goal, {
+  required bool take,
+  int amount = 0,
+}) => showArtaSheet<bool>(
+  context,
+  (_) => _RecordForm(
+    edit: null,
+    goal: goal,
+    types: take
+        ? const [TransactionType.expense, TransactionType.transfer]
+        : const [TransactionType.transfer],
+    type: take ? TransactionType.expense : TransactionType.transfer,
+    accountId: null,
+    toAccountId: null,
+    amount: amount,
+  ),
+);
+
+/// Plans a transaction that comes back, or changes [edit].
+Future<void> showRecurringForm(BuildContext context, {Recurring? edit}) =>
+    showArtaSheet<bool>(
+      context,
+      (_) => _RecordForm(
+        edit: edit,
+        repeats: true,
+        type: edit?.type ?? TransactionType.expense,
+        accountId: edit?.accountId,
+        toAccountId: edit?.toAccountId,
+        amount: edit?.amount ?? 0,
+      ),
+    );
+
 /// The rows that open in place to choose from.
-enum _Picker { category, from, to }
+enum _Picker { category, from, to, rhythm }
 
 class _RecordForm extends ConsumerStatefulWidget {
   const _RecordForm({
     required this.edit,
+    this.repeats = false,
+    this.goal,
+    this.types = TransactionType.recordable,
     required this.type,
     required this.accountId,
     required this.toAccountId,
@@ -51,6 +92,14 @@ class _RecordForm extends ConsumerStatefulWidget {
   });
 
   final Transaction? edit;
+
+  /// Whether this is about a [Recurring].
+  final bool repeats;
+
+  /// Gets an entry for the same amount. Only with a transfer alone in [types]
+  /// is that money put aside; otherwise it is used.
+  final Goal? goal;
+  final List<TransactionType> types;
   final TransactionType type;
   final String? accountId;
   final String? toAccountId;
@@ -77,6 +126,10 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
   late String? _toAccountId = widget.toAccountId;
   late String? _categoryId = _before?.categoryId;
   late DateTime _at = _before?.occurredAt ?? DateTime.now();
+  late (String, int) _rhythm = switch (_before) {
+    Recurring(:final unit, :final every) => (unit, every),
+    _ => (Rhythm.month.unit, Rhythm.month.every),
+  };
   late bool _showMore =
       _merchant.text.isNotEmpty ||
       _note.text.isNotEmpty ||
@@ -87,6 +140,12 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
   _Picker? _open;
   bool _tried = false;
   bool _busy = false;
+
+  /// Kept, so that trying again records it only once.
+  String? _added;
+
+  RowType get _rowType =>
+      widget.repeats ? RowType.recurring : RowType.transaction;
 
   bool get _isTransfer => _type == TransactionType.transfer;
 
@@ -154,10 +213,15 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
       context: context,
       initialDate: _at,
       firstDate: DateTime(2000),
-      lastDate: _at.isAfter(now) ? _at : now,
-      helpText: 'Tanggal transaksi',
+      lastDate: widget.repeats
+          ? DateTime(2100)
+          : _at.isAfter(now)
+          ? _at
+          : now,
+      helpText: widget.repeats ? 'Jatuh tempo berikutnya' : 'Tanggal transaksi',
     );
     if (picked == null || !mounted) return;
+    if (widget.repeats) return setState(() => _at = picked);
     // The time of day keeps the order in which things were recorded.
     final time = _before?.occurredAt ?? now;
     final at = DateTime(
@@ -191,18 +255,30 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
         'category_id': _categoryId,
       'amount': _net,
       'fee': _feeAmount,
-      'occurred_at': apiMoment(_at),
+      if (widget.repeats) ...{
+        'unit': _rhythm.$1,
+        'every': _rhythm.$2,
+        'next_due': apiDate(_at),
+      } else
+        'occurred_at': apiMoment(_at),
       'merchant': _isTransfer ? '' : _merchant.text.trim(),
       'note': _note.text.trim(),
     };
     final messenger = ScaffoldMessenger.of(context);
     final actions = ref.read(rowActionsProvider);
-    String? added;
     try {
       if (_before case final before?) {
-        await actions.change(RowType.transaction, before.row, fields);
+        await actions.change(_rowType, before.row, fields);
       } else {
-        added = await actions.add(RowType.transaction, fields);
+        final id = _added ??= await actions.add(_rowType, fields);
+        if (widget.goal case final goal?) {
+          await actions.add(RowType.goalEntry, {
+            'goal_id': goal.id,
+            'amount': widget.types.length == 1 ? _net : -_net,
+            'transaction_id': id,
+            'occurred_on': apiDate(_at),
+          });
+        }
       }
     } catch (_) {
       if (mounted) setState(() => _busy = false);
@@ -213,12 +289,12 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
     if (mounted) Navigator.of(context).pop(true);
     showMessage(
       messenger,
-      'Tersimpan: ${_type.label.toLowerCase()} ${formatRupiah(_net)}.',
-      onUndo: added == null
+      'Tersimpan: ${_type.label.toLowerCase()} '
+      '${widget.repeats ? 'berulang ' : ''}${formatRupiah(_net)}'
+      '${widget.goal == null ? '' : ', ${widget.goal!.name}'}.',
+      onUndo: _added == null
           ? null
-          : () => actions.changeLatest(RowType.transaction, added!, {
-              'deleted': true,
-            }),
+          : () => actions.changeLatest(_rowType, _added!, {'deleted': true}),
     );
   }
 
@@ -269,11 +345,19 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 16,
           children: [
-            if (_before == null)
+            if (widget.repeats && _before == null || widget.goal != null)
+              Semantics(
+                header: true,
+                child: Text(
+                  widget.goal?.name ?? 'Transaksi berulang',
+                  style: text.headlineSmall,
+                ),
+              ),
+            if (_before == null && widget.types.length > 1)
               Segments(
-                label: 'Catat',
+                label: widget.repeats ? 'Berulang' : 'Catat',
                 options: [
-                  for (final type in TransactionType.recordable)
+                  for (final type in widget.types)
                     (type, type.label, type.icon),
                 ],
                 selected: _type,
@@ -287,7 +371,7 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
                   _open = null;
                 }),
               )
-            else
+            else if (_before != null)
               Semantics(
                 header: true,
                 child: Text(
@@ -353,9 +437,25 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
                       PanelRow(
                         leading: const IconTile(Icons.event_rounded),
                         title: formatDay(_at, today: DateTime.now()),
-                        subtitle: 'Tanggal',
+                        subtitle: widget.repeats
+                            ? 'Jatuh tempo berikutnya'
+                            : 'Tanggal',
                         onTap: _pickDate,
                       ),
+                      if (widget.repeats)
+                        _picker(
+                          _Picker.rhythm,
+                          'Berulang',
+                          [
+                            for (final r in Rhythm.values)
+                              (r, r.label, Icons.event_repeat_rounded),
+                          ],
+                          Rhythm.values
+                              .where((r) => (r.unit, r.every) == _rhythm)
+                              .firstOrNull,
+                          (r) => _rhythm = (r.unit, r.every),
+                          other: (_before as Recurring?)?.rhythmLabel,
+                        ),
                       if (!_showMore)
                         PanelRow(
                           leading: const IconTile(Icons.notes_rounded),
@@ -435,15 +535,17 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
   }
 
   /// A row with the choice that opens in place.
-  Widget _picker(
+  Widget _picker<T>(
     _Picker picker,
     String label,
-    List<(String, String, IconData)> options,
-    String? selected,
-    ValueChanged<String> choose,
-  ) {
+    List<(T, String, IconData)> options,
+    T? selected,
+    ValueChanged<T> choose, {
+    // What holds now when it is none of the options.
+    String? other,
+  }) {
     final current = options.where((o) => o.$1 == selected).firstOrNull;
-    final open = _open == picker || current == null;
+    final open = _open == picker || current == null && other == null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -451,7 +553,7 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
           leading: IconTile(
             current?.$3 ?? Icons.account_balance_wallet_rounded,
           ),
-          title: current?.$2 ?? 'Pilih dompet',
+          title: current?.$2 ?? other ?? 'Pilih dompet',
           subtitle: label,
           opensPage: false,
           trailing: Icon(

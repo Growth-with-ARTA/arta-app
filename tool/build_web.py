@@ -21,6 +21,10 @@ OUT = ROOT / "build" / "pages"
 MOVED = ["main.dart.js", "main.dart.mjs", "main.dart.wasm", "canvaskit", "assets"]
 
 shutil.rmtree(OUT, ignore_errors=True)
+# Flutter reuses its list of web plugins after one is added, which leaves it out.
+CACHE = ROOT / ".dart_tool" / "flutter_build"
+if CACHE.exists():
+    shutil.rmtree(CACHE)
 subprocess.run(
     [
         shutil.which("flutter"),

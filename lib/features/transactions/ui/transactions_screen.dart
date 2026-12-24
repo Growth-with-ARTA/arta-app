@@ -67,6 +67,20 @@ class _TransactionList extends ConsumerWidget {
     }
     return ArtaPage(
       title: 'Transaksi',
+      // The sidebar has it already.
+      action: MediaQuery.sizeOf(context).width >= wideWidth
+          ? null
+          : Pressable(
+              child: IconButton.filled(
+                tooltip: 'Catat',
+                style: IconButton.styleFrom(
+                  fixedSize: const Size.square(48),
+                  padding: EdgeInsets.zero,
+                ),
+                onPressed: () => showRecordForm(context),
+                icon: const Icon(Icons.add_rounded, size: 24),
+              ),
+            ),
       onRefresh: ref.read(syncProvider.notifier).sync,
       status: const SyncStatus(),
       children: [

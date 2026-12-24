@@ -224,6 +224,7 @@ class PanelRow extends StatelessWidget {
     required this.leading,
     required this.title,
     this.subtitle,
+    this.below,
     this.trailing,
     this.onTap,
     this.opensPage = true,
@@ -232,6 +233,9 @@ class PanelRow extends StatelessWidget {
   final Widget leading;
   final String title;
   final String? subtitle;
+
+  /// Under all of it, over the full width.
+  final Widget? below;
 
   /// Shown before the arrow.
   final Widget? trailing;
@@ -249,33 +253,40 @@ class PanelRow extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 64),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          child: Row(
-            spacing: 14,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              leading,
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 2,
-                  children: [
-                    Text(title, style: theme.textTheme.titleMedium),
-                    if (subtitle case final subtitle?)
-                      Text(
-                        subtitle,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: artaColors.onSurfaceVariant,
-                        ),
-                      ),
-                  ],
-                ),
+              Row(
+                spacing: 14,
+                children: [
+                  leading,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 2,
+                      children: [
+                        Text(title, style: theme.textTheme.titleMedium),
+                        if (subtitle case final subtitle?)
+                          Text(
+                            subtitle,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: artaColors.onSurfaceVariant,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  ?trailing,
+                  if (onTap != null && opensPage)
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      size: 20,
+                      color: artaColors.outline,
+                    ),
+                ],
               ),
-              ?trailing,
-              if (onTap != null && opensPage)
-                Icon(
-                  Icons.chevron_right_rounded,
-                  size: 20,
-                  color: artaColors.outline,
-                ),
+              ?below,
             ],
           ),
         ),
@@ -498,11 +509,17 @@ void showMessage(
 
 /// The light behind the open tab, which slides to the next one.
 class SlidingMarker extends StatelessWidget {
-  const SlidingMarker(this.selected, this.count, {super.key});
+  const SlidingMarker(
+    this.selected,
+    this.count, {
+    super.key,
+    this.padding = const EdgeInsets.all(5),
+  });
 
   /// -1 when none is open.
   final int selected;
   final int count;
+  final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) => AnimatedOpacity(
@@ -516,7 +533,7 @@ class SlidingMarker extends StatelessWidget {
         widthFactor: 1 / count,
         heightFactor: 1,
         child: Padding(
-          padding: const EdgeInsets.all(5),
+          padding: padding,
           child: DecoratedBox(
             decoration: ShapeDecoration(
               color: Colors.white.withValues(alpha: 0.16),

@@ -12,13 +12,19 @@ import '../../../core/sync/row_actions.dart';
 import '../data/account.dart';
 
 /// Adds a wallet or a debt, or changes [account].
-Future<void> showAccountForm(BuildContext context, [Account? account]) =>
-    showArtaSheet<void>(context, (_) => _AccountForm(account));
+Future<void> showAccountForm(
+  BuildContext context, [
+  Account? account,
+  AccountRole role = AccountRole.daily,
+]) => showArtaSheet<void>(context, (_) => _AccountForm(account, role));
 
 class _AccountForm extends ConsumerStatefulWidget {
-  const _AccountForm(this.account);
+  const _AccountForm(this.account, this.role);
 
   final Account? account;
+
+  /// What a new one is for, until the user says otherwise.
+  final AccountRole role;
 
   @override
   ConsumerState<_AccountForm> createState() => _AccountFormState();
@@ -36,7 +42,7 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
       ? AccountKind.bank
       : _before.kind;
   late AccountRole _role = _isDebt || _before == null
-      ? AccountRole.daily
+      ? widget.role
       : _before.role;
   late DebtType _debtType = _before?.debtType ?? DebtType.creditCard;
   late bool _countsAsNeed = _before?.countsAsNeed ?? false;

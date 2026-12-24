@@ -1,7 +1,13 @@
+import 'dart:async';
+import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/api/api_exception.dart';
+import '../core/db/local_database.dart';
+import '../core/sync/local_store.dart';
 import '../features/transactions/ui/record_form.dart';
 import 'mark.dart';
 import 'motion.dart';
@@ -38,22 +44,20 @@ class TwoPanes extends StatelessWidget {
 
 typedef _Destination = (IconData icon, String label, String to, bool selected);
 
-/// Dompet belongs to Beranda, which opens it on a phone.
+/// Akun is only in the sidebar: on a phone the avatar of Beranda opens it.
 List<_Destination> _destinations(BuildContext context, {required bool wide}) {
   final path = GoRouterState.of(context).uri.path;
-  bool at(String to) => path.startsWith(to);
   return [
-    (Icons.home_rounded, 'Beranda', '/', path == '/' || !wide && at('/dompet')),
-    (Icons.swap_vert_rounded, 'Transaksi', '/transaksi', at('/transaksi')),
-    if (wide) ...[
-      (
-        Icons.account_balance_wallet_rounded,
-        'Dompet',
-        '/dompet',
-        at('/dompet'),
-      ),
-      (Icons.person_rounded, 'Akun', '/akun', at('/akun')),
-    ],
+    for (final (icon, label, to) in [
+      (Icons.home_rounded, 'Beranda', '/'),
+      (Icons.swap_vert_rounded, 'Transaksi', '/transaksi'),
+      (Icons.account_balance_wallet_rounded, 'Dompet', '/dompet'),
+      (Icons.calendar_month_rounded, 'Rencana', '/rencana'),
+      (Icons.insights_rounded, 'Wawasan', '/wawasan'),
+      (Icons.forum_rounded, 'Tanya ARTA', '/tanya'),
+      if (wide) (Icons.person_rounded, 'Akun', '/akun'),
+    ])
+      (icon, label, to, to == '/' ? path == '/' : path.startsWith(to)),
   ];
 }
 
@@ -87,18 +91,23 @@ class AdaptiveShell extends StatelessWidget {
   }
 }
 
-/// One pill of glass in three equal parts: a tab on either side, and Catat in
-/// the middle, where both thumbs reach it.
+/// One pill of glass with icons only. Recording is in Transaksi.
 class _PillBar extends StatelessWidget {
   const _PillBar();
 
   static const _height = 60.0;
+  static const _marker = 46.0;
 
   @override
   Widget build(BuildContext context) {
     final items = _destinations(context, wide: false);
+    final slots = items.length;
     final selected = items.indexWhere((item) => item.$4);
-    final large = MediaQuery.textScalerOf(context).scale(10) > 14;
+    // Every slot keeps 48 dp, so a narrow phone gets less room at the sides.
+    final side = ((MediaQuery.sizeOf(context).width - slots * 48) / 2).clamp(
+      4.0,
+      pagePadding,
+    );
     return DecoratedBox(
       // What scrolls below fades out instead of ending at an edge.
       decoration: BoxDecoration(
@@ -115,7 +124,7 @@ class _PillBar extends StatelessWidget {
         top: false,
         minimum: const EdgeInsets.only(bottom: 12),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(pagePadding, 20, pagePadding, 0),
+          padding: EdgeInsets.fromLTRB(side, 20, side, 0),
           child: Center(
             heightFactor: 1,
             child: ConstrainedBox(
@@ -129,13 +138,18 @@ class _PillBar extends StatelessWidget {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      SlidingMarker(selected < 0 ? -1 : selected * 2, 3),
+                      SlidingMarker(
+                        selected,
+                        slots,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 2,
+                          vertical: (_height - _marker) / 2,
+                        ),
+                      ),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Expanded(child: _Tab(items.first, showLabel: !large)),
-                          Expanded(child: _record(context, large)),
-                          Expanded(child: _Tab(items.last, showLabel: !large)),
+                          for (final item in items) Expanded(child: _Tab(item)),
                         ],
                       ),
                     ],
@@ -148,63 +162,38 @@ class _PillBar extends StatelessWidget {
       ),
     );
   }
-
-  Widget _record(BuildContext context, bool large) {
-    void open() => showRecordForm(context);
-    const icon = Icon(Icons.add_rounded, size: 20);
-    return Padding(
-      padding: const EdgeInsets.all(5),
-      child: Pressable(
-        child: large
-            ? IconButton.filled(tooltip: 'Catat', onPressed: open, icon: icon)
-            : FilledButton.icon(
-                style: FilledButton.styleFrom(padding: EdgeInsets.zero),
-                onPressed: open,
-                icon: icon,
-                label: const Text('Catat', maxLines: 1),
-              ),
-      ),
-    );
-  }
 }
 
 class _Tab extends StatelessWidget {
-  const _Tab(this.item, {required this.showLabel});
+  const _Tab(this.item);
 
   final _Destination item;
-  final bool showLabel;
 
   @override
   Widget build(BuildContext context) {
     final (icon, label, to, selected) = item;
-    final color = selected ? artaColors.onSurface : artaColors.onSurfaceVariant;
     void open() => context.go(to);
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: label,
-      excludeSemantics: true,
-      onTap: open,
-      child: InkWell(
-        customBorder: const StadiumBorder(),
+    return Tooltip(
+      message: label,
+      excludeFromSemantics: true,
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: label,
+        excludeSemantics: true,
         onTap: open,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          spacing: 8,
-          children: [
-            Icon(icon, size: 20, color: color),
-            if (showLabel)
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.fade,
-                  softWrap: false,
-                  style: Theme.of(context).textTheme.labelLarge
-                      ?.copyWith(color: color),
-                ),
-              ),
-          ],
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: open,
+          child: Center(
+            child: Icon(
+              icon,
+              size: 22,
+              color: selected
+                  ? artaColors.onSurface
+                  : artaColors.onSurfaceVariant,
+            ),
+          ),
         ),
       ),
     );
@@ -217,8 +206,10 @@ class ArtaPage extends StatelessWidget {
   const ArtaPage({
     super.key,
     this.eyebrow,
-    required this.title,
+    this.title = '',
+    this.header,
     this.backTo,
+    this.onBack,
     this.action,
     this.status,
     this.onRefresh,
@@ -228,8 +219,14 @@ class ArtaPage extends StatelessWidget {
   final String? eyebrow;
   final String title;
 
+  /// In place of the card with the title, the back button and the action.
+  final Widget? header;
+
   /// Where the back button goes; none when null.
   final String? backTo;
+
+  /// Instead of [backTo], for a page that opens from more than one place.
+  final VoidCallback? onBack;
   final Widget? action;
 
   /// Closes the header, over its full width: how current this page is.
@@ -245,7 +242,12 @@ class ArtaPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final back = backTo;
+    final back =
+        onBack ??
+        switch (backTo) {
+          final path? => () => context.go(path),
+          null => null,
+        };
     final list = ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(
@@ -256,56 +258,62 @@ class ArtaPage extends StatelessWidget {
       ),
       children: [
         for (final (index, child) in [
-          Panel(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  spacing: 14,
+          header ??
+              Panel(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (back != null)
-                      IconButton.filled(
-                        tooltip: 'Kembali',
-                        onPressed: () => context.go(back),
-                        style: IconButton.styleFrom(
-                          fixedSize: const Size.square(48),
-                          backgroundColor: Colors.white.withValues(alpha: 0.10),
-                          foregroundColor: artaColors.onSurface,
-                          side: BorderSide(
-                            color: Colors.white.withValues(alpha: 0.16),
-                          ),
-                        ),
-                        icon: const Icon(Icons.arrow_back_rounded, size: 20),
-                      ),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 2,
-                        children: [
-                          if (eyebrow case final eyebrow?)
-                            Text(
-                              eyebrow,
-                              style: theme.textTheme.labelMedium?.copyWith(
-                                color: artaColors.onSurfaceVariant,
+                    Row(
+                      spacing: 14,
+                      children: [
+                        if (back != null)
+                          IconButton.filled(
+                            tooltip: 'Kembali',
+                            onPressed: back,
+                            style: IconButton.styleFrom(
+                              fixedSize: const Size.square(48),
+                              backgroundColor: Colors.white.withValues(
+                                alpha: 0.10,
+                              ),
+                              foregroundColor: artaColors.onSurface,
+                              side: BorderSide(
+                                color: Colors.white.withValues(alpha: 0.16),
                               ),
                             ),
-                          Semantics(
-                            header: true,
-                            child: Text(
-                              title,
-                              style: theme.textTheme.displaySmall,
+                            icon: const Icon(
+                              Icons.arrow_back_rounded,
+                              size: 20,
                             ),
                           ),
-                        ],
-                      ),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: 2,
+                            children: [
+                              if (eyebrow case final eyebrow?)
+                                Text(
+                                  eyebrow,
+                                  style: theme.textTheme.labelMedium?.copyWith(
+                                    color: artaColors.onSurfaceVariant,
+                                  ),
+                                ),
+                              Semantics(
+                                header: true,
+                                child: Text(
+                                  title,
+                                  style: theme.textTheme.displaySmall,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        ?action,
+                      ],
                     ),
-                    ?action,
+                    ?status,
                   ],
                 ),
-                ?status,
-              ],
-            ),
-          ),
+              ),
           ...children,
         ].indexed)
           Padding(
@@ -339,56 +347,164 @@ class ArtaPage extends StatelessWidget {
   }
 }
 
-class _Sidebar extends StatelessWidget {
+/// Folds to a rail of icons and back. The icons stay where they are, so only
+/// the labels come and go. The choice stays on this device.
+class _Sidebar extends ConsumerWidget {
   const _Sidebar();
+
+  static const _folded = 'folded';
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final open =
+        ref.watch(localFactProvider(FactName.sidebar)).value != _folded;
+    // Wide enough for the longest label, also when the text is large.
+    final labels = min(MediaQuery.textScalerOf(context).scale(10) * 16, 250.0);
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: AnimatedContainer(
+        duration: motion(context, 280),
+        curve: Curves.easeOutCubic,
+        width: 2 * 12 + _SidebarItem.slot + (open ? labels : 0),
+        child: Panel(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 4,
+            children: [
+              Expanded(
+                child: ListView(
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.only(top: 6, bottom: 18),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: SizedBox(
+                          width: _SidebarItem.slot,
+                          child: Center(child: ArtaMark(size: 36)),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Pressable(
+                        child: _SidebarItem(
+                          icon: Icons.add_rounded,
+                          label: 'Catat',
+                          open: open,
+                          main: true,
+                          onTap: () => showRecordForm(context),
+                        ),
+                      ),
+                    ),
+                    for (final (icon, label, to, selected) in _destinations(
+                      context,
+                      wide: true,
+                    ))
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: _SidebarItem(
+                          icon: icon,
+                          label: label,
+                          open: open,
+                          selected: selected,
+                          onTap: () => context.go(to),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              _SidebarItem(
+                icon: open
+                    ? Icons.keyboard_double_arrow_left_rounded
+                    : Icons.keyboard_double_arrow_right_rounded,
+                label: open ? 'Tutup sidebar' : 'Buka sidebar',
+                open: open,
+                onTap: () async {
+                  final store = await ref.read(localStoreProvider.future);
+                  unawaited(
+                    store?.writeFact(FactName.sidebar, open ? _folded : 'open'),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SidebarItem extends StatelessWidget {
+  const _SidebarItem({
+    required this.icon,
+    required this.label,
+    required this.open,
+    required this.onTap,
+    this.selected = false,
+    this.main = false,
+  });
+
+  /// The square of the icon, which is all that is left when folded.
+  static const slot = 48.0;
+
+  final IconData icon;
+  final String label;
+  final bool open;
+  final bool selected;
+
+  /// The white one.
+  final bool main;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(12),
-      child: SizedBox(
-        width: 232,
-        child: Panel(
-          padding: const EdgeInsets.all(12),
-          child: ListView(
-            children: [
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(12, 12, 12, 24),
-                  child: ArtaMark(size: 40),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Pressable(
-                  child: FilledButton.icon(
-                    onPressed: () => showRecordForm(context),
-                    icon: const Icon(Icons.add_rounded, size: 20),
-                    label: const Text('Catat'),
+    final color = switch (null) {
+      _ when main => artaColors.onPrimary,
+      _ when selected => artaColors.onSurface,
+      _ => artaColors.onSurfaceVariant,
+    };
+    final shape = main ? const StadiumBorder() : smooth(16);
+    return Tooltip(
+      message: open ? '' : label,
+      excludeFromSemantics: true,
+      child: Semantics(
+        // On its own, or the lowest one would become part of the panel.
+        container: true,
+        button: true,
+        selected: selected,
+        label: label,
+        excludeSemantics: true,
+        onTap: onTap,
+        child: Material(
+          color: main
+              ? artaColors.primary
+              : Colors.white.withValues(alpha: selected ? 0.14 : 0),
+          shape: shape,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: SizedBox(
+              height: slot,
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: slot,
+                    child: Icon(icon, size: 20, color: color),
                   ),
-                ),
-              ),
-              for (final (icon, label, to, selected) in _destinations(
-                context,
-                wide: true,
-              ))
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: ListTile(
-                    leading: Icon(icon, size: 20),
-                    title: Text(label),
-                    titleTextStyle: Theme.of(context).textTheme.labelLarge,
-                    shape: smooth(16),
-                    iconColor: artaColors.onSurfaceVariant,
-                    textColor: artaColors.onSurfaceVariant,
-                    selectedColor: artaColors.onSurface,
-                    selectedTileColor: Colors.white.withValues(alpha: 0.14),
-                    selected: selected,
-                    onTap: () => context.go(to),
+                  Expanded(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.fade,
+                      style: Theme.of(context).textTheme.labelLarge
+                          ?.copyWith(color: color),
+                    ),
                   ),
-                ),
-            ],
+                ],
+              ),
+            ),
           ),
         ),
       ),

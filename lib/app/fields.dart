@@ -27,6 +27,80 @@ class GroupLabel extends StatelessWidget {
   );
 }
 
+/// Rows that belong together, under one label.
+class PanelGroup extends StatelessWidget {
+  const PanelGroup(this.label, {super.key, required this.children});
+
+  final String label;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Panel(
+    padding: const EdgeInsets.only(top: 16, bottom: 6),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+          child: GroupLabel(label),
+        ),
+        ...children,
+      ],
+    ),
+  );
+}
+
+/// How much of a whole there is; the numbers are always written next to it.
+class ShareBar extends StatelessWidget {
+  const ShareBar(this.percent, {super.key, this.color});
+
+  final int percent;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder(
+    tween: Tween(begin: 0.0, end: (percent / 100).clamp(0.0, 1.0)),
+    duration: motion(context, 420),
+    curve: Curves.easeOutCubic,
+    builder: (context, value, _) => ExcludeSemantics(
+      child: LinearProgressIndicator(
+        value: value,
+        minHeight: 6,
+        borderRadius: BorderRadius.circular(3),
+        color: color ?? artaColors.onSurface,
+        backgroundColor: Colors.white.withValues(alpha: 0.10),
+      ),
+    ),
+  );
+}
+
+/// A small icon with what it says, so no meaning hangs on colour alone.
+class IconLine extends StatelessWidget {
+  const IconLine(this.icon, this.text, {super.key, this.color});
+
+  final IconData icon;
+  final String text;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = color ?? artaColors.onSurfaceVariant;
+    return Row(
+      spacing: 6,
+      children: [
+        Icon(icon, size: 16, color: shown),
+        Expanded(
+          child: Text(
+            text,
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: shown),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// An amount in rupiah that gets its dots while typing. Reads as whole digits
 /// through [amountOf].
 class MoneyField extends StatelessWidget {
@@ -386,6 +460,70 @@ class PeriodDayField extends StatelessWidget {
             ?.copyWith(color: artaColors.onSurfaceVariant),
       ),
     ],
+  );
+}
+
+/// A day that can be left out, and taken away again.
+class DayRow extends StatelessWidget {
+  const DayRow(
+    this.day, {
+    super.key,
+    required this.label,
+    required this.empty,
+    required this.first,
+    required this.last,
+    this.start,
+    this.byYear = false,
+    required this.onChanged,
+  });
+
+  final DateTime? day;
+  final String label;
+
+  /// Shown while there is no day.
+  final String empty;
+  final DateTime first;
+  final DateTime last;
+
+  /// Where the calendar opens without a day; today when null.
+  final DateTime? start;
+
+  /// Asks for the year first, for a day that is long ago.
+  final bool byYear;
+  final ValueChanged<DateTime?> onChanged;
+
+  Future<void> _pick(BuildContext context) async {
+    final from = day ?? start ?? DateUtils.dateOnly(DateTime.now());
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: from,
+      // A day that was chosen earlier may be out of range by now.
+      firstDate: from.isBefore(first) ? from : first,
+      lastDate: last,
+      helpText: label,
+      initialDatePickerMode: byYear ? DatePickerMode.year : DatePickerMode.day,
+    );
+    if (picked != null) onChanged(picked);
+  }
+
+  @override
+  Widget build(BuildContext context) => Panel(
+    padding: EdgeInsets.zero,
+    radius: 18,
+    child: PanelRow(
+      leading: const IconTile(Icons.event_rounded),
+      title: day == null ? empty : formatDate(day!),
+      subtitle: label,
+      opensPage: day == null,
+      trailing: day == null
+          ? null
+          : IconButton(
+              tooltip: 'Hapus tanggal',
+              onPressed: () => onChanged(null),
+              icon: const Icon(Icons.close_rounded),
+            ),
+      onTap: () => _pick(context),
+    ),
   );
 }
 

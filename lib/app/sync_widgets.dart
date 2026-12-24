@@ -93,6 +93,10 @@ class SyncStatus extends ConsumerWidget {
       context.go(switch (type) {
         RowType.account => '/dompet/$id',
         RowType.category => '/akun/kategori',
+        RowType.recurring ||
+        RowType.budget ||
+        RowType.goal ||
+        RowType.goalEntry => '/rencana',
         RowType.transaction => '/transaksi/$id',
       });
     }
@@ -100,6 +104,8 @@ class SyncStatus extends ConsumerWidget {
     final style = Theme.of(context).textTheme.labelMedium
         ?.copyWith(color: artaColors.onSurfaceVariant);
     return Semantics(
+      // On its own, or it would become part of the card around it.
+      container: true,
       button: true,
       liveRegion: true,
       label: '$label, $detail',
@@ -161,6 +167,7 @@ class MoneyRow extends StatelessWidget {
     required this.about,
     required this.amount,
     this.amountColor,
+    this.below,
     this.selected = false,
     required this.onTap,
   });
@@ -171,6 +178,9 @@ class MoneyRow extends StatelessWidget {
   final String about;
   final String amount;
   final Color? amountColor;
+
+  /// Under the texts, such as a [ShareBar].
+  final Widget? below;
   final bool selected;
   final VoidCallback onTap;
 
@@ -207,6 +217,7 @@ class MoneyRow extends StatelessWidget {
                     ),
                   ),
                 ),
+          below: below,
           onTap: onTap,
         ),
       ),

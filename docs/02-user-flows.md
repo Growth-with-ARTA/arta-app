@@ -5,7 +5,7 @@
 ```text
 Daftar (nama, email, password) → email verifikasi → isi password untuk konfirmasi
 → Menunggu persetujuan → email "akun disetujui" → Masuk
-→ Periode (tanggal gajian) → Dompet dan saldo awal → Beranda
+→ Tentang Anda (opsional) → Periode (tanggal gajian) → Dompet dan saldo awal → Beranda
 ```
 
 Layar "Menunggu persetujuan" menjelaskan bahwa akun akan diperiksa dan kabarnya dikirim lewat email.
@@ -15,10 +15,10 @@ Onboarding pendek, muncul selama akun belum punya dompet, dan bisa dilewati deng
 ## B. Catat pengeluaran (jalur tercepat)
 
 ```text
-Catat → nominal (keypad langsung terbuka) → kategori → Simpan
+Transaksi → Catat → nominal (keypad langsung terbuka) → kategori → Simpan
 ```
 
-Setelah kategori dipilih, daftarnya menciut menjadi satu baris sehingga Simpan langsung terlihat. Dompet terakhir dipakai sebagai default. Tanggal default sekarang. Catatan dan merchant opsional. Setelah simpan muncul "Tersimpan" dengan tombol **Urungkan**; tidak ada layar review. Tanpa koneksi alurnya sama: transaksi tersimpan di perangkat bertanda "menunggu sinkron" dan terkirim sendiri nanti.
+Di layar lebar tombol Catat selalu ada di sidebar. Setelah kategori dipilih, daftarnya menciut menjadi satu baris sehingga Simpan langsung terlihat. Dompet terakhir dipakai sebagai default. Tanggal default sekarang. Catatan dan merchant opsional. Setelah simpan muncul "Tersimpan" dengan tombol **Urungkan**; tidak ada layar review. Tanpa koneksi alurnya sama: transaksi tersimpan di perangkat bertanda "menunggu sinkron" dan terkirim sendiri nanti.
 
 ## C. Transfer dengan admin
 

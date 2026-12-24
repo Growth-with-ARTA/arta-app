@@ -358,7 +358,8 @@ class LocalStore {
         if (_wiped) return;
         if (page['reset'] == true) await _startOver();
         for (final type in RowType.values) {
-          for (final row in page[type.path] as List) {
+          // Missing from a server that is older than this app.
+          for (final row in page[type.list] as List? ?? const []) {
             await _putServerRow(type, row as Map<String, dynamic>);
           }
         }
@@ -398,6 +399,7 @@ class LocalStore {
     'sort_order',
     'balance',
     'reconciled_at',
+    'recurring_id',
   };
 
   /// Another tab may have stored a newer version already.

@@ -37,7 +37,10 @@ class Transaction {
       amount = row.data['amount'] as int,
       fee = row.data['fee'] as int? ?? 0,
       categoryId = row.data['category_id'] as String?,
-      occurredAt = DateTime.parse(row.data['occurred_at'] as String).toLocal(),
+      // Something that comes back has a day instead.
+      occurredAt = DateTime.parse(
+        (row.data['occurred_at'] ?? row.data['next_due']) as String,
+      ).toLocal(),
       merchant = row.data['merchant'] as String? ?? '',
       note = row.data['note'] as String? ?? '',
       deleted = row.data['deleted'] as bool? ?? false;
@@ -107,8 +110,9 @@ class Names {
     if (t.note.isNotEmpty) t.note,
   ].join(' · ');
 
-  IconData icon(Transaction t) =>
-      _categories[t.categoryId]?.icon ?? t.type.icon;
+  IconData icon(Transaction t) => categoryIcon(t.categoryId) ?? t.type.icon;
+
+  IconData? categoryIcon(String? id) => _categories[id]?.icon;
 
   /// Paying a debt costs interest rather than an admin fee (docs/02 of the API).
   String feeLabel(String? toAccountId) =>

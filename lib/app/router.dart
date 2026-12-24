@@ -14,8 +14,13 @@ import '../features/auth/ui/register_screen.dart';
 import '../features/categories/ui/categories_screen.dart';
 import '../features/home/ui/home_screen.dart';
 import '../features/account/ui/account_screen.dart';
+import '../features/account/ui/devices_screen.dart';
+import '../features/account/ui/privacy_screen.dart';
 import '../features/transactions/ui/transaction_detail_screen.dart';
 import '../features/transactions/ui/transactions_screen.dart';
+import '../features/chat/ui/chat_screen.dart';
+import '../features/insights/ui/insights_screen.dart';
+import '../features/plan/ui/plan_screen.dart';
 import '../features/onboarding/state/onboarding_view_model.dart';
 import '../features/onboarding/ui/onboarding_screen.dart';
 import 'adaptive_shell.dart';
@@ -23,8 +28,9 @@ import 'adaptive_shell.dart';
 /// Only for people who are not signed in.
 const _signedOutPaths = {'/masuk', '/daftar', '/lupa-password', '/menunggu'};
 
-/// Opened from an email, so they work whether or not someone is signed in.
-const _emailLinkPaths = {'/verifikasi', '/atur-ulang'};
+/// Work whether or not someone is signed in: the links in emails, and the
+/// privacy policy.
+const _openPaths = {'/verifikasi', '/atur-ulang', '/privasi'};
 
 final routerProvider = Provider<GoRouter>((ref) {
   // The router must live on when the session changes; it only looks again at
@@ -39,7 +45,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     refreshListenable: sessionChanged,
     redirect: (context, state) {
       final path = state.uri.path;
-      if (_emailLinkPaths.contains(path)) return null;
+      if (_openPaths.contains(path)) return null;
       final signedOutPath = _signedOutPaths.contains(path);
       return switch (ref.read(sessionProvider).status) {
         SessionStatus.loading => null, // ArtaApp shows no page yet.
@@ -76,6 +82,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             ResetPasswordScreen(token: state.uri.queryParameters['token']!),
       ),
+      GoRoute(path: '/privasi', builder: (_, _) => const PrivacyScreen()),
       GoRoute(path: '/mulai', builder: (_, _) => const OnboardingScreen()),
       ShellRoute(
         builder: (context, state, child) => AdaptiveShell(child: child),
@@ -123,6 +130,12 @@ final routerProvider = Provider<GoRouter>((ref) {
                   ),
                 ],
               ),
+              GoRoute(path: 'rencana', builder: (_, _) => const PlanScreen()),
+              GoRoute(
+                path: 'wawasan',
+                builder: (_, _) => const InsightsScreen(),
+              ),
+              GoRoute(path: 'tanya', builder: (_, _) => const ChatScreen()),
               GoRoute(
                 path: 'akun',
                 builder: (_, _) => const AccountScreen(),
@@ -130,6 +143,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'kategori',
                     builder: (_, _) => const CategoriesScreen(),
+                  ),
+                  GoRoute(
+                    path: 'perangkat',
+                    builder: (_, _) => const DevicesScreen(),
                   ),
                   GoRoute(
                     path: 'pengguna-baru',

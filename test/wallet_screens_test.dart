@@ -65,16 +65,27 @@ void main() {
   testWidgets('welcomes a new account up to its first wallet', (tester) async {
     final api = _api({
       'sync': [page()],
-      'me': [(200, profile(startDay: 25))],
+      'me': [(200, profile()), (200, profile(startDay: 25))],
       'accounts': [offline],
     });
     await _open(tester, api);
     expect(find.text('Selamat datang'), findsOneWidget);
     await _tap(tester, _button('Mulai'));
+    await _tap(tester, _button('Lanjut')); // nothing about themselves
+    expect(api.to('me'), isEmpty);
+    await _tap(tester, find.text('Kembali'));
+    await _tap(tester, find.text('Wanita (Mba)'));
+    await tester.enterText(_field('Tempat lahir (opsional)'), ' Bandung ');
+    await _tap(tester, _button('Lanjut'));
+    expect(api.to('me').single.data, {
+      'gender': 'female',
+      'birth_place': 'Bandung',
+      'birth_date': '',
+    });
     await _tap(tester, find.text('25'));
     expect(find.textContaining('tanggal 25 sampai 24'), findsOneWidget);
     await _tap(tester, _button('Lanjut'));
-    expect(api.to('me').single.data, {'period_start_day': 25});
+    expect(api.to('me').last.data, {'period_start_day': 25});
 
     await _tap(tester, _button('Tambah dompet'));
     await _tap(tester, _button('Simpan'));
@@ -123,7 +134,8 @@ void main() {
     expect(find.text('Selalu lunas tiap tagihan'), findsOneWidget);
     await _tap(tester, find.byTooltip('Kembali'));
     expect(_button('Tambah dompet'), findsOneWidget);
-    await _tap(tester, find.byTooltip('Kembali'));
+    expect(find.byTooltip('Kembali'), findsNothing); // a tab of its own
+    await _tap(tester, find.bySemanticsLabel('Beranda'));
     expect(find.text('Halo, Budi'), findsOneWidget);
   });
 
@@ -203,7 +215,7 @@ void main() {
     tester,
   ) async {
     await _open(tester, _api(), path: '/dompet', width: 1280);
-    expect(find.widgetWithText(ListTile, 'Dompet'), findsOneWidget);
+    expect(find.bySemanticsLabel('Tutup sidebar'), findsOneWidget);
     expect(find.text('Saldo'), findsOneWidget); // the first one, at once
     await _tap(tester, find.text('Kartu biru'));
     expect(find.text('Sisa utang'), findsOneWidget);
@@ -351,6 +363,8 @@ void main() {
     );
     await check('welcome');
     await _tap(tester, _button('Mulai'));
+    await check('person');
+    await _tap(tester, _button('Lanjut'));
     await check('period');
     handle.dispose();
   });

@@ -73,7 +73,9 @@ void main() {
       'transactions': [offline],
     });
     await _open(tester, api, path: '/');
-    await _tap(tester, _button('Catat'));
+    expect(find.byTooltip('Catat'), findsNothing); // only in Transaksi
+    await _tap(tester, find.bySemanticsLabel('Transaksi'));
+    await _tap(tester, find.byTooltip('Catat'));
     await tester.enterText(_field('Nominal'), '25000');
     await _tap(tester, find.text('Makan & Minum'));
     await _tap(tester, _button('Simpan'));
@@ -86,7 +88,6 @@ void main() {
       'merchant': '',
       'note': '',
     });
-    await _tap(tester, find.bySemanticsLabel('Transaksi'));
     expect(find.text('Hari ini'), findsOneWidget);
     expect(find.text('−Rp25.000'), findsOneWidget);
     expect(find.text('Menunggu sinkron'), findsOneWidget);
@@ -97,7 +98,7 @@ void main() {
   testWidgets('explains what is missing', (tester) async {
     final api = _api();
     await _open(tester, api);
-    await _tap(tester, _button('Catat'));
+    await _tap(tester, find.byTooltip('Catat'));
     await _tap(tester, _button('Simpan'));
     expect(find.text('Isi nominalnya.'), findsOneWidget);
     expect(find.text('Pilih kategorinya.'), findsOneWidget);
@@ -111,7 +112,7 @@ void main() {
       'transactions': [offline],
     });
     await _open(tester, api);
-    await _tap(tester, _button('Catat'));
+    await _tap(tester, find.byTooltip('Catat'));
     await _tap(tester, find.text('Transfer'));
     await tester.enterText(_field('Nominal'), '100000');
     await _tap(tester, find.text('GoPay'));
@@ -143,7 +144,7 @@ void main() {
       'transactions': [offline],
     });
     await _open(tester, api);
-    await _tap(tester, _button('Catat'));
+    await _tap(tester, find.byTooltip('Catat'));
     await _tap(tester, find.text('Transfer'));
     await tester.enterText(_field('Biaya admin (opsional)'), '1000');
     await _tap(tester, find.text('Pengeluaran'));
@@ -259,7 +260,7 @@ void main() {
       width: 1280,
     );
     expect(_button('Ubah'), findsOneWidget);
-    expect(_button('Catat'), findsOneWidget);
+    expect(find.bySemanticsLabel('Catat'), findsOneWidget);
     await _tap(tester, find.text('Toko').first);
     expect(find.text('Toko'), findsNWidgets(3)); // row, title and fact
   });

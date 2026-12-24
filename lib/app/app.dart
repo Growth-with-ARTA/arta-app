@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/sync/sync_view_model.dart';
 import '../features/auth/state/session_view_model.dart';
+import '../features/plan/state/reminders.dart';
 import 'router.dart';
 import 'splash.dart';
 import 'surfaces.dart';
@@ -29,6 +30,7 @@ class _ArtaAppState extends ConsumerState<ArtaApp> {
     );
     // Keeps the sync running on every screen.
     ref.listenManual(syncProvider, (_, _) {});
+    ref.listenManual(reminderPlanProvider, (_, _) {});
   }
 
   @override

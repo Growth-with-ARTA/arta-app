@@ -88,7 +88,6 @@ class _AccountListState extends ConsumerState<_AccountList> {
     );
     return ArtaPage(
       title: 'Dompet',
-      backTo: MediaQuery.sizeOf(context).width < wideWidth ? '/' : null,
       onRefresh: ref.read(syncProvider.notifier).sync,
       status: const SyncStatus(),
       children: [

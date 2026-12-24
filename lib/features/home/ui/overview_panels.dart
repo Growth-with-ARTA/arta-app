@@ -6,17 +6,18 @@ import 'package:go_router/go_router.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../app/fields.dart';
-import '../../../app/motion.dart';
 import '../../../app/surfaces.dart';
 import '../../../app/sync_widgets.dart';
 import '../../../app/theme.dart';
 import '../../../core/format.dart';
-import '../../../core/sync/local_store.dart';
 import '../../../core/sync/sync_view_model.dart';
 import '../../accounts/data/account.dart';
+import '../../plan/data/budget.dart';
+import '../../plan/state/budgets_view_model.dart';
+import '../../plan/ui/budget_section.dart';
 import '../state/overview_view_model.dart';
 
-/// What the user has and where it went, or why that is not there yet.
+/// Where the money went, or why that is not there yet.
 class OverviewPanels extends ConsumerWidget {
   const OverviewPanels({super.key, required this.accounts});
 
@@ -38,101 +39,20 @@ class OverviewPanels extends ConsumerWidget {
       for (final account in accounts)
         if (overview.toReconcile.contains(account.id)) account,
     ];
+    final over = [
+      for (final b in ref.watch(budgetsProvider).value ?? const <Budget>[])
+        if (b.figures?.status == BudgetStatus.over) b,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: gap,
       children: [
-        _Totals(overview, uncounted: ref.watch(unsentProvider).value ?? 0),
         _Period(overview),
+        if (over.isNotEmpty) _OverBudget(over),
         if (open.isNotEmpty) _ToReconcile(open),
       ],
     );
   }
-}
-
-class _Totals extends StatelessWidget {
-  const _Totals(this.overview, {this.uncounted = 0});
-
-  final Overview overview;
-  final int uncounted;
-
-  @override
-  Widget build(BuildContext context) => Panel(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const Center(child: GroupLabel('Total uang')),
-        const SizedBox(height: 6),
-        Center(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: RollingCount(
-              overview.totalMoney,
-              format: formatRupiah,
-              style: Theme.of(context).textTheme.displaySmall,
-            ),
-          ),
-        ),
-        if (overview.totalDebt > 0)
-          Padding(
-            padding: const EdgeInsets.only(top: 16),
-            child: Row(
-              spacing: gap,
-              children: [
-                _Half('Total utang', overview.totalDebt),
-                _Half('Posisi bersih', overview.net),
-              ],
-            ),
-          ),
-        if (uncounted > 0)
-          Padding(
-            padding: const EdgeInsets.only(top: 14),
-            child: Center(
-              child: InfoChip(
-                icon: markIcon(SyncMark.waiting),
-                label: '$uncounted perubahan belum dihitung',
-              ),
-            ),
-          ),
-      ],
-    ),
-  );
-}
-
-/// One of two equal halves below the total.
-class _Half extends StatelessWidget {
-  const _Half(this.label, this.amount);
-
-  final String label;
-  final int amount;
-
-  @override
-  Widget build(BuildContext context) => Expanded(
-    child: MergeSemantics(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        decoration: ShapeDecoration(color: chipFill, shape: smooth(16)),
-        child: Column(
-          spacing: 2,
-          children: [
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.labelMedium
-                  ?.copyWith(color: artaColors.onSurfaceVariant),
-            ),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                formatRupiah(amount),
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
 }
 
 class _Period extends StatelessWidget {
@@ -215,7 +135,6 @@ class _Part extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final percent = part.percent;
-    final share = ((percent ?? 0) / 100).clamp(0.0, 1.0);
     return MergeSemantics(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -230,19 +149,9 @@ class _Part extends StatelessWidget {
           if (percent != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
-              child: TweenAnimationBuilder(
-                tween: Tween(begin: 0.0, end: share),
-                duration: motion(context, 420),
-                curve: Curves.easeOutCubic,
-                builder: (context, value, _) => ExcludeSemantics(
-                  child: LinearProgressIndicator(
-                    value: value,
-                    minHeight: 6,
-                    borderRadius: BorderRadius.circular(3),
-                    color: isRest ? artaColors.outline : artaColors.onSurface,
-                    backgroundColor: Colors.white.withValues(alpha: 0.10),
-                  ),
-                ),
+              child: ShareBar(
+                percent,
+                color: isRest ? artaColors.outline : null,
               ),
             ),
           if (note case final note?)
@@ -258,6 +167,21 @@ class _Part extends StatelessWidget {
       ),
     );
   }
+}
+
+class _OverBudget extends StatelessWidget {
+  const _OverBudget(this.budgets);
+
+  final List<Budget> budgets;
+
+  /// The rest is in Rencana.
+  static const _shown = 3;
+
+  @override
+  Widget build(BuildContext context) => PanelGroup(
+    'Melebihi anggaran${budgets.length > _shown ? ' (${budgets.length})' : ''}',
+    children: [for (final b in budgets.take(_shown)) BudgetRow(b)],
+  );
 }
 
 class _ToReconcile extends StatelessWidget {
@@ -296,7 +220,7 @@ class _ToReconcile extends StatelessWidget {
   );
 }
 
-/// The shape of the first two cards, so nothing jumps when the numbers arrive.
+/// The shape of the first card, so nothing jumps when the numbers arrive.
 class _Skeleton extends StatelessWidget {
   const _Skeleton();
 
@@ -311,12 +235,9 @@ class _Skeleton extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 8,
           children: [
-            const Text('Total uang'),
-            Text(
-              'Rp1.000.000',
-              style: Theme.of(context).textTheme.displaySmall,
-            ),
-            const Text('Kebutuhan dan keinginan'),
+            const Text('Ke mana uang Anda'),
+            for (final part in ['Kebutuhan', 'Keinginan', 'Tabungan'])
+              Text('$part Rp1.000.000'),
           ],
         ),
       ),

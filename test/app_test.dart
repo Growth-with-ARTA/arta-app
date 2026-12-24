@@ -247,6 +247,66 @@ void main() {
     expect(find.text('Lihat semua lisensi'), findsOneWidget);
   });
 
+  testWidgets('has every menu within reach, by name', (tester) async {
+    const menus = {
+      'Transaksi': '/transaksi',
+      'Dompet': '/dompet',
+      'Rencana': '/rencana',
+      'Wawasan': '/wawasan',
+      'Tanya ARTA': '/tanya',
+      'Beranda': '/',
+    };
+    for (final width in [360.0, 1200.0]) {
+      _setWidth(tester, width);
+      await _open(tester, _api({}));
+      final router = ProviderScope.containerOf(
+        tester.element(find.byType(Scaffold).first),
+      ).read(routerProvider);
+      for (final MapEntry(key: label, value: path) in menus.entries) {
+        await tester.tap(find.bySemanticsLabel(label));
+        await tester.pumpAndSettle();
+        expect(router.state.uri.path, path);
+        expect(tester.takeException(), isNull, reason: '$path at $width');
+      }
+      // The names are only read out; on a phone nothing is written.
+      expect(
+        find.text('Wawasan'),
+        width == 360 ? findsNothing : findsOneWidget,
+      );
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('folds the sidebar, and remembers it', (tester) async {
+    _setWidth(tester, 1200);
+    final device = MemoryDevice();
+    Future<void> open() async {
+      await tester.pumpWidget(
+        artaWith(_api({}), MemoryTokenStore('refresh-0', '1'), device),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    double left() => tester.getTopLeft(find.byType(ListView).last).dx;
+    await open();
+    final wide = left();
+    await tester.tap(find.bySemanticsLabel('Tutup sidebar'));
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle(); // the choice is stored first
+    expect(tester.takeException(), isNull);
+    expect(left(), lessThan(wide));
+    expect(find.byTooltip('Transaksi'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Transaksi'));
+    await tester.pumpAndSettle();
+    expect(find.text('Belum ada transaksi.'), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+    await open();
+    await tester.tap(find.bySemanticsLabel('Buka sidebar'));
+    await tester.pumpAndSettle();
+    expect(left(), wide);
+  });
+
   testWidgets('has a sidebar only on wide screens', (tester) async {
     for (final (width, sidebar) in [
       (390.0, false),
@@ -256,7 +316,7 @@ void main() {
       _setWidth(tester, width);
       await _open(tester, _api({}));
       expect(
-        find.widgetWithText(ListTile, 'Beranda'),
+        find.bySemanticsLabel('Tutup sidebar'),
         sidebar ? findsOneWidget : findsNothing,
         reason: 'width $width',
       );
@@ -278,7 +338,14 @@ void main() {
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     }
 
-    for (final path in ['/', '/akun', _approvals]) {
+    for (final path in [
+      '/',
+      '/akun',
+      '/rencana',
+      '/wawasan',
+      '/tanya',
+      _approvals,
+    ]) {
       await _open(tester, _adminApi(), path);
       await check(path);
       if (path == _approvals) {

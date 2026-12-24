@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:arta/app/theme.dart';
 import 'package:arta/core/api/api_exception.dart';
+import 'package:arta/core/config.dart';
 import 'package:arta/core/format.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -39,6 +42,13 @@ DioException _error(DioExceptionType type, {int? status, Object? data}) {
 }
 
 void main() {
+  test('knows its own version', () {
+    expect(
+      File('pubspec.yaml').readAsStringSync(),
+      contains('\nversion: ${AppConfig.version}+'),
+    );
+  });
+
   setUpAll(() => initializeDateFormatting('id_ID'));
 
   test('formats rupiah and dates the Indonesian way', () {

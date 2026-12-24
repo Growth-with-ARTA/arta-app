@@ -68,6 +68,29 @@ FakeApi _api(Map<String, List<Reply>> replies) => FakeApi({
 });
 
 void main() {
+  test('fetches everything again after an update that knows more', () async {
+    final device = MemoryDevice();
+    final before = _App(_api({}), device: device);
+    await before.sync();
+    // As ARTA 0.3.0 left it: it moved past rows that it did not know.
+    final file = await device.open('1');
+    await file.customStatement('PRAGMA user_version = 1');
+    await file.close();
+    before.container.dispose();
+
+    final after = _App(
+      _api({
+        'sync': [
+          page(recurring: [berulang('r', due: '2026-12-25')]),
+        ],
+      }),
+      device: device,
+    );
+    await after.sync();
+    expect(after.api.to('sync').first.uri.query, 'cursor=0');
+    expect(await (await after.store).read(RowType.recurring), hasLength(1));
+  });
+
   test('fetches page after page and remembers where it was', () async {
     final app = _App(
       _api({

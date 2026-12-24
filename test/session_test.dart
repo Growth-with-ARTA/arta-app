@@ -88,7 +88,10 @@ void main() {
         if (api.to('refresh').length == 1) store.token = 'from-other-tab';
       };
       final container = await _start(api, store);
-      await Future<void>.delayed(const Duration(milliseconds: 500));
+      // Until it is there, not for a fixed time: a busy computer is slow.
+      for (var i = 0; i < 100 && store.token != 'refresh-2'; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
       expect(_state(container).status, SessionStatus.signedIn);
       expect(api.to('refresh').last.data, {'refresh_token': 'from-other-tab'});
       expect(store.token, 'refresh-2');

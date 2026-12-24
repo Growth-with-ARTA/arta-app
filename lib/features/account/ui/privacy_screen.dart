@@ -1,0 +1,121 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../app/adaptive_shell.dart';
+import '../../../app/surfaces.dart';
+import '../../../app/theme.dart';
+import '../../../core/config.dart';
+
+const _sections = [
+  (
+    'Yang disimpan',
+    'Nama, email, dan password Anda, serta semua yang Anda catat: dompet, '
+        'utang, kategori, transaksi, anggaran, tujuan, dan pencocokan saldo. '
+        'Status keluarga, jenis kelamin, serta tempat dan tanggal lahir hanya '
+        'disimpan bila Anda mengisinya. Password disimpan dalam bentuk acak yang tidak bisa dibaca '
+        'kembali. Untuk setiap perangkat yang masuk, ARTA menyimpan jenis aplikasi atau browser dan '
+        'waktu terakhir aktif.',
+  ),
+  (
+    'Dipakai untuk apa',
+    'Hanya untuk menjalankan ARTA: menghitung saldo dan ringkasan Anda, '
+        'menyapa Anda dan menampilkan umur Anda di Akun, '
+        'menyamakan data di perangkat Anda, dan mengirim email tentang akun. '
+        'Tidak ada iklan atau pelacak di aplikasi, dan data Anda tidak dijual atau '
+        'dikirim ke layanan AI.',
+  ),
+  (
+    'Siapa yang bisa melihat',
+    'Di aplikasi, catatan keuangan Anda hanya tampil untuk Anda. Pengelola '
+        'melihat nama, email, tanggal daftar, dan status akun untuk menyetujui '
+        'pendaftaran. Pengelola juga memegang server dan databasenya, dan '
+        'hanya membukanya untuk perawatan atau atas permintaan Anda.',
+  ),
+  (
+    'Layanan pihak lain',
+    'Brevo mengirim email ARTA, jadi alamat email Anda melewati layanannya. '
+        'Cloudflare menyajikan versi web. Cek pembaruan di Android bertanya ke '
+        'GitHub, yang melihat alamat IP Anda tetapi tidak menerima data akun. '
+        'Data Anda sendiri berada di server '
+        'yang disewa ARTA. Alamat IP dipakai sesaat untuk membatasi percobaan '
+        'masuk.',
+  ),
+  (
+    'Di perangkat Anda',
+    'ARTA menyimpan salinan data di HP atau browser supaya tetap bisa dipakai '
+        'tanpa internet. Salinan itu dihapus saat Anda memilih Keluar. Siapa '
+        'pun yang bisa membuka perangkat Anda bisa melihatnya, jadi pakai '
+        'kunci layar.',
+  ),
+  (
+    'Berapa lama',
+    'Selama akun Anda ada. Begitu Anda menghapus akun, datanya langsung hilang '
+        'dari server, dan dari salinan cadangan paling lama 30 hari kemudian. '
+        'Pendaftaran yang emailnya tidak diverifikasi dihapus setelah 7 hari.',
+  ),
+  (
+    'Hak Anda',
+    'Anda bisa mengubah catatan kapan saja. Di halaman Akun, Anda bisa '
+        'mengunduh semua data, mengeluarkan perangkat, dan menghapus akun. '
+        'Kalau tidak bisa masuk, kirim permintaannya ke alamat di bawah.',
+  ),
+];
+
+/// Open to everyone, also before they have an account.
+class PrivacyScreen extends StatelessWidget {
+  const PrivacyScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      bottom: false,
+      child: ArtaPage(
+        title: 'Kebijakan privasi',
+        onBack: () => context.canPop() ? context.pop() : context.go('/'),
+        children: [
+          Panel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 24,
+              children: [
+                for (final (title, body) in _sections) _Section(title, body),
+                const _Section(
+                  'Hubungi ARTA',
+                  '${AppConfig.contactEmail}\n${AppConfig.contactPlace}',
+                ),
+                Text(
+                  'Terakhir diperbarui 24 Desember 2026',
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: artaColors.onSurfaceVariant),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _Section extends StatelessWidget {
+  const _Section(this.title, this.body);
+
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 6,
+      children: [
+        Semantics(header: true, child: Text(title, style: text.titleMedium)),
+        SelectableText(
+          body,
+          style: text.bodyMedium?.copyWith(color: artaColors.onSurfaceVariant),
+        ),
+      ],
+    );
+  }
+}

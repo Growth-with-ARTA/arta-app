@@ -10,13 +10,20 @@ part 'local_database.g.dart';
 enum RowType {
   account('accounts'),
   category('categories'),
+  recurring('recurring'),
   // After what it points at: LocalStore offers rows again in this order.
-  transaction('transactions');
+  transaction('transactions'),
+  budget('budgets'),
+  goal('goals'),
+  goalEntry('goal-entries');
 
   const RowType(this.path);
 
-  /// The endpoint, and the list in the answer of /sync.
+  /// The endpoint.
   final String path;
+
+  /// The list in the answer of /sync.
+  String get list => path.replaceAll('-', '_');
 }
 
 /// Why the server did not take a change. Both wait for the user.
@@ -56,8 +63,8 @@ class Outbox extends Table {
   TextColumn get message => text().nullable()();
 }
 
-/// The sync cursor, the profile, when the server last answered and the numbers
-/// of the home screen: [FactName].
+/// The sync cursor, the profile, when the server last answered, the numbers of
+/// the home screen, and what the user chose for this device: [FactName].
 class Facts extends Table {
   TextColumn get name => text()();
   TextColumn get value => text()();
@@ -66,7 +73,7 @@ class Facts extends Table {
   Set<Column> get primaryKey => {name};
 }
 
-enum FactName { cursor, me, syncedAt, overview }
+enum FactName { cursor, me, syncedAt, overview, health, sidebar, reminders }
 
 /// Everything ARTA keeps on this device for one account (docs/adr/0005).
 @DriftDatabase(tables: [ServerRows, Outbox, Facts])
@@ -99,7 +106,16 @@ class LocalDatabase extends _$LocalDatabase {
   }
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 3;
+
+  /// An older ARTA skipped the types of row it did not know, and moved its
+  /// cursor past them. So each new [RowType] needs a new version here, which
+  /// fetches everything once more.
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (_, _, _) =>
+        (delete(facts)..where((f) => f.name.equals(FactName.cursor.name))).go(),
+  );
 
   /// Leaves an empty file: deleting it would break other tabs that use it.
   Future<void> wipe() async {

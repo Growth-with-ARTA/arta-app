@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_exception.dart';
-import '../../../core/sync/local_store.dart';
 import '../../../core/sync/sync_view_model.dart';
 import '../../auth/state/session_view_model.dart';
 
@@ -27,26 +26,13 @@ class Reconciler {
   final Ref _ref;
 
   Future<Reconciliation> look(String accountId, int actual) async {
-    await _sendEverything();
+    await _ref.read(syncProvider.notifier).sendEverything();
     return _post(accountId, {'actual_balance': actual});
-  }
-
-  Future<void> _sendEverything() async {
-    await _ref.read(syncProvider.notifier).sync();
-    if (_ref.read(syncProvider).error case final error?) throw error;
-    final store = await _ref.read(localStoreProvider.future);
-    if (await store!.countUnsent() > 0) {
-      throw const ApiException(
-        'unsent',
-        'Masih ada perubahan yang belum sampai ke server. Selesaikan dulu di '
-            'Beranda, lalu cocokkan lagi.',
-      );
-    }
   }
 
   /// Stores what the user has seen. The same [id] makes trying again safe.
   Future<void> save(String accountId, String id, Reconciliation seen) async {
-    await _sendEverything();
+    await _ref.read(syncProvider.notifier).sendEverything();
     await _post(accountId, {
       'id': id,
       'actual_balance': seen.actual,

@@ -146,15 +146,18 @@ class AuthSubmit extends StatelessWidget {
     required this.label,
     required this.busy,
     required this.onPressed,
+    this.style,
   });
 
   final String label;
   final bool busy;
+  final ButtonStyle? style;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) => Pressable(
     child: FilledButton(
+      style: style,
       onPressed: busy ? null : onPressed,
       child: busy
           ? SizedBox.square(

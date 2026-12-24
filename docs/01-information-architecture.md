@@ -4,8 +4,10 @@
 
 | Lebar layar | Navigasi |
 |---|---|
-| di bawah 900 px | Pil mengambang di bawah: **Beranda, Transaksi, Rencana, Wawasan, Tanya**. Tombol **Catat** di sebelah kanannya, dalam jangkauan jempol. Tab ditambahkan saat layarnya ada; sampai F2.2 baru Beranda dan Transaksi. Dompet dibuka dari Beranda, Akun dari avatar |
-| 900 px ke atas | Sidebar: Beranda, Transaksi, Dompet, Rencana, Wawasan, Tanya ARTA, Akun. Tombol Catat di atas |
+| di bawah 900 px | Pil mengambang di bawah, hanya ikon: **Beranda, Transaksi, Dompet, Rencana, Wawasan, Tanya ARTA**. Tombol **Catat** ada di kepala Transaksi (diminta pengelola 2026-12-24). Akun dibuka dari avatar di Beranda |
+| 900 px ke atas | Sidebar yang bisa ditutup menjadi deretan ikon: tombol Catat, keenam menu yang sama, dan Akun |
+
+Nama menu tidak tertulis di pil, tetapi tetap dibacakan pembaca layar dan muncul bila ikonnya ditahan. Semua menu disiapkan sejak F3.0 atas permintaan pengelola (2026-12-24): isi yang belum ada ditulis di kartu "Segera hadir" dan tidak bisa diketuk.
 
 Halaman awal setelah masuk: Beranda. Tanya ARTA adalah tab penuh, bukan tombol melayang. Tidak ada pusat notifikasi di MVP; pengingat (jatuh tempo, cocokkan saldo) tampil di Beranda. Menu **Setujui pengguna baru** muncul di Akun hanya bila `/me` menyatakan `is_admin`, dengan jumlah antrean sebagai penanda.
 
@@ -19,19 +21,19 @@ Endpoint ditulis tanpa awalan `/api/v1`. Tabel ada di [model data](https://githu
 |---|---|---|---|---|
 | Auth | Masuk, Daftar, Verifikasi email, Menunggu persetujuan, Lupa password, Atur ulang password | `/auth/*` | `users`, `email_tokens` | F1.2 |
 | Akun | Setujui pengguna baru (hanya akun admin) | `/admin/registrations` | `users` | F1.3 |
-| Onboarding (`/mulai`) | Sambutan; Periode (tanggal gajian) | `PATCH /me` | `users` | F2.0 |
+| Onboarding (`/mulai`) | Sambutan; Tentang Anda (jenis kelamin, tempat dan tanggal lahir, semuanya opsional); Periode (tanggal gajian) | `PATCH /me` | `users` | F2.0 |
 | Onboarding | Dompet dan saldo awal | `POST /accounts` | `accounts` | F2.0 |
-| Onboarding | Status keluarga dan dana darurat | `PATCH /me` | `users` | F3.2 |
+| Rencana | Dana darurat: status keluarga, basis, dan pengali, saat pertama dibuat | `PATCH /me`, `/goals` | `users`, `goals` | F3.2 |
 | Onboarding | Persetujuan AI | `PUT /me/ai-consent` | `users` | F5.0 |
-| Beranda | Total uang, ke mana uang pergi, belum tercatat, perhatian, saldo per dompet | `GET /overview`, `/sync` | `accounts`, `transactions` | F2.3 |
+| Beranda | Total uang, ke mana uang pergi, belum tercatat, perhatian, harga pasar, saldo per dompet | `GET /overview`, `/sync` | `accounts`, `transactions` | F2.3 |
 | Catat | Lembar Pemasukan, Pengeluaran, Transfer | `POST /transactions` | `transactions` | F2.1 |
 | Transaksi | Daftar dan filter; Detail dan ubah | `/transactions` | `transactions` | F2.1 |
 | Dompet | Daftar; Detail; Tambah dan ubah | `/accounts` | `accounts` | F2.0 |
 | Dompet | Cocokkan saldo | `POST /accounts/{id}/reconcile` | `reconciliations`, `transactions` | F2.2 |
 | Dompet | Utang | `/accounts` (`role=debt`) | `accounts` | F2.0 |
-| Rencana | Berulang: daftar, form, jatuh tempo | `/recurring` | `recurring_rules` | F3.0 |
+| Rencana | Berulang: daftar, form, jatuh tempo | `/recurring` | `recurring` | F3.0 |
 | Rencana | Anggaran: daftar, form, detail | `/budgets` | `budgets` | F3.1 |
-| Rencana | Tujuan: daftar berurut prioritas, form, detail, kontribusi | `/goals` | `goals`, `goal_entries` | F3.2 |
+| Rencana | Tujuan: daftar berurut prioritas, form, detail, kontribusi, arsip | `/goals`, `/goal-entries` | `goals`, `goal_entries` | F3.2 |
 | Wawasan | Kesehatan (4 indikator) | `GET /analysis/health` | `transactions`, `accounts` | F4.0 |
 | Wawasan | 50/30/20 | `GET /analysis/benchmark` | `transactions` | F4.1 |
 | Wawasan | 7 Tangga | `GET /analysis/ladder` | `accounts`, `goals`, `users` | F4.2 |
@@ -39,12 +41,13 @@ Endpoint ditulis tanpa awalan `/api/v1`. Tabel ada di [model data](https://githu
 | Wawasan | Simulator compounding | `POST /analysis/compounding` | tidak disimpan | F4.4 |
 | Wawasan | Insight AI: daftar dan detail | `/insights` | `insights` | F5.3 |
 | Tanya | Daftar percakapan; Percakapan | `/conversations` | `conversations`, `messages` | F5.1 |
-| Akun | Profil dan periode | `GET`, `PATCH /me` | `users` | F2.0 |
+| Akun | Profil (nama, jenis kelamin, tempat dan tanggal lahir) dan periode | `GET`, `PATCH /me` | `users` | F2.0 |
 | Akun | Kategori | `/categories` | `categories` | F2.0 |
-| Akun | Sesi | `/auth/sessions` | `refresh_tokens` | F2.4 |
-| Akun | Ekspor data; Hapus akun | `GET /me/export`, `DELETE /me` | semua | F2.4 |
-| Akun | Kebijakan privasi | statis | | F2.4 |
+| Akun | Perangkat (sesi) | `/auth/sessions` | `refresh_tokens` | F2.4 |
+| Akun | Unduh data; Hapus akun (tidak untuk admin) | `GET /me/export`, `DELETE /me` | semua | F2.4 |
+| Akun | Cek pembaruan | rilis GitHub (Android), `version.json` (web) | | F3.0 |
+| Akun | Kebijakan privasi, juga dari Daftar dan tanpa masuk | statis | | F2.4 |
 | Akun | Tentang: kredit Figtree (sementara di Beranda sejak F1.1), atribusi 7 Tangga, disclaimer | statis | | F4.2 |
 | Akun | Privasi dan AI | `PUT /me/ai-consent` | `users` | F5.0 |
 
-Aturan navigasi: aksi utama mudah ditemukan; kembali ke konteks sebelumnya; halaman detail menyebut periodenya; fitur yang belum ada tidak ditampilkan.
+Aturan navigasi: aksi utama mudah ditemukan; kembali ke konteks sebelumnya; halaman detail menyebut periodenya; fitur yang belum ada hanya muncul di kartu "Segera hadir", tanpa menjanjikan tanggal.
