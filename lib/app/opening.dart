@@ -2,8 +2,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
-import 'mark.dart';
-import 'theme.dart';
+import '../shared/mark.dart';
+import '../shared/theme.dart';
 
 /// The scene in which the mark comes to be. A line of light opens on the
 /// horizon, two threads climb from it to the peak, light fills the two sides,

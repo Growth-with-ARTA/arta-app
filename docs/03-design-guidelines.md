@@ -15,7 +15,7 @@ Pengelola menyetujui arah hitam netral pada 2026-12-24 dan meminta kacanya diper
 
 ## Palet
 
-Hanya tema gelap. Sumbernya `lib/app/theme.dart`; ubah keduanya bersama. Kontras teks, termasuk di atas lembar, diuji di `test/core_test.dart`.
+Hanya tema gelap. Sumbernya `lib/shared/theme.dart`; ubah keduanya bersama. Kontras teks, termasuk di atas lembar, diuji di `test/core_test.dart`.
 
 | Peran | Warna | Dipakai untuk |
 |---|---|---|
@@ -36,7 +36,7 @@ Jangan menambah cahaya atau gradasi **berwarna**. Itu yang membuat versi pertama
 
 ## Permukaan
 
-Semua ada di `lib/app/surfaces.dart`. Kaca hanya terlihat sebagai kaca bila ada sesuatu di belakangnya, dan itu tugas `Ambient`.
+Semua ada di `lib/shared/surfaces.dart`. Kaca hanya terlihat sebagai kaca bila ada sesuatu di belakangnya, dan itu tugas `Ambient`.
 
 - `Ambient`: ruang hitam di belakang semua layar, berisi siluet gunungan dari logo yang jauh dan tidak fokus. Siluet itu diam saat isi digulir. Terangnya paling banyak 15%. Digambar sekali per ukuran layar lalu dipakai ulang; memburamkannya di setiap frame adalah beban terbesar di web.
 - `Glass`: lapisan tipis yang lebih terang di sudut kiri atas, dan tepi 1 px yang menangkap cahaya. Tanpa bayangan: di atas hitam tidak terlihat, tetapi butuh satu pemburaman per panel. Latarnya sudah buram, jadi panel biasa tidak memakai `BackdropFilter`.
@@ -46,20 +46,20 @@ Semua ada di `lib/app/surfaces.dart`. Kaca hanya terlihat sebagai kaca bila ada 
 - `showArtaSheet` (blur 36) dan pil navigasi (blur 24): hanya keduanya yang memburamkan isi di belakangnya, karena di belakangnya ada tulisan yang bergerak. Sudut 36, jarak 8 dari tepi, latar diredupkan 50%. Banyak `BackdropFilter` membuat Flutter web tersendat.
 - Pil navigasi (`lib/app/adaptive_shell.dart`): tinggi 60, enam menu sama lebar tanpa tulisan. Tiap bagian minimal 48 dp, jadi tepinya menyempit di layar 360. Penanda bergeser ke tab yang terbuka. Isi halaman memudar di belakangnya.
 - Sidebar: 232 px saat terbuka, 72 px saat ditutup. Ikon tidak berpindah tempat, hanya namanya yang hilang dan menjadi tooltip. Pilihannya diingat per perangkat (`FactName.sidebar`).
-- `Segments`: dua atau tiga pilihan pendek dalam satu baris, dengan penanda yang sama. `Choices` dan `PeriodDayField` (`lib/app/fields.dart`): pilihan yang semuanya terlihat, minimal 48 dp. `Choices` tersusun dua kolom sama lebar (satu kolom dengan teks besar); sisa ganjil mengisi satu baris penuh. `MoneyField` memberi titik ribuan saat mengetik.
-- `AmountRow` (`lib/app/sync_widgets.dart`): baris daftar dengan nominal di kanan. `MoneyRow` memakainya untuk dompet dan transaksi, dengan tanda sinkron.
+- `Segments`: dua atau tiga pilihan pendek dalam satu baris, dengan penanda yang sama. `Choices` dan `PeriodDayField` (`lib/shared/inputs.dart`): pilihan yang semuanya terlihat, minimal 48 dp. `Choices` tersusun dua kolom sama lebar (satu kolom dengan teks besar); sisa ganjil mengisi satu baris penuh. `MoneyField` memberi titik ribuan saat mengetik.
+- `AmountRow` (`lib/shared/sync_widgets.dart`): baris daftar dengan nominal di kanan. `MoneyRow` memakainya untuk dompet dan transaksi, dengan tanda sinkron.
 - Ikon kategori bawaan dipilih dari namanya (`category.dart`); kategori buatan pengguna memakai ikon label.
 - `HomeCard` (`lib/features/home/ui/home_card.dart`): satu kartu tebal di Beranda untuk tanggal, sapaan, avatar, total uang, total utang dan posisi bersih (dua bagian sama besar), dan sinkron terakhir. Diminta pengelola 2026-12-24 dengan kartu bank tiga dimensi sebagai acuan kesan. Kedalamannya dari sisi kartu setebal 8, gunungan yang tercetak, dan kilau putih; warnanya tetap netral. Kartu miring paling banyak 7° mengikuti kursor atau jari, tidak menahan ketukan atau guliran, dan diam bila sistem meminta kurangi gerakan. Hanya kartu ini yang tiga dimensi. Sapaannya 20 dan total uangnya 36, dengan "Mas" atau "Mba" bila jenis kelamin diisi, lalu nama depan saja (`greet` di `account_repository.dart`).
 - Bagian di Beranda (`overview_panels.dart`): nominal dan persentase selalu tertulis, batang hanya membantu membandingkan. Nilai negatif tidak punya batang dan diberi satu kalimat penjelas. Sisa yang belum dialokasikan lebih redup.
 - `ShareBar` dengan `mark`: garis tegak di posisi pembanding, dipakai di 50/30/20. Batang dan garisnya putih; tidak ada warna untuk "di atas" atau "di bawah". Kalimat di bawahnya membandingkan persen yang tampil, jadi 30% tidak pernah disebut di atas 30%.
 - 7 Tangga (`ladder_screen.dart`): keadaan tiap tangga selalu tertulis di samping ikonnya. Hijau hanya untuk yang sudah terpenuhi; yang belum terpenuhi tetap netral. Hanya tangga saat ini yang punya tombol.
 - Rencana alokasi (`allocation_screen.dart`): setiap nominal punya alasan di bawahnya, dan yang sudah tercatat ditulis di samping sarannya. Kekurangan ditulis netral, tanpa warna peringatan.
-- `SyncStatus` (`lib/app/sync_widgets.dart`): satu baris di kepala halaman tentang keadaan data, keadaannya di kiri dan rinciannya di kanan; ketuk untuk menyinkron atau membuka yang perlu dicek.
+- `SyncStatus` (`lib/shared/sync_widgets.dart`): satu baris di kepala halaman tentang keadaan data, keadaannya di kiri dan rinciannya di kanan; ketuk untuk menyinkron atau membuka yang perlu dicek.
 - `quietButton` untuk tindakan kedua, `dangerButton` hanya untuk konfirmasi yang merusak.
 
 ## Gerak
 
-Semua durasi lewat `motion()` di `lib/app/motion.dart`, sehingga menjadi nol bila sistem meminta kurangi gerakan.
+Semua durasi lewat `motion()` di `lib/shared/motion.dart`, sehingga menjadi nol bila sistem meminta kurangi gerakan.
 
 | Gerak | Durasi | Kurva |
 |---|---|---|
@@ -130,7 +130,7 @@ Sebuah **gunungan** yang terbaca sebagai huruf "A". Dalam wayang, gunungan membu
 
 Aturan pakai: di atas latar gelap; sisi terang selalu di kiri; jangan diputar, diberi warna, atau diberi garis tepi. Di latar terang, pakai hitam `#0A0A0B` dengan kepekatan yang sama.
 
-Disetujui pengelola pada 2026-12-24. Bentuknya digambar di tiga tempat yang harus diubah bersama: `lib/app/mark.dart`, `web/index.html`, dan `tool/make_icons.py` (semua ukuran ikon; butuh Pillow).
+Disetujui pengelola pada 2026-12-24. Bentuknya digambar di tiga tempat yang harus diubah bersama: `lib/shared/mark.dart`, `web/index.html`, dan `tool/make_icons.py` (semua ukuran ikon; butuh Pillow).
 
 **Pembukaan.** Satu adegan 2,6 detik. Pengelola meminta yang dramatis, menilai 3,4 detik terlalu lama, dan menyetujui adegannya (2026-12-24). Semua cahayanya putih.
 

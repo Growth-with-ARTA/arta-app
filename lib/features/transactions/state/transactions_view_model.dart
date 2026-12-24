@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart' show DateUtils;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/db/local_database.dart';
+import '../../../core/row_type.dart';
+import '../../../core/session/session_view_model.dart';
+import '../../../core/sync/local_row.dart';
 import '../../../core/sync/local_store.dart';
-import '../../account/state/me_view_model.dart';
 import '../../accounts/state/accounts_view_model.dart';
-import '../../auth/state/session_view_model.dart';
 import '../../categories/state/categories_view_model.dart';
+import '../../profile/state/me_view_model.dart';
 import '../data/transaction.dart';
 
 /// Newest first. A deleted one is left out, unless the user still has to decide

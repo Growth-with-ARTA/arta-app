@@ -1,6 +1,6 @@
 import 'package:arta/core/config.dart';
-import 'package:arta/features/account/state/update_view_model.dart';
-import 'package:arta/features/account/ui/update_sheet.dart';
+import 'package:arta/features/profile/state/update_view_model.dart';
+import 'package:arta/features/profile/ui/update_sheet.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

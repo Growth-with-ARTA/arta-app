@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/sync/local_store.dart';
+import '../../../core/sync/local_row.dart';
 
 enum CategoryType {
   expense('Pengeluaran'),

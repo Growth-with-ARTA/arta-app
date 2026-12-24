@@ -3,9 +3,9 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/timezone.dart' as tz;
 
-import '../../../core/db/local_database.dart';
+import '../../../core/row_type.dart';
+import '../../../core/session/session_view_model.dart';
 import '../../../core/sync/local_store.dart';
-import '../../auth/state/session_view_model.dart';
 import '../../transactions/state/transactions_view_model.dart';
 import 'recurring_view_model.dart';
 
@@ -27,12 +27,13 @@ final remindersProvider = Provider<Reminders?>(
       : null,
 );
 
-final remindProvider = NotifierProvider<RemindViewModel, bool>(
-  RemindViewModel.new,
-);
+final reminderSettingProvider =
+    NotifierProvider<ReminderSettingViewModel, bool>(
+      ReminderSettingViewModel.new,
+    );
 
 /// Whether the user wants to be reminded on this device. Off until they ask.
-class RemindViewModel extends Notifier<bool> {
+class ReminderSettingViewModel extends Notifier<bool> {
   static const _on = 'on';
 
   @override
@@ -65,7 +66,7 @@ final reminderPlanProvider = Provider<void>((ref) {
   final names = ref.watch(namesProvider);
   final now = DateTime.now();
   reminders.replaceWith([
-    if (ref.watch(remindProvider))
+    if (ref.watch(reminderSettingProvider))
       for (final r in all)
         if (_morning(r.nextDue) case final at when at.isAfter(now))
           (title: names.title(r), at: at),

@@ -1,0 +1,116 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/format.dart';
+import '../../accounts/data/account.dart';
+import '../data/transaction.dart';
+
+/// What is filled in on the form so far: what is still missing, what it comes
+/// down to, and how it goes to the server.
+class TransactionDraft {
+  const TransactionDraft({
+    required this.type,
+    required this.amount,
+    this.fee = 0,
+    this.feeInside = false,
+    this.accountId,
+    this.toAccountId,
+    this.categoryId,
+    required this.at,
+    this.rhythm,
+    this.merchant = '',
+    this.note = '',
+  });
+
+  final TransactionType type;
+
+  /// As typed.
+  final int amount;
+  final int fee;
+
+  /// Whether the fee is part of the amount that was typed.
+  final bool feeInside;
+  final String? accountId;
+  final String? toAccountId;
+  final String? categoryId;
+  final DateTime at;
+
+  /// The unit and how many of them, only when it comes back.
+  final (String, int)? rhythm;
+  final String merchant;
+  final String note;
+
+  bool get isTransfer => type == TransactionType.transfer;
+  int get feeAmount => type == TransactionType.income ? 0 : fee;
+  bool get isDeducted => isTransfer && feeInside && feeAmount > 0;
+
+  /// What arrives; the fee comes on top of it (docs/02 of the API).
+  int get net => isDeducted ? amount - feeAmount : amount;
+
+  String? get amountError => amount == 0 ? 'Isi nominalnya.' : null;
+
+  String? get feeError =>
+      isDeducted && net <= 0 ? 'Harus lebih kecil dari nominalnya.' : null;
+
+  String? get categoryError =>
+      type.category != null && categoryId == null ? 'Pilih kategorinya.' : null;
+
+  String? get walletError {
+    if (accountId == null) return 'Pilih dompetnya.';
+    if (!isTransfer) return null;
+    if (toAccountId == null) return 'Pilih dompet tujuannya.';
+    return toAccountId == accountId ? 'Dompet asal dan tujuannya sama.' : null;
+  }
+
+  /// A wallet knows nothing from before its opening balance.
+  String? dateError(List<Account> accounts) {
+    for (final id in [accountId, if (isTransfer) toAccountId]) {
+      final account = accounts.where((a) => a.id == id).firstOrNull;
+      if (account != null &&
+          DateUtils.dateOnly(at).isBefore(account.openingDate)) {
+        return '${account.name} dicatat mulai '
+            '${formatDate(account.openingDate)}. Pilih tanggal itu atau '
+            'sesudahnya.';
+      }
+    }
+    return null;
+  }
+
+  bool isComplete(List<Account> accounts) => [
+    amountError,
+    feeError,
+    categoryError,
+    walletError,
+    dateError(accounts),
+  ].every((error) => error == null);
+
+  /// The type cannot change any more once it [isNew] no longer.
+  Map<String, Object?> fields({required bool isNew}) => {
+    if (isNew) 'type': type.name,
+    'account_id': accountId,
+    if (isTransfer) 'to_account_id': toAccountId else 'category_id': categoryId,
+    'amount': net,
+    'fee': feeAmount,
+    if (rhythm case (final unit, final every)) ...{
+      'unit': unit,
+      'every': every,
+      'next_due': apiDate(at),
+    } else
+      'occurred_at': apiMoment(at),
+    'merchant': isTransfer ? '' : merchant.trim(),
+    'note': note.trim(),
+  };
+}
+
+/// The wallet of the latest transaction, or else the first with money in it.
+String? usualAccount(
+  List<Account> accounts,
+  List<Transaction> transactions, {
+  String? except,
+}) {
+  final active = accounts.where((a) => !a.archived && a.id != except);
+  final last = transactions.firstOrNull?.accountId;
+  return (active.where((a) => a.id == last).firstOrNull ??
+          active.where((a) => !a.isDebt).firstOrNull ??
+          active.firstOrNull)
+      ?.id;
+}

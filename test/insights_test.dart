@@ -1,5 +1,5 @@
 import 'package:arta/app/router.dart';
-import 'package:arta/features/account/data/account_repository.dart';
+import 'package:arta/features/profile/data/profile_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,7 +11,7 @@ FakeApi _api({
   Map<String, Object?>? market,
   Map<String, Object?> me = const {},
 }) {
-  final (status, sync) = page(accounts: [wallet('a', 'BCA')]);
+  final (status, sync) = page(accounts: [walletJson('a', 'BCA')]);
   return FakeApi({
     'refresh': [session(1)],
     'sync': [
@@ -23,7 +23,7 @@ FakeApi _api({
         },
       ),
     ],
-    'overview': [ringkasan(market: market)],
+    'overview': [overviewReply(market: market)],
     'health': ?health,
     'PATCH me': [
       (200, {...profile(), 'gender': 'male'}),
@@ -53,7 +53,7 @@ Future<void> _open(
   await tester.pumpAndSettle();
 }
 
-final _known = kesehatan(
+final _known = healthReply(
   surplus: (5200000, 1496500, 71),
   emergency: (1500000, 2100000, 0.7),
   periods: 2,
@@ -85,7 +85,7 @@ void main() {
   testWidgets('says what is missing instead, and where to go', (tester) async {
     await _open(
       tester,
-      _api(health: [kesehatan(completeness: (0, 1, null))]),
+      _api(health: [healthReply(completeness: (0, 1, null))]),
       '/wawasan',
     );
     expect(find.text('Belum ada catatan'), findsOneWidget);
@@ -177,7 +177,7 @@ void main() {
 
   testWidgets('fits a small phone with large text', (tester) async {
     final handle = tester.ensureSemantics();
-    for (final health in [_known, kesehatan(completeness: (0, 1, null))]) {
+    for (final health in [_known, healthReply(completeness: (0, 1, null))]) {
       await _open(tester, _api(health: [health]), '/wawasan', textScale: 2);
       expect(tester.takeException(), isNull);
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));

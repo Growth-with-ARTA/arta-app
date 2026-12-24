@@ -1,11 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_exception.dart';
-import '../../../core/db/local_database.dart';
+import '../../../core/row_type.dart';
+import '../../../core/session/session_view_model.dart';
+import '../../../core/sync/local_row.dart';
 import '../../../core/sync/local_store.dart';
 import '../../../core/sync/sync_view_model.dart';
-import '../../auth/state/session_view_model.dart';
-import '../../home/state/overview_view_model.dart';
+import '../../overview/state/overview_view_model.dart';
 import '../data/goal.dart';
 
 /// In the order of the server; what it does not list yet comes last.

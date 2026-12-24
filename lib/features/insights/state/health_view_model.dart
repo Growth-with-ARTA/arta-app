@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/db/local_database.dart';
+import '../../../core/row_type.dart';
 import '../../../core/sync/local_store.dart';
 
 /// The four indicators, as the server last worked them out. Null until it has.

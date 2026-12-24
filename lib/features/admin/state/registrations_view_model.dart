@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../auth/data/auth_repository.dart';
-import '../../auth/state/session_view_model.dart';
+import '../../../core/session/auth_repository.dart';
+import '../../../core/session/session_view_model.dart';
 import '../data/registration_repository.dart';
 
 typedef Registrations = Map<AccountStatus, List<Registration>>;

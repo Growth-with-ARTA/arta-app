@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../db/local_database.dart';
+import '../row_type.dart';
+import 'local_row.dart';
 import 'local_store.dart';
 import 'sync_view_model.dart';
 

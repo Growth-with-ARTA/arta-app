@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/adaptive_shell.dart';
-import '../../../app/fields.dart';
-import '../../../app/motion.dart';
-import '../../../app/surfaces.dart';
-import '../../../app/sync_widgets.dart';
-import '../../../app/theme.dart';
-import '../../../core/db/local_database.dart';
+import '../../../core/row_type.dart';
 import '../../../core/sync/row_actions.dart';
 import '../../../core/sync/sync_view_model.dart';
+import '../../../shared/display.dart';
+import '../../../shared/inputs.dart';
+import '../../../shared/motion.dart';
+import '../../../shared/page.dart';
+import '../../../shared/surfaces.dart';
+import '../../../shared/sync_widgets.dart';
+import '../../../shared/theme.dart';
+import '../../transactions/data/recurring.dart';
 import '../../transactions/state/transactions_view_model.dart';
 import '../../transactions/ui/record_form.dart';
-import '../data/recurring.dart';
 import '../state/recurring_view_model.dart';
 import '../state/reminders.dart';
 import 'budget_section.dart';
@@ -101,10 +102,10 @@ class _RemindMe extends ConsumerWidget {
       title: 'Ingatkan di HP ini',
       explanation:
           'Notifikasi pagi hari saat jatuh tempo, tanpa menyebut nominal.',
-      value: ref.watch(remindProvider),
+      value: ref.watch(reminderSettingProvider),
       onChanged: (on) async {
         final messenger = ScaffoldMessenger.of(context);
-        if (!await ref.read(remindProvider.notifier).set(on)) {
+        if (!await ref.read(reminderSettingProvider.notifier).set(on)) {
           showMessage(
             messenger,
             'Notifikasi ARTA belum diizinkan. Nyalakan di pengaturan HP.',

@@ -6,17 +6,18 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
-import '../../../app/fields.dart';
-import '../../../app/mark.dart';
-import '../../../app/motion.dart';
-import '../../../app/surfaces.dart';
-import '../../../app/sync_widgets.dart';
-import '../../../app/theme.dart';
-import '../../../core/db/local_database.dart';
 import '../../../core/format.dart';
-import '../../../core/sync/local_store.dart';
+import '../../../core/row_type.dart';
+import '../../../core/sync/local_row.dart';
 import '../../../core/sync/sync_view_model.dart';
-import '../state/overview_view_model.dart';
+import '../../../shared/display.dart';
+import '../../../shared/mark.dart';
+import '../../../shared/motion.dart';
+import '../../../shared/surfaces.dart';
+import '../../../shared/sync_widgets.dart';
+import '../../../shared/theme.dart';
+import '../../overview/data/overview.dart';
+import '../../overview/state/overview_view_model.dart';
 
 /// Who, when, how much and how current, on one card that can be tilted.
 class HomeCard extends ConsumerWidget {

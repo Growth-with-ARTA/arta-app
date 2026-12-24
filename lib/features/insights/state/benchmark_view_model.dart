@@ -2,10 +2,10 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/db/local_database.dart';
+import '../../../core/row_type.dart';
 import '../../../core/sync/local_store.dart';
 import '../../categories/data/category.dart';
-import '../../home/state/overview_view_model.dart';
+import '../../overview/data/overview.dart';
 
 /// 50/30/20, as the server last worked it out. Null until it has.
 final benchmarkProvider = Provider<Benchmark?>((ref) {

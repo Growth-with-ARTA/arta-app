@@ -5,17 +5,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
-import '../../../app/fields.dart';
-import '../../../app/surfaces.dart';
-import '../../../app/sync_widgets.dart';
-import '../../../app/theme.dart';
 import '../../../core/format.dart';
 import '../../../core/sync/sync_view_model.dart';
+import '../../../shared/display.dart';
+import '../../../shared/surfaces.dart';
+import '../../../shared/sync_widgets.dart';
+import '../../../shared/theme.dart';
 import '../../accounts/data/account.dart';
+import '../../overview/data/overview.dart';
+import '../../overview/state/overview_view_model.dart';
 import '../../plan/data/budget.dart';
 import '../../plan/state/budgets_view_model.dart';
 import '../../plan/ui/budget_section.dart';
-import '../state/overview_view_model.dart';
 
 /// Where the money went, or why that is not there yet.
 class OverviewPanels extends ConsumerWidget {

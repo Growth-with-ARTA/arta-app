@@ -6,16 +6,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'fakes.dart';
 
 final _categories = [
-  kategori('m', 'Makan & Minum'),
-  kategori('h', 'Hiburan', bucket: 'wants'),
-  kategori('g', 'Gaji', type: 'income', bucket: null),
+  categoryJson('m', 'Makan & Minum'),
+  categoryJson('h', 'Hiburan', bucket: 'wants'),
+  categoryJson('g', 'Gaji', type: 'income', bucket: null),
 ];
 
 FakeApi _api([Map<String, List<Reply>> replies = const {}]) => FakeApi({
   'refresh': [session(1)],
   'sync': [
     page(
-      accounts: [wallet('a', 'BCA'), debt('k', 'Kartu biru')],
+      accounts: [walletJson('a', 'BCA'), debtJson('k', 'Kartu biru')],
       categories: _categories,
     ),
   ],
@@ -164,9 +164,9 @@ void main() {
   ) async {
     final api = _api({
       'PATCH a': [
-        (200, wallet('a', 'BCA Gaji', version: 2)),
-        (200, wallet('a', 'BCA Gaji', version: 3, archived: true)),
-        (200, wallet('a', 'BCA Gaji', version: 4)),
+        (200, walletJson('a', 'BCA Gaji', version: 2)),
+        (200, walletJson('a', 'BCA Gaji', version: 3, archived: true)),
+        (200, walletJson('a', 'BCA Gaji', version: 4)),
       ],
     });
     await _open(tester, api, path: '/dompet/a');
@@ -187,8 +187,8 @@ void main() {
   testWidgets('lets the user choose after a conflict', (tester) async {
     final api = _api({
       'PATCH a': [
-        conflict(wallet('a', 'Dari HP', version: 2)),
-        (200, wallet('a', 'Punya saya', version: 3)),
+        conflict(walletJson('a', 'Dari HP', version: 2)),
+        (200, walletJson('a', 'Punya saya', version: 3)),
       ],
     });
     await _open(tester, api, path: '/dompet/a');
@@ -225,10 +225,10 @@ void main() {
   testWidgets('lists, adds and archives categories', (tester) async {
     final api = _api({
       'categories': [
-        (201, kategori('b', 'Olahraga', bucket: 'wants', order: 9)),
+        (201, categoryJson('b', 'Olahraga', bucket: 'wants', order: 9)),
       ],
       'PATCH m': [
-        (200, kategori('m', 'Makan & Minum', version: 2, archived: true)),
+        (200, categoryJson('m', 'Makan & Minum', version: 2, archived: true)),
       ],
     });
     await _open(tester, api, path: '/akun/kategori');
@@ -299,12 +299,16 @@ void main() {
 
     final big = page(
       accounts: [
-        wallet('a', 'Tabungan bersama keluarga besar', balance: 999999999999),
-        debt('k', 'Kartu biru'),
+        walletJson(
+          'a',
+          'Tabungan bersama keluarga besar',
+          balance: 999999999999,
+        ),
+        debtJson('k', 'Kartu biru'),
       ],
       categories: _categories,
       transactions: [
-        catatan(
+        transactionJson(
           't',
           type: 'transfer',
           to: 'k',
@@ -312,7 +316,10 @@ void main() {
           amount: 999999999999,
           fee: 1000,
         ),
-        catatan('u', merchant: 'Warung dengan nama yang panjang sekali'),
+        transactionJson(
+          'u',
+          merchant: 'Warung dengan nama yang panjang sekali',
+        ),
       ],
     );
     for (final path in [

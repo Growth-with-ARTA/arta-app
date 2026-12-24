@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/format.dart';
-import '../../../core/sync/local_store.dart';
+import '../../../core/sync/local_row.dart';
+import '../../overview/data/overview.dart';
 
 /// The names of these three are those of the API.
 enum GoalKind {
@@ -41,45 +42,6 @@ enum GoalPriority {
   final String explanation;
 
   int get api => index + 1;
-}
-
-/// How far a goal is, as the server worked it out.
-class GoalFigures {
-  GoalFigures.fromJson(Map<String, dynamic> json)
-    : saved = json['saved'] as int,
-      target = json['target'] as int?,
-      percent = json['percent'] as int?,
-      periodsLeft = json['periods_left'] as int?,
-      perPeriod = json['per_period'] as int?;
-
-  final int saved;
-
-  /// Null while the emergency fund cannot be worked out.
-  final int? target;
-  final int? percent;
-
-  /// 0 when the deadline has passed; null without one.
-  final int? periodsLeft;
-
-  /// An estimate; null when there is nothing left to save or no deadline.
-  final int? perPeriod;
-}
-
-class EmergencyFigures {
-  EmergencyFigures.fromJson(Map<String, dynamic> json)
-    : multiplier = json['multiplier'] as int,
-      isIncome = json['basis'] == 'income',
-      average = json['average'] as int?,
-      periods = json['periods'] as int;
-
-  final int multiplier;
-
-  /// Whether it is a multiple of the income instead of the needs.
-  final bool isIncome;
-  final int? average;
-
-  /// How many periods [average] is about, at most three.
-  final int periods;
 }
 
 class Goal {

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/adaptive_shell.dart';
-import '../../../app/coming_soon.dart';
-import '../../../app/surfaces.dart';
-import '../../../app/sync_widgets.dart';
-import '../../../app/theme.dart';
 import '../../../core/sync/sync_view_model.dart';
+import '../../../shared/coming_soon.dart';
+import '../../../shared/page.dart';
+import '../../../shared/surfaces.dart';
+import '../../../shared/sync_widgets.dart';
+import '../../../shared/theme.dart';
 import 'allocation_screen.dart';
 import 'benchmark_screen.dart';
 import 'health_panels.dart';

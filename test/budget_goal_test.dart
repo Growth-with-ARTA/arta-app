@@ -14,13 +14,13 @@ Reply _sync({
   String cursor = '1',
 }) => page(
   accounts: [
-    wallet('a', 'BRI'),
-    wallet('b', 'Kantong laptop', role: 'goal'),
+    walletJson('a', 'BRI'),
+    walletJson('b', 'Kantong laptop', role: 'goal'),
   ],
   categories: [
-    kategori('m', 'Makan & Minum'),
-    kategori('h', 'Hiburan', bucket: 'wants', order: 2),
-    kategori('g', 'Gaji', type: 'income', bucket: null),
+    categoryJson('m', 'Makan & Minum'),
+    categoryJson('h', 'Hiburan', bucket: 'wants', order: 2),
+    categoryJson('g', 'Gaji', type: 'income', bucket: null),
   ],
   budgets: budgets,
   goals: goals,
@@ -73,18 +73,18 @@ void main() {
     final api = _api(
       _sync(
         budgets: [
-          anggaran('m1', category: 'm', amount: 1000000),
-          anggaran('h1', category: 'h', amount: 200000),
-          anggaran('t'),
+          budgetJson('m1', category: 'm', amount: 1000000),
+          budgetJson('h1', category: 'h', amount: 200000),
+          budgetJson('t'),
         ],
       ),
       {
         'overview': [
-          ringkasan(
+          overviewReply(
             budgets: [
-              realisasi('t', 1060000, 1500000),
-              realisasi('m1', 830000, 1000000),
-              realisasi('h1', 230000, 200000),
+              budgetFiguresJson('t', 1060000, 1500000),
+              budgetFiguresJson('m1', 830000, 1000000),
+              budgetFiguresJson('h1', 230000, 200000),
             ],
           ),
         ],
@@ -114,7 +114,7 @@ void main() {
   testWidgets('makes, changes and deletes a budget without a connection', (
     tester,
   ) async {
-    final api = _api(_sync(budgets: [anggaran('t')]), {
+    final api = _api(_sync(budgets: [budgetJson('t')]), {
       'budgets': [offline],
       'PATCH t': [offline],
     });
@@ -131,7 +131,7 @@ void main() {
     expect(_body(api, 'budgets'), {'category_id': 'h', 'amount': 750000});
     expect(find.text('Menunggu sinkron'), findsWidgets);
 
-    api.replies['budgets'] = [(200, anggaran('x', category: 'h'))];
+    api.replies['budgets'] = [(200, budgetJson('x', category: 'h'))];
     await _tap(tester, find.text('Semua pengeluaran'));
     await _tap(tester, _button('Ubah'));
     await tester.enterText(_field('Batas per periode'), '2000000');
@@ -147,7 +147,7 @@ void main() {
   testWidgets('a server without budgets and goals is no reason to fail', (
     tester,
   ) async {
-    final (status, json) = ringkasan();
+    final (status, json) = overviewReply();
     final (_, sync) = _sync();
     await _open(
       tester,
@@ -182,17 +182,17 @@ void main() {
     final api = _api(
       _sync(
         goals: [
-          tujuan('k', 'Liburan', priority: 3),
-          tujuan('l', 'Laptop', deadline: '2027-06-30'),
-          tujuan('s', 'Kursus', status: 'archived'),
+          goalJson('k', 'Liburan', priority: 3),
+          goalJson('l', 'Laptop', deadline: '2027-06-30'),
+          goalJson('s', 'Kursus', status: 'archived'),
         ],
       ),
       {
         'overview': [
-          ringkasan(
+          overviewReply(
             goals: [
-              kemajuan('l', 3000000, periodsLeft: 7, perPeriod: 1285715),
-              kemajuan('k', 12000000),
+              goalFiguresJson('l', 3000000, periodsLeft: 7, perPeriod: 1285715),
+              goalFiguresJson('k', 12000000),
             ],
           ),
         ],
@@ -235,7 +235,7 @@ void main() {
   testWidgets('takes a deadline away, and changes only what changed', (
     tester,
   ) async {
-    final goal = tujuan('l', 'Laptop', deadline: '2027-06-30');
+    final goal = goalJson('l', 'Laptop', deadline: '2027-06-30');
     final api = _api(_sync(goals: [goal]), {
       'PATCH l': [
         (200, {...goal, 'version': 2, 'deadline': null, 'status': 'paused'}),
@@ -251,9 +251,9 @@ void main() {
   });
 
   testWidgets('puts money aside, with and without moving it', (tester) async {
-    final api = _api(_sync(goals: [tujuan('l', 'Laptop')]), {
+    final api = _api(_sync(goals: [goalJson('l', 'Laptop')]), {
       'overview': [
-        ringkasan(goals: [kemajuan('l', 0)]),
+        overviewReply(goals: [goalFiguresJson('l', 0)]),
       ],
       'goal-entries': [offline],
       'transactions': [offline],
@@ -287,7 +287,7 @@ void main() {
       ),
     ];
     api.replies['transactions'] = [
-      (201, catatan('t', type: 'transfer', to: 'b', category: null)),
+      (201, transactionJson('t', type: 'transfer', to: 'b', category: null)),
     ];
     await _tap(tester, find.text('Laptop'));
     await _tap(tester, _button('Pakai uangnya'));
@@ -326,9 +326,9 @@ void main() {
     };
     final api = _api(
       _sync(
-        goals: [tujuan('l', 'Laptop')],
+        goals: [goalJson('l', 'Laptop')],
         entries: [entry('e', 500000, 't'), entry('f', 250000, null)],
-        transactions: [catatan('t', amount: 500000, deleted: true)],
+        transactions: [transactionJson('t', amount: 500000, deleted: true)],
       ),
       {
         'PATCH f': [
@@ -347,10 +347,12 @@ void main() {
 
   testWidgets('puts a goal first within its priority', (tester) async {
     final api = _api(
-      _sync(goals: [tujuan('l', 'Laptop'), tujuan('k', 'Kursus')]),
+      _sync(goals: [goalJson('l', 'Laptop'), goalJson('k', 'Kursus')]),
       {
         'overview': [
-          ringkasan(goals: [kemajuan('l', 0), kemajuan('k', 0)]),
+          overviewReply(
+            goals: [goalFiguresJson('l', 0), goalFiguresJson('k', 0)],
+          ),
         ],
         'order': [offline, (204, null)],
       },
@@ -364,7 +366,7 @@ void main() {
     await _tap(tester, _button('Dahulukan'));
     expect(find.textContaining('Tidak bisa tersambung'), findsWidgets);
     api.replies['overview'] = [
-      ringkasan(goals: [kemajuan('k', 0), kemajuan('l', 0)]),
+      overviewReply(goals: [goalFiguresJson('k', 0), goalFiguresJson('l', 0)]),
     ];
     await _tap(tester, find.text('Kursus'));
     await _tap(tester, _button('Dahulukan'));
@@ -380,7 +382,7 @@ void main() {
   testWidgets('asks about the family before the emergency fund', (
     tester,
   ) async {
-    final fund = tujuan(
+    final fund = goalJson(
       'd',
       'Dana darurat',
       kind: 'emergency',
@@ -407,8 +409,8 @@ void main() {
       _sync(goals: [fund], cursor: '2'),
     ];
     api.replies['overview'] = [
-      ringkasan(
-        goals: [kemajuan('d', 0, target: null)],
+      overviewReply(
+        goals: [goalFiguresJson('d', 0, target: null)],
         emergency: {
           'multiplier': 4,
           'basis': 'expense',
@@ -445,12 +447,14 @@ void main() {
       tester,
       _api(
         _sync(
-          goals: [tujuan('d', 'Dana darurat', kind: 'emergency', target: null)],
+          goals: [
+            goalJson('d', 'Dana darurat', kind: 'emergency', target: null),
+          ],
         ),
         {
           'overview': [
-            ringkasan(
-              goals: [kemajuan('d', 2500000, target: 10000000)],
+            overviewReply(
+              goals: [goalFiguresJson('d', 2500000, target: 10000000)],
               emergency: {
                 'multiplier': 4,
                 'basis': 'expense',
@@ -476,19 +480,19 @@ void main() {
       tester,
       _api(
         _sync(
-          budgets: [anggaran('m1', category: 'm', amount: 999999999999)],
+          budgets: [budgetJson('m1', category: 'm', amount: 999999999999)],
           goals: [
-            tujuan('l', 'Laptop kerja dan perlengkapannya'),
-            tujuan('d', 'Dana darurat', kind: 'emergency', target: null),
+            goalJson('l', 'Laptop kerja dan perlengkapannya'),
+            goalJson('d', 'Dana darurat', kind: 'emergency', target: null),
           ],
         ),
         {
           'overview': [
-            ringkasan(
-              budgets: [realisasi('m1', 1000000000000, 999999999999)],
+            overviewReply(
+              budgets: [budgetFiguresJson('m1', 1000000000000, 999999999999)],
               goals: [
-                kemajuan('d', 0, target: null),
-                kemajuan('l', 11999999, periodsLeft: 0),
+                goalFiguresJson('d', 0, target: null),
+                goalFiguresJson('l', 11999999, periodsLeft: 0),
               ],
             ),
           ],

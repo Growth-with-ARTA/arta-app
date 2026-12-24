@@ -1,9 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/db/local_database.dart';
+import '../../../core/row_type.dart';
+import '../../../core/sync/local_row.dart';
 import '../../../core/sync/local_store.dart';
 import '../../categories/state/categories_view_model.dart';
-import '../../home/state/overview_view_model.dart';
+import '../../overview/state/overview_view_model.dart';
 import '../data/budget.dart';
 
 /// The one for all spending first, then in the order of the categories. A

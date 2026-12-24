@@ -2,8 +2,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_exception.dart';
-import '../../auth/data/auth_repository.dart';
-import '../../auth/state/session_view_model.dart';
+import '../../../core/session/auth_repository.dart';
+import '../../../core/session/session_view_model.dart';
 
 final registrationRepositoryProvider = Provider<RegistrationRepository>(
   (ref) => RegistrationRepository(ref.watch(authorizedDioProvider)),

@@ -6,13 +6,13 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
-import '../../../app/fields.dart';
-import '../../../app/motion.dart';
-import '../../../app/surfaces.dart';
-import '../../../app/sync_widgets.dart';
-import '../../../app/theme.dart';
 import '../../../core/format.dart';
 import '../../../core/sync/sync_view_model.dart';
+import '../../../shared/display.dart';
+import '../../../shared/motion.dart';
+import '../../../shared/surfaces.dart';
+import '../../../shared/sync_widgets.dart';
+import '../../../shared/theme.dart';
 import '../state/health_view_model.dart';
 
 /// Four indicators, each with what it was worked out from or what is missing.

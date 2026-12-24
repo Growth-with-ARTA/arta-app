@@ -4,8 +4,8 @@ import 'dart:typed_data';
 
 import 'package:arta/core/api/api_client.dart';
 import 'package:arta/core/db/local_database.dart';
+import 'package:arta/core/session/token_store.dart';
 import 'package:arta/core/sync/local_store.dart';
-import 'package:arta/features/auth/data/token_store.dart';
 import 'package:arta/features/plan/state/reminders.dart';
 import 'package:arta/main.dart';
 import 'package:dio/dio.dart';
@@ -81,7 +81,7 @@ Reply page({
   },
 );
 
-Reply ringkasan({
+Reply overviewReply({
   int money = 9876000,
   int debt = 0,
   int income = 0,
@@ -125,7 +125,7 @@ Reply ringkasan({
   );
 }
 
-Reply kesehatan({
+Reply healthReply({
   (int, int, int?) surplus = (0, 0, null),
   (int, int?, double?) emergency = (0, null, null),
   int periods = 0,
@@ -164,7 +164,7 @@ Reply kesehatan({
 
 /// December, and November when [previous] is given. The benchmark follows from
 /// the income; each piece is kind, category, bucket, amount, percent, previous.
-Reply pembanding({
+Reply benchmarkReply({
   int income = 0,
   (int, int?) needs = (0, null),
   (int, int?) wants = (0, null),
@@ -208,7 +208,7 @@ Reply pembanding({
 
 /// Each step is applicable, met, and progress as value, target, percent. The
 /// default is that of someone who has just begun.
-Reply tangga({
+Reply ladderReply({
   int current = 1,
   Map<int, (bool, bool?, (int, int, int?)?)> steps = const {},
   int multiplier = 3,
@@ -259,7 +259,7 @@ Reply tangga({
 
 /// December, with a plan when [income] is given. Each row is from, kind, reason,
 /// the id of its debt or goal, amount and needed.
-Reply alokasi({
+Reply allocationReply({
   int periods = 3,
   int step = 1,
   (int, String, int, int)? income,
@@ -323,7 +323,7 @@ Reply alokasi({
   },
 );
 
-Map<String, Object?> wallet(
+Map<String, Object?> walletJson(
   String id,
   String name, {
   int version = 1,
@@ -348,17 +348,17 @@ Map<String, Object?> wallet(
   'reconciled_at': null,
 };
 
-Map<String, Object?> debt(
+Map<String, Object?> debtJson(
   String id,
   String name, {
   String type = 'credit_card',
   int balance = -250000,
 }) => {
-  ...wallet(id, name, balance: balance, kind: 'debt', role: 'debt'),
+  ...walletJson(id, name, balance: balance, kind: 'debt', role: 'debt'),
   'debt_type': type,
 };
 
-Map<String, Object?> kategori(
+Map<String, Object?> categoryJson(
   String id,
   String name, {
   int version = 1,
@@ -376,7 +376,7 @@ Map<String, Object?> kategori(
   'archived': archived,
 };
 
-Map<String, Object?> catatan(
+Map<String, Object?> transactionJson(
   String id, {
   int version = 1,
   String type = 'expense',
@@ -404,7 +404,7 @@ Map<String, Object?> catatan(
   'deleted': deleted,
 };
 
-Map<String, Object?> berulang(
+Map<String, Object?> recurringJson(
   String id, {
   int version = 1,
   String type = 'expense',
@@ -415,7 +415,7 @@ Map<String, Object?> berulang(
   required String due,
   bool deleted = false,
 }) => {
-  ...catatan(
+  ...transactionJson(
     id,
     version: version,
     type: type,
@@ -428,7 +428,7 @@ Map<String, Object?> berulang(
   'next_due': due,
 };
 
-Map<String, Object?> anggaran(
+Map<String, Object?> budgetJson(
   String id, {
   int version = 1,
   String? category,
@@ -442,7 +442,7 @@ Map<String, Object?> anggaran(
   'deleted': deleted,
 };
 
-Map<String, Object?> realisasi(String id, int spent, int amount) => {
+Map<String, Object?> budgetFiguresJson(String id, int spent, int amount) => {
   'budget_id': id,
   'spent': spent,
   'left': amount - spent,
@@ -454,7 +454,7 @@ Map<String, Object?> realisasi(String id, int spent, int amount) => {
       : 'safe',
 };
 
-Map<String, Object?> tujuan(
+Map<String, Object?> goalJson(
   String id,
   String name, {
   int version = 1,
@@ -475,7 +475,7 @@ Map<String, Object?> tujuan(
   'sort_order': null,
 };
 
-Map<String, Object?> kemajuan(
+Map<String, Object?> goalFiguresJson(
   String id,
   int saved, {
   int? target = 12000000,
@@ -538,11 +538,11 @@ class FakeApi implements HttpClientAdapter {
         replies['${options.method} $name'] ??
         replies[name] ??
         [
-          if (name == 'overview') ringkasan(),
-          if (name == 'health') kesehatan(),
-          if (name == 'benchmark') pembanding(),
-          if (name == 'ladder') tangga(),
-          if (name == 'allocation') alokasi(),
+          if (name == 'overview') overviewReply(),
+          if (name == 'health') healthReply(),
+          if (name == 'benchmark') benchmarkReply(),
+          if (name == 'ladder') ladderReply(),
+          if (name == 'allocation') allocationReply(),
         ];
     final (status, json) = queue.length > 1 ? queue.removeAt(0) : queue.first;
     if (status == 0) {

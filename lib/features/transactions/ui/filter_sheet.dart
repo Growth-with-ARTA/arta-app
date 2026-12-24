@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/fields.dart';
-import '../../../app/motion.dart';
-import '../../../app/surfaces.dart';
-import '../../../app/theme.dart';
+import '../../../shared/inputs.dart';
+import '../../../shared/motion.dart';
+import '../../../shared/surfaces.dart';
+import '../../../shared/theme.dart';
 import '../../accounts/data/account.dart';
 import '../../accounts/state/accounts_view_model.dart';
 import '../../categories/data/category.dart';

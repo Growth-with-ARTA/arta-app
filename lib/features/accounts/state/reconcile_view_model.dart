@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_exception.dart';
+import '../../../core/session/session_view_model.dart';
 import '../../../core/sync/sync_view_model.dart';
-import '../../auth/state/session_view_model.dart';
 
 /// Where a wallet stands against its real balance, worked out by the server.
 class Reconciliation {

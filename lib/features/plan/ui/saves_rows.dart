@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/surfaces.dart';
 import '../../../core/sync/row_actions.dart';
+import '../../../shared/surfaces.dart';
 
 /// A sheet that keeps something on this device, says so, and closes.
 mixin SavesRows<T extends ConsumerStatefulWidget> on ConsumerState<T> {

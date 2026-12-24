@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
-import '../../../app/adaptive_shell.dart';
-import '../../../app/motion.dart';
-import '../../../app/surfaces.dart';
-import '../../../app/theme.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/format.dart';
-import '../../auth/data/auth_repository.dart';
+import '../../../core/session/auth_repository.dart';
+import '../../../shared/motion.dart';
+import '../../../shared/page.dart';
+import '../../../shared/surfaces.dart';
+import '../../../shared/theme.dart';
 import '../data/registration_repository.dart';
 import '../state/registrations_view_model.dart';
 import 'registration_sheet.dart';

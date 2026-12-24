@@ -1,20 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/fields.dart';
-import '../../../app/motion.dart';
-import '../../../app/surfaces.dart';
-import '../../../app/sync_widgets.dart';
-import '../../../app/theme.dart';
 import '../../../core/api/api_exception.dart';
-import '../../../core/db/local_database.dart';
 import '../../../core/format.dart';
-import '../../../core/sync/local_store.dart';
+import '../../../core/row_type.dart';
+import '../../../core/sync/local_row.dart';
 import '../../../core/sync/row_actions.dart';
+import '../../../shared/display.dart';
+import '../../../shared/inputs.dart';
+import '../../../shared/motion.dart';
+import '../../../shared/surfaces.dart';
+import '../../../shared/sync_widgets.dart';
+import '../../../shared/theme.dart';
 import '../../accounts/data/account.dart';
 import '../../accounts/state/accounts_view_model.dart';
 import '../../accounts/ui/account_form.dart';
-import '../../home/state/overview_view_model.dart';
+import '../../overview/state/overview_view_model.dart';
 import '../../transactions/ui/record_form.dart';
 import '../data/goal.dart';
 import '../state/goals_view_model.dart';
@@ -311,7 +312,12 @@ class _GoalMoneyState extends ConsumerState<_GoalMoney> with SavesRows {
     final host = Navigator.of(context, rootNavigator: true).context;
     final amount = MoneyField.amountOf(_amount);
     Navigator.of(context).pop();
-    showGoalTransaction(host, widget.goal, take: widget.take, amount: amount);
+    showGoalTransaction(
+      host,
+      (id: widget.goal.id, name: widget.goal.name),
+      take: widget.take,
+      amount: amount,
+    );
   }
 
   @override

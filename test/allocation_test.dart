@@ -7,7 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'fakes.dart';
 
 /// On the second step: a debt, a goal, and one more goal from the wants.
-final _second = alokasi(
+final _second = allocationReply(
   step: 2,
   income: (9100000, 'average', 8500000, 9100000),
   needs: (4346000, 48, 'average', 4346000, 2550000),
@@ -27,8 +27,8 @@ FakeApi _api(Reply allocation) => FakeApi({
   'refresh': [session(1)],
   'sync': [
     page(
-      accounts: [wallet('a', 'BCA'), debt('m', 'Cicilan Motor')],
-      goals: [tujuan('l', 'Laptop'), tujuan('h', 'Liburan', priority: 3)],
+      accounts: [walletJson('a', 'BCA'), debtJson('m', 'Cicilan Motor')],
+      goals: [goalJson('l', 'Laptop'), goalJson('h', 'Liburan', priority: 3)],
     ),
   ],
   'allocation': [allocation],
@@ -103,7 +103,7 @@ void main() {
     await _open(
       tester,
       _api(
-        alokasi(
+        allocationReply(
           periods: 1,
           step: 4,
           income: (10000000, 'recorded', 10000000, 9000000),
@@ -137,7 +137,7 @@ void main() {
     await _open(
       tester,
       _api(
-        alokasi(
+        allocationReply(
           income: (1000000, 'average', 0, 1000000),
           needs: (1200000, 120, 'average', 1200000, 0),
           wants: (0, 0, 'savings'),
@@ -164,7 +164,7 @@ void main() {
     (2, 'belum ada pemasukan yang tercatat'),
   ]) {
     testWidgets('has no plan yet: $says', (tester) async {
-      await _open(tester, _api(alokasi(periods: periods)));
+      await _open(tester, _api(allocationReply(periods: periods)));
       expect(find.textContaining(says), findsOneWidget);
       await tester.tap(find.text('Catat transaksi'));
       await tester.pumpAndSettle();

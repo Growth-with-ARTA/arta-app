@@ -1,12 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_exception.dart';
-import '../../../core/db/local_database.dart';
 import '../../../core/format.dart';
+import '../../../core/row_type.dart';
+import '../../../core/session/session_view_model.dart';
+import '../../../core/sync/local_row.dart';
 import '../../../core/sync/local_store.dart';
 import '../../../core/sync/sync_view_model.dart';
-import '../../auth/state/session_view_model.dart';
-import '../data/recurring.dart';
+import '../../transactions/data/recurring.dart';
 
 /// The next one due comes first. A deleted one is left out, unless the user
 /// still has to decide about it.

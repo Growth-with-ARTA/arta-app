@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/fields.dart';
-import '../../../app/motion.dart';
-import '../../../app/surfaces.dart';
-import '../../../app/theme.dart';
-import '../../../core/db/local_database.dart';
 import '../../../core/format.dart';
+import '../../../core/row_type.dart';
+import '../../../shared/inputs.dart';
+import '../../../shared/motion.dart';
+import '../../../shared/surfaces.dart';
+import '../../../shared/theme.dart';
 import '../data/goal.dart';
 import 'saves_rows.dart';
 

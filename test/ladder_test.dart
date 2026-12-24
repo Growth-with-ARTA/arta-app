@@ -1,5 +1,5 @@
-import 'package:arta/app/fields.dart';
 import 'package:arta/app/router.dart';
+import 'package:arta/shared/display.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'fakes.dart';
 
 /// On the third step, with every other state further on.
-final _third = tangga(
+final _third = ladderReply(
   current: 3,
   steps: {
     1: (true, true, (14500000, 10000000, 145)),
@@ -27,7 +27,7 @@ FakeApi _api(
 }) => FakeApi({
   'refresh': [session(1)],
   'sync': [
-    page(accounts: [wallet('a', 'BCA'), ...accounts], goals: goals),
+    page(accounts: [walletJson('a', 'BCA'), ...accounts], goals: goals),
   ],
   'ladder': [ladder],
 });
@@ -104,7 +104,7 @@ void main() {
   });
 
   testWidgets('says why a step does not apply', (tester) async {
-    await _open(tester, _api(tangga(steps: {5: (false, null, null)})));
+    await _open(tester, _api(ladderReply(steps: {5: (false, null, null)})));
     expect(
       find.text('Tidak berlaku\nAnda tidak punya dompet KPR.'),
       findsOneWidget,
@@ -118,8 +118,8 @@ void main() {
   });
 
   // What the button of the current step is, and what it opens.
-  final buffer = wallet('b', 'Cadangan', role: 'buffer');
-  final fund = wallet('d', 'Darurat', role: 'emergency');
+  final buffer = walletJson('b', 'Cadangan', role: 'buffer');
+  final fund = walletJson('d', 'Darurat', role: 'emergency');
   const open = (true, false, null);
   const unknown = (true, null, null);
   for (final (name, step, state, accounts, button, opens) in [
@@ -146,7 +146,7 @@ void main() {
       await _open(
         tester,
         _api(
-          tangga(current: step, steps: {step: state}),
+          ladderReply(current: step, steps: {step: state}),
           accounts: accounts,
         ),
       );
@@ -166,8 +166,8 @@ void main() {
     await _open(
       tester,
       _api(
-        tangga(current: 5),
-        goals: [tujuan('d', 'Dana darurat', kind: 'emergency', target: null)],
+        ladderReply(current: 5),
+        goals: [goalJson('d', 'Dana darurat', kind: 'emergency', target: null)],
       ),
     );
     await tester.tap(find.text('Isi di dana darurat'));
@@ -176,7 +176,7 @@ void main() {
   });
 
   testWidgets('the last step has no button', (tester) async {
-    await _open(tester, _api(tangga(current: 7)));
+    await _open(tester, _api(ladderReply(current: 7)));
     expect(find.text('7 dari 7'), findsOneWidget);
     expect(find.byType(FilledButton), findsNothing);
   });

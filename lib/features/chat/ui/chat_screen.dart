@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/adaptive_shell.dart';
-import '../../../app/coming_soon.dart';
-import '../../../app/fields.dart';
-import '../../../app/motion.dart';
-import '../../../app/surfaces.dart';
+import '../../../shared/coming_soon.dart';
+import '../../../shared/display.dart';
+import '../../../shared/motion.dart';
+import '../../../shared/page.dart';
+import '../../../shared/surfaces.dart';
 
 /// Questions about one's own money. Filled in F5.
 class ChatScreen extends StatelessWidget {

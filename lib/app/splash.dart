@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import 'motion.dart';
+import '../shared/motion.dart';
+import '../shared/theme.dart';
 import 'opening.dart';
 import 'page_clock.dart' if (dart.library.js_interop) 'page_clock_web.dart';
-import 'theme.dart';
 
 /// Plays the opening once when ARTA starts, then makes way. A tap skips it. Until then neither Beranda nor the sign-in screen may
 /// flash by, so [child] is not built yet.

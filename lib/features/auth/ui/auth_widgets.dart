@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../app/mark.dart';
-import '../../../app/motion.dart';
-import '../../../app/surfaces.dart';
-import '../../../app/theme.dart';
 import '../../../core/api/api_exception.dart';
-import '../state/auth_form_view_model.dart';
+import '../../../core/submit_state.dart';
+import '../../../shared/mark.dart';
+import '../../../shared/motion.dart';
+import '../../../shared/surfaces.dart';
+import '../../../shared/theme.dart';
 
 /// The page around every sign-in screen: one card with one task.
 class AuthPage extends StatelessWidget {
@@ -184,7 +184,7 @@ class NameField extends StatelessWidget {
   });
 
   final TextEditingController controller;
-  final AuthFormState state;
+  final SubmitState state;
   final VoidCallback onChanged;
 
   @override
@@ -213,7 +213,7 @@ class EmailField extends StatelessWidget {
   });
 
   final TextEditingController controller;
-  final AuthFormState state;
+  final SubmitState state;
   final VoidCallback onChanged;
 
   /// Set when this is the last field of the form.
@@ -250,7 +250,7 @@ class PasswordField extends StatefulWidget {
   });
 
   final TextEditingController controller;
-  final AuthFormState state;
+  final SubmitState state;
   final VoidCallback onChanged;
   final VoidCallback onSubmitted;
 

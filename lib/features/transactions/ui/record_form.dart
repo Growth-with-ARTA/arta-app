@@ -2,22 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/fields.dart';
-import '../../../app/motion.dart';
-import '../../../app/surfaces.dart';
-import '../../../app/theme.dart';
-import '../../../core/db/local_database.dart';
 import '../../../core/format.dart';
+import '../../../core/row_type.dart';
 import '../../../core/sync/row_actions.dart';
+import '../../../shared/inputs.dart';
+import '../../../shared/motion.dart';
+import '../../../shared/surfaces.dart';
+import '../../../shared/theme.dart';
 import '../../accounts/data/account.dart';
 import '../../accounts/state/accounts_view_model.dart';
-import '../../accounts/ui/account_form.dart';
+import '../../accounts/ui/no_wallet.dart';
 import '../../categories/data/category.dart';
 import '../../categories/state/categories_view_model.dart';
-import '../../plan/data/goal.dart';
-import '../../plan/data/recurring.dart';
+import '../data/recurring.dart';
 import '../data/transaction.dart';
+import '../state/transaction_draft.dart';
 import '../state/transactions_view_model.dart';
+import 'picker_row.dart';
 
 /// Records a transaction, or changes [edit]. True once it is saved.
 Future<bool> showRecordForm(
@@ -40,11 +41,14 @@ Future<bool> showRecordForm(
     ) ??
     false;
 
+/// The goal that a transaction is for.
+typedef GoalRef = ({String id, String name});
+
 /// Records a transaction that puts money aside for [goal], or with [take] uses
 /// what was put aside.
 Future<void> showGoalTransaction(
   BuildContext context,
-  Goal goal, {
+  GoalRef goal, {
   required bool take,
   int amount = 0,
 }) => showArtaSheet<bool>(
@@ -98,7 +102,7 @@ class _RecordForm extends ConsumerStatefulWidget {
 
   /// Gets an entry for the same amount. Only with a transfer alone in [types]
   /// is that money put aside; otherwise it is used.
-  final Goal? goal;
+  final GoalRef? goal;
   final List<TransactionType> types;
   final TransactionType type;
   final String? accountId;
@@ -122,7 +126,13 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
   late final _note = TextEditingController(text: _before?.note);
 
   late TransactionType _type = widget.type;
-  late String? _accountId = widget.accountId ?? _usualAccount();
+  late String? _accountId =
+      widget.accountId ??
+      usualAccount(
+        _accounts,
+        ref.read(transactionsProvider).value ?? const [],
+        except: widget.toAccountId,
+      );
   late String? _toAccountId = widget.toAccountId;
   late String? _categoryId = _before?.categoryId;
   late DateTime _at = _before?.occurredAt ?? DateTime.now();
@@ -149,19 +159,6 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
 
   bool get _isTransfer => _type == TransactionType.transfer;
 
-  /// The wallet of the latest transaction, or else the first with money in it.
-  String? _usualAccount() {
-    final active = [
-      for (final a in ref.read(accountsProvider).value ?? const <Account>[])
-        if (!a.archived && a.id != widget.toAccountId) a,
-    ];
-    final last = ref.read(transactionsProvider).value?.firstOrNull?.accountId;
-    return (active.where((a) => a.id == last).firstOrNull ??
-            active.where((a) => !a.isDebt).firstOrNull ??
-            active.firstOrNull)
-        ?.id;
-  }
-
   @override
   void dispose() {
     for (final controller in [_amount, _fee, _merchant, _note]) {
@@ -170,42 +167,21 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
     super.dispose();
   }
 
-  int get _typed => MoneyField.amountOf(_amount);
-  int get _feeAmount =>
-      _type == TransactionType.income ? 0 : MoneyField.amountOf(_fee);
-  bool get _deducted => _isTransfer && _feeInside && _feeAmount > 0;
+  List<Account> get _accounts => ref.read(accountsProvider).value ?? const [];
 
-  /// What arrives; the fee comes on top of it (docs/02 of the API).
-  int get _net => _deducted ? _typed - _feeAmount : _typed;
-
-  Account? _account(String? id) =>
-      ref.read(accountsProvider).value?.where((a) => a.id == id).firstOrNull;
-
-  String? get _categoryError => _type.category != null && _categoryId == null
-      ? 'Pilih kategorinya.'
-      : null;
-
-  String? get _walletError {
-    if (_accountId == null) return 'Pilih dompetnya.';
-    if (!_isTransfer) return null;
-    if (_toAccountId == null) return 'Pilih dompet tujuannya.';
-    return _toAccountId == _accountId
-        ? 'Dompet asal dan tujuannya sama.'
-        : null;
-  }
-
-  String? get _dateError {
-    for (final id in [_accountId, if (_isTransfer) _toAccountId]) {
-      final account = _account(id);
-      if (account != null &&
-          DateUtils.dateOnly(_at).isBefore(account.openingDate)) {
-        return '${account.name} dicatat mulai '
-            '${formatDate(account.openingDate)}. Pilih tanggal itu atau '
-            'sesudahnya.';
-      }
-    }
-    return null;
-  }
+  TransactionDraft get _draft => TransactionDraft(
+    type: _type,
+    amount: MoneyField.amountOf(_amount),
+    fee: MoneyField.amountOf(_fee),
+    feeInside: _feeInside,
+    accountId: _accountId,
+    toAccountId: _toAccountId,
+    categoryId: _categoryId,
+    at: _at,
+    rhythm: widget.repeats ? _rhythm : null,
+    merchant: _merchant.text,
+    note: _note.text,
+  );
 
   Future<void> _pickDate() async {
     final now = DateTime.now();
@@ -238,32 +214,11 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
   Future<void> _save() async {
     if (_busy) return;
     setState(() => _tried = true);
-    final valid = _form.currentState!.validate();
-    if (!valid ||
-        _categoryError != null ||
-        _walletError != null ||
-        _dateError != null) {
-      return;
-    }
+    _form.currentState!.validate();
+    final draft = _draft;
+    if (!draft.isComplete(_accounts)) return;
     setState(() => _busy = true);
-    final fields = <String, Object?>{
-      if (_before == null) 'type': _type.name,
-      'account_id': _accountId,
-      if (_isTransfer)
-        'to_account_id': _toAccountId
-      else
-        'category_id': _categoryId,
-      'amount': _net,
-      'fee': _feeAmount,
-      if (widget.repeats) ...{
-        'unit': _rhythm.$1,
-        'every': _rhythm.$2,
-        'next_due': apiDate(_at),
-      } else
-        'occurred_at': apiMoment(_at),
-      'merchant': _isTransfer ? '' : _merchant.text.trim(),
-      'note': _note.text.trim(),
-    };
+    final fields = draft.fields(isNew: _before == null);
     final messenger = ScaffoldMessenger.of(context);
     final actions = ref.read(rowActionsProvider);
     try {
@@ -274,7 +229,7 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
         if (widget.goal case final goal?) {
           await actions.add(RowType.goalEntry, {
             'goal_id': goal.id,
-            'amount': widget.types.length == 1 ? _net : -_net,
+            'amount': widget.types.length == 1 ? draft.net : -draft.net,
             'transaction_id': id,
             'occurred_on': apiDate(_at),
           });
@@ -290,7 +245,7 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
     showMessage(
       messenger,
       'Tersimpan: ${_type.label.toLowerCase()} '
-      '${widget.repeats ? 'berulang ' : ''}${formatRupiah(_net)}'
+      '${widget.repeats ? 'berulang ' : ''}${formatRupiah(draft.net)}'
       '${widget.goal == null ? '' : ', ${widget.goal!.name}'}.',
       onUndo: _added == null
           ? null
@@ -308,7 +263,7 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
             a.id == _before?.toAccountId)
           a,
     ];
-    if (accounts.isEmpty) return const _NoWallet();
+    if (accounts.isEmpty) return const NoWallet();
     final categories = [
       for (final c in ref.watch(categoriesProvider).value ?? const <Category>[])
         if (c.type == _type.category &&
@@ -323,13 +278,14 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
       for (final a in of) (a.id, a.name, a.icon),
     ];
     final names = ref.watch(namesProvider);
+    final draft = _draft;
+    final walletError = draft.walletError ?? draft.dateError(_accounts);
 
     final feeField = MoneyField(
       controller: _fee,
       label: '${names.feeLabel(_isTransfer ? _toAccountId : null)} (opsional)',
       onChanged: (_) => setState(() {}),
-      validator: (_) =>
-          _deducted && _net <= 0 ? 'Harus lebih kecil dari nominalnya.' : null,
+      validator: (_) => _draft.feeError,
     );
 
     return Form(
@@ -384,7 +340,7 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
               label: 'Nominal',
               main: true,
               onChanged: (_) => setState(() {}),
-              validator: (_) => _typed == 0 ? 'Isi nominalnya.' : null,
+              validator: (_) => _draft.amountError,
             ),
             // Once chosen it shrinks to a row, which brings Simpan into view.
             if (_type.category != null && category == null)
@@ -392,7 +348,7 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
                 label: 'Kategori',
                 options: categoryOptions,
                 selected: _categoryId,
-                error: _tried ? _categoryError : null,
+                error: _tried ? draft.categoryError : null,
                 onSelect: (id) {
                   FocusScope.of(context).unfocus();
                   setState(() => _categoryId = id);
@@ -472,13 +428,12 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
                     ],
                   ),
                 ),
-                if (_walletError ?? _dateError case final error? when _tried)
-                  ErrorLine(error),
+                if (walletError case final error? when _tried) ErrorLine(error),
               ],
             ),
             if (_isTransfer) ...[
               feeField,
-              if (_feeAmount > 0)
+              if (draft.feeAmount > 0)
                 SwitchLine(
                   title: 'Dipotong dari nominal',
                   explanation:
@@ -486,13 +441,13 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
                   value: _feeInside,
                   onChanged: (on) => setState(() => _feeInside = on),
                 ),
-              if (_walletError == null && _net > 0)
+              if (draft.walletError == null && draft.net > 0)
                 Semantics(
                   liveRegion: true,
                   child: Text(
                     'Keluar dari ${names.account(_accountId)} '
-                    '${formatRupiah(_net + _feeAmount)}, masuk ke '
-                    '${names.account(_toAccountId)} ${formatRupiah(_net)}.',
+                    '${formatRupiah(draft.net + draft.feeAmount)}, masuk ke '
+                    '${names.account(_toAccountId)} ${formatRupiah(draft.net)}.',
                     style: text.bodyMedium?.copyWith(
                       color: artaColors.onSurfaceVariant,
                     ),
@@ -534,84 +489,23 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
     );
   }
 
-  /// A row with the choice that opens in place.
   Widget _picker<T>(
     _Picker picker,
     String label,
     List<(T, String, IconData)> options,
     T? selected,
     ValueChanged<T> choose, {
-    // What holds now when it is none of the options.
     String? other,
-  }) {
-    final current = options.where((o) => o.$1 == selected).firstOrNull;
-    final open = _open == picker || current == null && other == null;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        PanelRow(
-          leading: IconTile(
-            current?.$3 ?? Icons.account_balance_wallet_rounded,
-          ),
-          title: current?.$2 ?? other ?? 'Pilih dompet',
-          subtitle: label,
-          opensPage: false,
-          trailing: Icon(
-            open ? Icons.expand_less_rounded : Icons.expand_more_rounded,
-            size: 20,
-            color: artaColors.outline,
-          ),
-          onTap: () => setState(() => _open = open ? null : picker),
-        ),
-        if (open)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
-            child: options.isEmpty
-                ? Text(
-                    'Transfer butuh dua dompet. Tambahkan satu lagi dulu.',
-                    style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(color: artaColors.onSurfaceVariant),
-                  )
-                : Choices(
-                    label: label,
-                    options: options,
-                    selected: selected,
-                    onSelect: (id) => setState(() {
-                      choose(id);
-                      _open = null;
-                    }),
-                  ),
-          ),
-      ],
-    );
-  }
-}
-
-class _NoWallet extends StatelessWidget {
-  const _NoWallet();
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 16,
-    children: [
-      Semantics(
-        header: true,
-        child: Text(
-          'Tambah dompet dulu',
-          style: Theme.of(context).textTheme.headlineSmall,
-        ),
-      ),
-      const Text(
-        'Setiap catatan masuk atau keluar dari sebuah dompet, misalnya '
-        'rekening atau uang tunai.',
-      ),
-      Pressable(
-        child: FilledButton(
-          onPressed: () => showAccountForm(context),
-          child: const Text('Tambah dompet'),
-        ),
-      ),
-    ],
+  }) => PickerRow(
+    label: label,
+    options: options,
+    selected: selected,
+    other: other,
+    isOpen: _open == picker,
+    onToggle: (open) => setState(() => _open = open ? picker : null),
+    onSelect: (value) => setState(() {
+      choose(value);
+      _open = null;
+    }),
   );
 }

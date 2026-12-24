@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/format.dart';
-import '../../../core/sync/local_store.dart';
+import '../../../core/sync/local_row.dart';
 
 /// Where money can be. The names in [api] are those of the API.
 enum AccountKind {

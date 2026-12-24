@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/format.dart';
-import '../../../core/sync/local_store.dart';
+import '../../../core/sync/local_row.dart';
 import '../../accounts/data/account.dart';
 import '../../categories/data/category.dart';
 

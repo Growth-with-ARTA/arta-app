@@ -2,38 +2,10 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
 import '../config.dart';
+import '../row_type.dart';
 import 'dev_storage.dart' if (dart.library.js_interop) 'dev_storage_web.dart';
 
 part 'local_database.g.dart';
-
-/// What is kept on the device; the names are those of the API.
-enum RowType {
-  account('accounts'),
-  category('categories'),
-  recurring('recurring'),
-  // After what it points at: LocalStore offers rows again in this order.
-  transaction('transactions'),
-  budget('budgets'),
-  goal('goals'),
-  goalEntry('goal-entries');
-
-  const RowType(this.path);
-
-  /// The endpoint.
-  final String path;
-
-  /// The list in the answer of /sync.
-  String get list => path.replaceAll('-', '_');
-}
-
-/// Why the server did not take a change. Both wait for the user.
-enum Problem {
-  /// Someone changed the row in the meantime (409).
-  conflict,
-
-  /// The content was refused (422 and the like).
-  rejected,
-}
 
 /// The rows exactly as the server last sent them, as JSON: a field that a later
 /// API version adds needs no migration here. Local changes never touch them.
@@ -71,19 +43,6 @@ class Facts extends Table {
 
   @override
   Set<Column> get primaryKey => {name};
-}
-
-enum FactName {
-  cursor,
-  me,
-  syncedAt,
-  overview,
-  health,
-  benchmark,
-  ladder,
-  allocation,
-  sidebar,
-  reminders,
 }
 
 /// Everything ARTA keeps on this device for one account (docs/adr/0005).

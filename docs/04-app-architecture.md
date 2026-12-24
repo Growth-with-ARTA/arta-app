@@ -2,26 +2,37 @@
 
 ## Struktur
 
-Yang sudah ada sampai F4.3: `app/`, `core/`, dan `features/` `auth`, `account`, `accounts`, `admin`, `categories`, `home`, `insights` (kesehatan, 50/30/20, 7 Tangga, rencana alokasi), `onboarding`, `plan` (berulang, anggaran, tujuan), `transactions`. `chat` baru berisi halaman pembuka.
+Dibagi per fitur, lalu per lapisan di dalam fiturnya. Yang belum ada: compounding dan insight AI di `insights`; `chat` baru berisi halaman pembuka.
 
 ```text
 lib/
   main.dart          aktifkan semantik di web
-  app/               router, tema, permukaan, animasi, tata letak adaptif
-  core/              config, api/ (klien), db/ (SQLite), sync/ (outbox dan sinkron), format
+  app/               router, kerangka navigasi, pembukaan
+  shared/            tema, permukaan, animasi, isian, dan bagian layar yang dipakai banyak fitur
+  core/              api/ (klien), session/ (sesi dan token), db/ (SQLite), sync/ (outbox dan sinkron), format
   features/
-    auth/  onboarding/  home/  transactions/
+    auth/            layar masuk, daftar, dan password
+    onboarding/  home/  transactions/  categories/
     accounts/        dompet dan utang
-    categories/
+    overview/        angka periode ini dari /overview, tanpa layar sendiri
     plan/            anggaran, tujuan, berulang
-    insights/        kesehatan, 50/30/20, tangga, compounding, insight AI
-    account/         akun yang sedang masuk (/me)
+    insights/        kesehatan, 50/30/20, tangga, alokasi, compounding, insight AI
+    profile/         akun yang sedang masuk (/me)
     admin/           persetujuan pendaftaran
-    chat/  settings/
+    chat/
 test/
 ```
 
 Pola MVVM ([ADR 0006](adr/0006-mvvm-riverpod.md)). Tiap fitur: `data` (model dan repository), `state` (ViewModel: `Notifier` Riverpod), `ui` (View).
+
+Arah impor, dijaga `test/architecture_test.dart`:
+
+- `core` hanya mengenal dirinya sendiri, `shared` hanya `core`, dan fitur tidak mengenal `app`.
+- `data` tidak mengenal `state` maupun `ui`; `state` tidak mengenal `ui`.
+- Layar tidak menyentuh `core/db`. Jenis barisnya ada di `core/row_type.dart`. Nama di `RowType`, `FactName`, dan `Problem` tersimpan di perangkat pengguna, jadi jangan diganti.
+- `data` dan `state` dua fitur tidak boleh saling membutuhkan. `ui` boleh membuka layar fitur lain: Dompet membuka formulir Catat, dan formulir Catat bisa menambah dompet.
+
+Aturan isian yang tidak butuh layar ditulis di kelas biasa, seperti `TransactionDraft`, supaya bisa diuji langsung.
 
 Kontrak API dibaca dari Swagger di `/docs` API sebelum layar dibuat.
 
@@ -30,7 +41,7 @@ Kontrak API dibaca dari Swagger di `/docs` API sebelum layar dibuat.
 Pengembangan **selalu lewat dev server web**. Jangan menjalankan emulator, simulator, atau virtual device.
 
 ```powershell
-flutter run -d web-server --web-hostname localhost --web-port 8081 --release --wasm --no-web-resources-cdn
+python tool/serve_web.py
 ```
 
 `APP_ENV` dan `API_BASE_URL` diisi lewat `--dart-define`; bawaannya cocok untuk API lokal.

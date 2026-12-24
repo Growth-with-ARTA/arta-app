@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/db/local_database.dart';
+import '../../../core/row_type.dart';
+import '../../../core/sync/local_row.dart';
 import '../../../core/sync/local_store.dart';
 import '../data/account.dart';
 

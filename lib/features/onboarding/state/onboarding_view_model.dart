@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/session/session_view_model.dart';
 import '../../../core/sync/sync_view_model.dart';
 import '../../accounts/state/accounts_view_model.dart';
-import '../../auth/state/session_view_model.dart';
 
 /// Whether to welcome the user first: the server has answered, and there is no
 /// wallet yet, not even an archived one.

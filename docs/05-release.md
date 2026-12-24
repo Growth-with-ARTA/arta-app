@@ -74,7 +74,7 @@ Yang dilakukan `tool/build_web.py`:
 - Memindahkan berkas besar ke `v/<hash isi>/`, yang boleh disimpan browser selamanya (`web/_headers`). Tanpa itu setiap kunjungan menanyakan ulang semua berkas.
 - Menolak build yang memuat nama pengguna komputer ini.
 
-Kecepatan dinilai dari build ini. `flutter run` tanpa `--release` adalah mode debug dan selalu jauh lebih berat.
+Kecepatan dinilai dari build ini. `tool/serve_web.py` menyajikan build yang sama di komputer sendiri dengan API lokal, di `build/local`. `flutter run` selalu lebih berat, juga dengan `--release`: berkas WebAssembly-nya tiga kali lebih besar.
 
 ## iOS
 

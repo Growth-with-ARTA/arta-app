@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:arta/app/router.dart';
-import 'package:arta/features/account/data/account_repository.dart';
-import 'package:arta/features/account/state/my_data_view_model.dart';
+import 'package:arta/features/profile/data/profile_repository.dart';
+import 'package:arta/features/profile/state/my_data_view_model.dart';
 import 'package:arta/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,7 +33,7 @@ FakeApi _api([Map<String, List<Reply>> replies = const {}]) => FakeApi({
   'refresh': [session(1)],
   'logout': [(204, null)],
   'sync': [
-    page(accounts: [wallet('a', 'BCA')]),
+    page(accounts: [walletJson('a', 'BCA')]),
   ],
   'GET sessions': [
     people([
@@ -249,7 +249,7 @@ void main() {
       tester,
       _api({
         'sync': [
-          page(admin: true, accounts: [wallet('a', 'BCA')]),
+          page(admin: true, accounts: [walletJson('a', 'BCA')]),
         ],
         'registrations': [people([])],
       }),

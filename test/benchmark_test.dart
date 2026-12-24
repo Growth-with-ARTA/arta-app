@@ -1,5 +1,5 @@
-import 'package:arta/app/fields.dart';
 import 'package:arta/app/router.dart';
+import 'package:arta/shared/display.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,7 +17,7 @@ final _november = {
   },
 };
 
-final _known = pembanding(
+final _known = benchmarkReply(
   income: 5000000,
   needs: (2502500, 50),
   wants: (1900000, 38),
@@ -36,10 +36,10 @@ FakeApi _api(Reply benchmark) => FakeApi({
   'refresh': [session(1)],
   'sync': [
     page(
-      accounts: [wallet('a', 'BCA')],
+      accounts: [walletJson('a', 'BCA')],
       categories: [
-        kategori('makan', 'Makan & Minum'),
-        kategori('hobi', 'Hobi', bucket: 'wants'),
+        categoryJson('makan', 'Makan & Minum'),
+        categoryJson('hobi', 'Hobi', bucket: 'wants'),
       ],
     ),
   ],
@@ -122,7 +122,7 @@ void main() {
     await _open(
       tester,
       _api(
-        pembanding(
+        benchmarkReply(
           needs: (25000, null),
           unallocated: (-25000, null),
           pieces: [('category', 'makan', 'needs', 25000, null, null)],
@@ -137,7 +137,7 @@ void main() {
   });
 
   testWidgets('says how to begin when there is nothing', (tester) async {
-    await _open(tester, _api(pembanding()));
+    await _open(tester, _api(benchmarkReply()));
     expect(find.textContaining('Belum ada catatan'), findsOneWidget);
     await tester.tap(find.text('Catat transaksi'));
     await tester.pumpAndSettle();

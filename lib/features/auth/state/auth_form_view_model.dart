@@ -1,25 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_exception.dart';
-import '../data/auth_repository.dart';
-import 'session_view_model.dart';
+import '../../../core/session/auth_repository.dart';
+import '../../../core/session/session_view_model.dart';
+import '../../../core/submit_state.dart';
 
 /// Each form has its own state, so two screens never share an error while one
 /// slides over the other.
 enum AuthForm { login, register, verify, resend, forgot, reset }
 
-class AuthFormState {
-  const AuthFormState({this.busy = false, this.done = false, this.error});
-
-  final bool busy;
-  final bool done;
-  final ApiException? error;
-}
-
 final authFormProvider = NotifierProvider.autoDispose
-    .family<AuthFormViewModel, AuthFormState, AuthForm>(AuthFormViewModel.new);
+    .family<AuthFormViewModel, SubmitState, AuthForm>(AuthFormViewModel.new);
 
-class AuthFormViewModel extends Notifier<AuthFormState> {
+class AuthFormViewModel extends Notifier<SubmitState> {
   AuthFormViewModel(this.form);
 
   final AuthForm form;
@@ -27,11 +20,11 @@ class AuthFormViewModel extends Notifier<AuthFormState> {
   AuthRepository get _repository => ref.read(authRepositoryProvider);
 
   @override
-  AuthFormState build() => const AuthFormState();
+  SubmitState build() => const SubmitState();
 
   /// The user is typing again, so the last answer no longer applies.
   void edited() {
-    if (state.error != null || state.done) state = const AuthFormState();
+    if (state.error != null || state.done) state = const SubmitState();
   }
 
   Future<bool> login(String email, String password) => _run(
@@ -74,15 +67,15 @@ class AuthFormViewModel extends Notifier<AuthFormState> {
 
   Future<bool> _run(Future<void> Function() action) async {
     if (state.busy) return false;
-    state = const AuthFormState(busy: true);
-    AuthFormState result;
+    state = const SubmitState(busy: true);
+    SubmitState result;
     try {
       await action();
-      result = const AuthFormState(done: true);
+      result = const SubmitState(done: true);
     } on ApiException catch (error) {
-      result = AuthFormState(error: error);
+      result = SubmitState(error: error);
     } catch (_) {
-      result = const AuthFormState(
+      result = const SubmitState(
         error: ApiException('unknown', 'Terjadi kesalahan. Coba lagi.'),
       );
     }

@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/adaptive_shell.dart';
-import '../../../app/fields.dart';
-import '../../../app/motion.dart';
-import '../../../app/surfaces.dart';
-import '../../../app/sync_widgets.dart';
-import '../../../app/theme.dart';
-import '../../../core/db/local_database.dart';
-import '../../../core/sync/local_store.dart';
+import '../../../core/row_type.dart';
+import '../../../core/sync/local_row.dart';
 import '../../../core/sync/sync_view_model.dart';
+import '../../../shared/display.dart';
+import '../../../shared/motion.dart';
+import '../../../shared/page.dart';
+import '../../../shared/surfaces.dart';
+import '../../../shared/sync_widgets.dart';
+import '../../../shared/theme.dart';
 import '../data/category.dart';
 import '../state/categories_view_model.dart';
 import 'category_form.dart';

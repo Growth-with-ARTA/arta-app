@@ -1,9 +1,9 @@
 import 'dart:io';
 
-import 'package:arta/app/theme.dart';
 import 'package:arta/core/api/api_exception.dart';
 import 'package:arta/core/config.dart';
 import 'package:arta/core/format.dart';
+import 'package:arta/shared/theme.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

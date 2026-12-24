@@ -5,28 +5,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
-import '../../../app/adaptive_shell.dart';
-import '../../../app/fields.dart';
-import '../../../app/motion.dart';
-import '../../../app/surfaces.dart';
-import '../../../app/sync_widgets.dart';
-import '../../../app/theme.dart';
 import '../../../core/format.dart';
 import '../../../core/sync/sync_view_model.dart';
+import '../../../shared/credits.dart';
+import '../../../shared/display.dart';
+import '../../../shared/motion.dart';
+import '../../../shared/page.dart';
+import '../../../shared/surfaces.dart';
+import '../../../shared/sync_widgets.dart';
+import '../../../shared/theme.dart';
 import '../../accounts/data/account.dart';
 import '../../accounts/state/accounts_view_model.dart';
 import '../../accounts/ui/account_form.dart';
+import '../../overview/data/overview.dart';
 import '../../plan/data/goal.dart';
 import '../../plan/state/goals_view_model.dart';
 import '../../plan/ui/emergency_form.dart';
 import '../../transactions/ui/record_form.dart';
 import '../state/ladder_view_model.dart';
-
-/// Whose the seven steps are, and what ARTA made of them.
-const ladderCredit =
-    '7 Tangga adalah kerangka Ternak Uang (Timothy Ronald dan Kalimasada), '
-    'dari unggahan @ternakuang.id, 9 Juni 2025. ARTA tidak berafiliasi dengan '
-    'Ternak Uang. Syarat tiap tangga adalah interpretasi ARTA.';
 
 /// The way in, on Wawasan.
 class LadderEntry extends ConsumerWidget {

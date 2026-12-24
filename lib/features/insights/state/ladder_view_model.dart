@@ -2,9 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/db/local_database.dart';
+import '../../../core/row_type.dart';
 import '../../../core/sync/local_store.dart';
-import '../../plan/data/goal.dart';
+import '../../overview/data/overview.dart';
 
 /// The 7 Tangga, as the server last judged them. Null until it has.
 final ladderProvider = Provider<Ladder?>((ref) {

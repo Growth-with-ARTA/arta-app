@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/fields.dart';
-import '../../../app/surfaces.dart';
-import '../../../app/sync_widgets.dart';
-import '../../../app/theme.dart';
 import '../../../core/sync/sync_view_model.dart';
+import '../../../shared/display.dart';
+import '../../../shared/surfaces.dart';
+import '../../../shared/sync_widgets.dart';
+import '../../../shared/theme.dart';
+import '../../transactions/data/recurring.dart';
 import '../../transactions/state/transactions_view_model.dart';
-import '../data/recurring.dart';
 import '../state/recurring_view_model.dart';
 import 'occurrence_sheet.dart';
 

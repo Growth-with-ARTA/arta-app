@@ -3,17 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/fields.dart';
-import '../../../app/motion.dart';
-import '../../../app/surfaces.dart';
-import '../../../app/theme.dart';
-import '../../account/state/me_view_model.dart';
-import '../../account/ui/person_fields.dart';
+import '../../../shared/inputs.dart';
+import '../../../shared/motion.dart';
+import '../../../shared/surfaces.dart';
+import '../../../shared/theme.dart';
 import '../../accounts/data/account.dart';
 import '../../accounts/state/accounts_view_model.dart';
 import '../../accounts/ui/account_form.dart';
 import '../../accounts/ui/account_groups.dart';
 import '../../auth/ui/auth_widgets.dart';
+import '../../profile/state/me_view_model.dart';
+import '../../profile/ui/person_fields.dart';
 import '../state/onboarding_view_model.dart';
 
 /// The first steps of a new account: a welcome, who they are, the

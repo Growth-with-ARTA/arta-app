@@ -2,9 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/db/local_database.dart';
+import '../../../core/row_type.dart';
 import '../../../core/sync/local_store.dart';
-import '../../home/state/overview_view_model.dart';
+import '../../overview/data/overview.dart';
 import 'ladder_view_model.dart';
 
 /// How the server would divide the income. Null until it has answered.

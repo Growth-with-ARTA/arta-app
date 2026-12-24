@@ -10,7 +10,10 @@ FakeApi _api(List<Reply> overview, {List<Reply>? sync}) => FakeApi({
       sync ??
       [
         page(
-          accounts: [wallet('a', 'BCA'), wallet('b', 'GoPay', balance: 7000)],
+          accounts: [
+            walletJson('a', 'BCA'),
+            walletJson('b', 'GoPay', balance: 7000),
+          ],
         ),
       ],
   'overview': overview,
@@ -33,7 +36,7 @@ Future<void> _open(
   await tester.pumpAndSettle();
 }
 
-final _full = ringkasan(
+final _full = overviewReply(
   money: 5808500,
   debt: 370000,
   income: 5200000,
@@ -76,7 +79,7 @@ void main() {
   testWidgets('has no shares without income, and no bars', (tester) async {
     await _open(
       tester,
-      _api([ringkasan(needs: (25000, null), unallocated: (-25000, null))]),
+      _api([overviewReply(needs: (25000, null), unallocated: (-25000, null))]),
     );
     expect(find.text('Belum ada'), findsOneWidget);
     expect(find.text('−Rp25.000'), findsOneWidget);
@@ -86,7 +89,7 @@ void main() {
   });
 
   testWidgets('explains an empty period', (tester) async {
-    await _open(tester, _api([ringkasan()]));
+    await _open(tester, _api([overviewReply()]));
     expect(
       find.textContaining('Belum ada catatan di periode ini'),
       findsOneWidget,

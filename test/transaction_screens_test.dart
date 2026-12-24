@@ -1,6 +1,6 @@
 import 'package:arta/app/router.dart';
-import 'package:arta/core/db/local_database.dart';
 import 'package:arta/core/format.dart';
+import 'package:arta/core/row_type.dart';
 import 'package:arta/core/sync/row_actions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,13 +16,13 @@ FakeApi _api([
   'sync': [
     page(
       accounts: [
-        wallet('a', 'BRI'),
-        wallet('b', 'GoPay', kind: 'ewallet', balance: 50000),
-        debt('k', 'Kartu biru'),
+        walletJson('a', 'BRI'),
+        walletJson('b', 'GoPay', kind: 'ewallet', balance: 50000),
+        debtJson('k', 'Kartu biru'),
       ],
       categories: [
-        kategori('m', 'Makan & Minum'),
-        kategori('g', 'Gaji', type: 'income', bucket: null),
+        categoryJson('m', 'Makan & Minum'),
+        categoryJson('g', 'Gaji', type: 'income', bucket: null),
       ],
       transactions: transactions,
     ),
@@ -158,18 +158,18 @@ void main() {
     await _open(
       tester,
       _api({}, [
-        catatan('1', merchant: 'Warung Sari', note: 'nasi'),
-        catatan('2', type: 'income', category: 'g', amount: 5000000),
-        catatan(
+        transactionJson('1', merchant: 'Warung Sari', note: 'nasi'),
+        transactionJson('2', type: 'income', category: 'g', amount: 5000000),
+        transactionJson(
           '3',
           type: 'transfer',
           to: 'b',
           category: null,
           at: '2026-11-20T05:00:00Z',
         ),
-        catatan('4', merchant: 'Sudah dihapus', deleted: true),
+        transactionJson('4', merchant: 'Sudah dihapus', deleted: true),
         // Its wallet comes with a later page.
-        catatan('5', account: 'z', merchant: 'Toko'),
+        transactionJson('5', account: 'z', merchant: 'Toko'),
       ]),
     );
     expect(find.text('Sudah dihapus'), findsNothing);
@@ -204,12 +204,12 @@ void main() {
     final api = _api(
       {
         'PATCH t': [
-          (200, catatan('t', version: 2, amount: 30000)),
-          (200, catatan('t', version: 3, amount: 30000, deleted: true)),
-          (200, catatan('t', version: 4, amount: 30000)),
+          (200, transactionJson('t', version: 2, amount: 30000)),
+          (200, transactionJson('t', version: 3, amount: 30000, deleted: true)),
+          (200, transactionJson('t', version: 4, amount: 30000)),
         ],
       },
-      [catatan('t', merchant: 'Warung')],
+      [transactionJson('t', merchant: 'Warung')],
     );
     await _open(tester, api, path: '/transaksi/t');
     await _tap(tester, _button('Ubah'));
@@ -232,11 +232,11 @@ void main() {
     final api = _api(
       {
         'PATCH t': [
-          conflict(catatan('t', version: 2, amount: 7000)),
-          (200, catatan('t', version: 3, deleted: true)),
+          conflict(transactionJson('t', version: 2, amount: 7000)),
+          (200, transactionJson('t', version: 3, deleted: true)),
         ],
       },
-      [catatan('t')],
+      [transactionJson('t')],
     );
     await _open(tester, api, path: '/transaksi/t');
     await _tap(tester, _button('Hapus'));
@@ -254,8 +254,8 @@ void main() {
     await _open(
       tester,
       _api({}, [
-        catatan('t', merchant: 'Warung'),
-        catatan('s', merchant: 'Toko'),
+        transactionJson('t', merchant: 'Warung'),
+        transactionJson('s', merchant: 'Toko'),
       ]),
       width: 1280,
     );
@@ -282,11 +282,11 @@ void main() {
         'reconcile': [
           answer(200, 1500000, 1480000),
           answer(200, 1485000, 1480000),
-          conflict(wallet('a', 'BRI')),
+          conflict(walletJson('a', 'BRI')),
           answer(200, 1486000, 1480000),
           answer(201, 1486000, 1480000),
         ],
-        'transactions': [(201, catatan('n', amount: 15000))],
+        'transactions': [(201, transactionJson('n', amount: 15000))],
       });
       await _open(tester, api, path: '/dompet/a');
       expect(find.text('Belum pernah'), findsOneWidget);

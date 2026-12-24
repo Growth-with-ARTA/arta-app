@@ -1,10 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:arta/core/db/local_database.dart';
+import 'package:arta/core/row_type.dart';
+import 'package:arta/core/session/session_view_model.dart';
+import 'package:arta/core/sync/local_row.dart';
 import 'package:arta/core/sync/local_store.dart';
 import 'package:arta/core/sync/sync_view_model.dart';
-import 'package:arta/features/auth/state/session_view_model.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -81,7 +82,7 @@ void main() {
     final after = _App(
       _api({
         'sync': [
-          page(recurring: [berulang('r', due: '2026-12-25')]),
+          page(recurring: [recurringJson('r', due: '2026-12-25')]),
         ],
       }),
       device: device,
@@ -95,13 +96,16 @@ void main() {
     final app = _App(
       _api({
         'sync?cursor=0': [
-          page(accounts: [wallet('a', 'Satu')], cursor: '5', hasMore: true),
+          page(accounts: [walletJson('a', 'Satu')], cursor: '5', hasMore: true),
         ],
         'sync?cursor=5': [
-          page(accounts: [wallet('b', 'Dua')], cursor: '9'),
+          page(accounts: [walletJson('b', 'Dua')], cursor: '9'),
         ],
         'sync?cursor=9': [
-          page(accounts: [wallet('a', 'Satu', archived: true)], cursor: '10'),
+          page(
+            accounts: [walletJson('a', 'Satu', archived: true)],
+            cursor: '10',
+          ),
         ],
       }),
     );
@@ -119,7 +123,7 @@ void main() {
     final first = _App(
       _api({
         'sync': [
-          page(accounts: [wallet('a', 'Satu')]),
+          page(accounts: [walletJson('a', 'Satu')]),
         ],
       }),
       device: device,
@@ -144,7 +148,7 @@ void main() {
     final app = _App(_api({}));
     await app.settle();
     final id = await (await app.store).add(_account, {'name': 'Baru'});
-    app.api.replies['POST accounts'] = [offline, (201, wallet(id, 'Baru'))];
+    app.api.replies['POST accounts'] = [offline, (201, walletJson(id, 'Baru'))];
     await app.sync();
     expect(app.unsent, 1);
     expect(app.rows.single.mark, SyncMark.waiting);
@@ -163,11 +167,11 @@ void main() {
     final app = _App(
       _api({
         'sync': [
-          page(accounts: [wallet('a', 'Satu', version: 4)]),
+          page(accounts: [walletJson('a', 'Satu', version: 4)]),
         ],
         'PATCH a': [
-          (200, wallet('a', 'Dua', version: 5)),
-          (200, wallet('a', 'Tiga', version: 6)),
+          (200, walletJson('a', 'Dua', version: 5)),
+          (200, walletJson('a', 'Tiga', version: 6)),
         ],
       }),
     );
@@ -198,9 +202,9 @@ void main() {
     final id = await store.add(_account, {'name': 'Baru'});
     await app.settle();
     await store.change(_account, app.rows.single, {'name': 'Lebih baru'});
-    app.api.replies['POST accounts'] = [(201, wallet(id, 'Baru'))];
+    app.api.replies['POST accounts'] = [(201, walletJson(id, 'Baru'))];
     app.api.replies['PATCH $id'] = [
-      (200, wallet(id, 'Lebih baru', version: 2)),
+      (200, walletJson(id, 'Lebih baru', version: 2)),
     ];
     await app.sync();
     expect(app.sent('PATCH'), [
@@ -216,9 +220,9 @@ void main() {
       app = _App(
         _api({
           'sync': [
-            page(accounts: [wallet('a', 'Satu')]),
+            page(accounts: [walletJson('a', 'Satu')]),
           ],
-          'PATCH a': [conflict(wallet('a', 'Dari HP lain', version: 2))],
+          'PATCH a': [conflict(walletJson('a', 'Dari HP lain', version: 2))],
         }),
       );
       await app.settle();
@@ -242,7 +246,7 @@ void main() {
 
     test('ends with the version of the user', () async {
       app.api.replies['PATCH a'] = [
-        (200, wallet('a', 'Punya saya', version: 3)),
+        (200, walletJson('a', 'Punya saya', version: 3)),
       ];
       await (await app.store).insist(_account, app.rows.single);
       await app.sync();
@@ -256,10 +260,13 @@ void main() {
       _api({
         'refresh': [session(1)],
         'sync': [
-          page(accounts: [wallet('a', 'Satu')]),
-          page(accounts: [wallet('a', 'Dari HP lain', version: 2)]),
+          page(accounts: [walletJson('a', 'Satu')]),
+          page(accounts: [walletJson('a', 'Dari HP lain', version: 2)]),
         ],
-        'PATCH a': [offline, conflict(wallet('a', 'Dari HP lain', version: 2))],
+        'PATCH a': [
+          offline,
+          conflict(walletJson('a', 'Dari HP lain', version: 2)),
+        ],
       }),
     );
     await app.settle();
@@ -268,7 +275,7 @@ void main() {
     await app.sync();
     // Another tab of this browser fetched the other change meanwhile.
     await store.applyPage(
-      page(accounts: [wallet('a', 'Dari HP lain', version: 2)]).$2!
+      page(accounts: [walletJson('a', 'Dari HP lain', version: 2)]).$2!
           as Map<String, dynamic>,
     );
     await app.sync();
@@ -280,15 +287,15 @@ void main() {
     final app = _App(
       _api({
         'sync': [
-          page(accounts: [wallet('a', 'Satu'), wallet('b', 'Dua')]),
+          page(accounts: [walletJson('a', 'Satu'), walletJson('b', 'Dua')]),
         ],
         'PATCH a': [
           failure(422, 'validation_failed', 'Periksa lagi.', {
             'name': 'Nama ini tidak bisa dipakai.',
           }),
-          (200, wallet('a', 'Benar', version: 2)),
+          (200, walletJson('a', 'Benar', version: 2)),
         ],
-        'PATCH b': [(200, wallet('b', 'Baru', version: 2))],
+        'PATCH b': [(200, walletJson('b', 'Baru', version: 2))],
       }),
     );
     await app.settle();
@@ -358,7 +365,7 @@ void main() {
     final app = _App(
       _api({
         'sync': [
-          page(accounts: [wallet('a', 'Satu')]),
+          page(accounts: [walletJson('a', 'Satu')]),
         ],
         'logout': [(204, null)],
       }),
@@ -397,7 +404,7 @@ void main() {
         'refresh': [session(1), other],
         'POST accounts': [
           failure(401, 'invalid_session', 'Kedaluwarsa.'),
-          (201, wallet('x', 'Salah alamat')),
+          (201, walletJson('x', 'Salah alamat')),
         ],
       }),
     );
@@ -418,8 +425,8 @@ void main() {
     final app = _App(
       _api({
         'sync': [
-          page(accounts: [wallet('a', 'Lama', version: 7)], cursor: '99'),
-          page(accounts: [wallet('b', 'Dari backup')], reset: true),
+          page(accounts: [walletJson('a', 'Lama', version: 7)], cursor: '99'),
+          page(accounts: [walletJson('b', 'Dari backup')], reset: true),
         ],
       }),
     );
@@ -432,12 +439,12 @@ void main() {
     final app = _App(
       _api({
         'sync': [
-          page(accounts: [wallet('a', 'Lama', version: 7)], cursor: '99'),
-          page(accounts: [wallet('b', 'Dari backup')], reset: true),
+          page(accounts: [walletJson('a', 'Lama', version: 7)], cursor: '99'),
+          page(accounts: [walletJson('b', 'Dari backup')], reset: true),
           page(),
         ],
         'PATCH a': [failure(404, 'not_found', 'Tidak ditemukan.')],
-        'POST accounts': [(201, wallet('a', 'Baru'))],
+        'POST accounts': [(201, walletJson('a', 'Baru'))],
       }),
     );
     await app.settle();
@@ -460,7 +467,7 @@ void main() {
     final app = _App(
       _api({
         'sync': [
-          page(accounts: [wallet('a', 'Satu')]),
+          page(accounts: [walletJson('a', 'Satu')]),
         ],
         'PATCH hilang': [failure(404, 'not_found', 'Tidak ditemukan.')],
       }),
@@ -486,9 +493,9 @@ void main() {
     final store = await app.store;
     final id = await store.add(_account, {'name': 'Punya saya'});
     app.api.replies['POST accounts'] = [
-      conflict(wallet(id, 'Di server', version: 2)),
+      conflict(walletJson(id, 'Di server', version: 2)),
     ];
-    app.api.replies['PATCH $id'] = [(200, wallet(id, 'Benar', version: 3))];
+    app.api.replies['PATCH $id'] = [(200, walletJson(id, 'Benar', version: 3))];
     await app.sync();
     expect(app.rows.single.mark, SyncMark.conflict);
     await store.change(_account, app.rows.single, {'name': 'Benar'});
@@ -504,7 +511,7 @@ void main() {
       final app = _App(
         _api({
           'sync': [
-            page(accounts: [wallet('a', 'Satu')]),
+            page(accounts: [walletJson('a', 'Satu')]),
           ],
         }),
       );
@@ -537,8 +544,8 @@ void main() {
     final app = _App(
       _api({
         'sync': [
-          page(accounts: [wallet('a', 'Baru', version: 3)]),
-          page(accounts: [wallet('a', 'Lama', version: 2)]),
+          page(accounts: [walletJson('a', 'Baru', version: 3)]),
+          page(accounts: [walletJson('a', 'Lama', version: 2)]),
         ],
       }),
     );
@@ -560,7 +567,7 @@ void main() {
         'accounts': [
           failure(422, 'invalid', 'Periksa isian.', {'name': 'Nama dipakai.'}),
         ],
-        'transactions': [(201, catatan('t', account: 'x'))],
+        'transactions': [(201, transactionJson('t', account: 'x'))],
       }),
     );
     await app.settle();
@@ -591,11 +598,11 @@ void main() {
     final app = _App(
       _api({
         'sync': [
-          page(transactions: [catatan('t')]),
+          page(transactions: [transactionJson('t')]),
         ],
         'PATCH t': [
-          conflict(catatan('t', version: 2, deleted: true)),
-          (200, catatan('t', version: 3, amount: 9)),
+          conflict(transactionJson('t', version: 2, deleted: true)),
+          (200, transactionJson('t', version: 3, amount: 9)),
         ],
       }),
     );

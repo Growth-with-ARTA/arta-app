@@ -3,14 +3,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../../app/fields.dart';
-import '../../../app/motion.dart';
-import '../../../app/surfaces.dart';
-import '../../../app/theme.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/format.dart';
+import '../../../shared/inputs.dart';
+import '../../../shared/motion.dart';
+import '../../../shared/surfaces.dart';
+import '../../../shared/theme.dart';
+import '../../transactions/data/recurring.dart';
 import '../../transactions/state/transactions_view_model.dart';
-import '../data/recurring.dart';
 import '../state/recurring_view_model.dart';
 
 /// Asks whether something that is due has happened.

@@ -4,10 +4,10 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../features/auth/state/session_view_model.dart';
 import '../api/api_exception.dart';
 import '../api/auth_interceptor.dart';
-import '../db/local_database.dart';
+import '../row_type.dart';
+import '../session/session_view_model.dart';
 import 'local_store.dart';
 
 class SyncState {

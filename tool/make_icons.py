@@ -3,7 +3,7 @@
 Run from the repo root: python tool/make_icons.py
 
 The mark is a gunungan drawn as an "A": the same two paths as
-lib/app/mark.dart and web/index.html, on a canvas of 100 by 100.
+lib/shared/mark.dart and web/index.html, on a canvas of 100 by 100.
 """
 from pathlib import Path
 

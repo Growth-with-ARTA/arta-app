@@ -55,7 +55,7 @@ void main() {
       'login': [session(1)],
       'logout': [(204, null)],
       'sync': [
-        page(accounts: [wallet('a', 'BCA')]),
+        page(accounts: [walletJson('a', 'BCA')]),
       ],
     });
     await _open(tester, api, store: store);
@@ -227,7 +227,7 @@ void main() {
     final signedIn = FakeApi({
       'refresh': [session(1)],
       'sync': [
-        page(accounts: [wallet('a', 'BCA')]),
+        page(accounts: [walletJson('a', 'BCA')]),
       ],
     });
     final store = MemoryTokenStore('refresh-0');

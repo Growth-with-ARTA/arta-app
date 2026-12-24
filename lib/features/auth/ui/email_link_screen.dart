@@ -3,8 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/surfaces.dart';
-import '../data/auth_repository.dart';
+import '../../../core/session/auth_repository.dart';
+import '../../../shared/surfaces.dart';
 import '../state/auth_form_view_model.dart';
 import 'auth_widgets.dart';
 

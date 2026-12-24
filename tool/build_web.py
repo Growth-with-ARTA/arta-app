@@ -1,11 +1,14 @@
 """Builds the web app for Cloudflare Pages into build/pages.
 
+With the URL of another API it goes to build/local, so that it never gets
+deployed by mistake.
+
 Flutter gives its files the same names in every release, so a browser has to ask
 for each of them on every visit. Here they move to v/<hash of the content>/,
 which web/_headers lets the browser keep for good. Only the small entry files
 stay at the root and are asked for again.
 
-    python tool/build_web.py [another API base URL, for a test]
+    python tool/build_web.py [another API base URL]
 """
 
 import hashlib
@@ -17,7 +20,8 @@ from pathlib import Path
 
 API = "https://arta.191.222.34.92.sslip.io/api/v1"
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "build" / "pages"
+LOCAL = sys.argv[1] if len(sys.argv) > 1 else None
+OUT = ROOT / "build" / ("local" if LOCAL else "pages")
 MOVED = ["main.dart.js", "main.dart.mjs", "main.dart.wasm", "canvaskit", "assets"]
 
 shutil.rmtree(OUT, ignore_errors=True)
@@ -29,8 +33,8 @@ subprocess.run(
     [
         shutil.which("flutter"),
         *"build web --release --wasm --no-web-resources-cdn".split(),
-        "--dart-define=APP_ENV=production",
-        f"--dart-define=API_BASE_URL={sys.argv[1] if len(sys.argv) > 1 else API}",
+        f"--dart-define=APP_ENV={'development' if LOCAL else 'production'}",
+        f"--dart-define=API_BASE_URL={LOCAL or API}",
         f"--output={OUT}",
     ],
     cwd=ROOT,

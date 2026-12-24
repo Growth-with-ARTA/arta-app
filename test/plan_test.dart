@@ -15,12 +15,12 @@ String _day(int offset) {
 
 Reply _sync(List<Map<String, Object?>> rules, {String cursor = '1'}) => page(
   accounts: [
-    wallet('a', 'BRI'),
-    wallet('b', 'GoPay', kind: 'ewallet'),
+    walletJson('a', 'BRI'),
+    walletJson('b', 'GoPay', kind: 'ewallet'),
   ],
   categories: [
-    kategori('m', 'Tagihan'),
-    kategori('g', 'Gaji', type: 'income', bucket: null),
+    categoryJson('m', 'Tagihan'),
+    categoryJson('g', 'Gaji', type: 'income', bucket: null),
   ],
   recurring: rules,
   cursor: cursor,
@@ -116,14 +116,17 @@ void main() {
   });
 
   testWidgets('records what is due only after a yes, once', (tester) async {
-    final settled = berulang('r', version: 2, due: _day(30));
+    final settled = recurringJson('r', version: 2, due: _day(30));
     Reply done(int status) => (
       status,
-      {'transaction': catatan('t', amount: 365000), 'recurring': settled},
+      {
+        'transaction': transactionJson('t', amount: 365000),
+        'recurring': settled,
+      },
     );
     final api = _api([], {
       'sync': [
-        _sync([berulang('r', due: _day(-2))]),
+        _sync([recurringJson('r', due: _day(-2))]),
       ],
       'confirm': [offline, done(200)],
     });
@@ -163,8 +166,8 @@ void main() {
   testWidgets('skips one, and says when another device was faster', (
     tester,
   ) async {
-    final rule = berulang('r', due: _day(0));
-    final moved = berulang('r', version: 2, due: _day(30));
+    final rule = recurringJson('r', due: _day(0));
+    final moved = recurringJson('r', version: 2, due: _day(30));
     final api = _api(
       [rule],
       {
@@ -185,7 +188,7 @@ void main() {
   });
 
   testWidgets('changes and deletes a rule', (tester) async {
-    final rule = berulang('r', unit: 'month', every: 2, due: _day(1));
+    final rule = recurringJson('r', unit: 'month', every: 2, due: _day(1));
     final api = _api(
       [rule],
       {
@@ -223,8 +226,8 @@ void main() {
     await _open(
       tester,
       _api([
-        berulang('r', due: _day(3)),
-        berulang('s', merchant: 'Sewa', due: _day(-1)),
+        recurringJson('r', due: _day(3)),
+        recurringJson('s', merchant: 'Sewa', due: _day(-1)),
       ]),
       reminders: reminders,
     );
@@ -250,7 +253,7 @@ void main() {
     final handle = tester.ensureSemantics();
     await _open(
       tester,
-      _api([berulang('r', due: _day(0))]),
+      _api([recurringJson('r', due: _day(0))]),
       textScale: 2,
       reminders: _FakeReminders(),
     );

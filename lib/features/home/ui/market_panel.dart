@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../../app/fields.dart';
-import '../../../app/surfaces.dart';
-import '../../../app/theme.dart';
 import '../../../core/format.dart';
-import '../state/overview_view_model.dart';
+import '../../../shared/display.dart';
+import '../../../shared/surfaces.dart';
+import '../../../shared/theme.dart';
+import '../../overview/data/overview.dart';
 
 /// What a few things cost in rupiah. Only to know: nothing is worked out with
 /// it.

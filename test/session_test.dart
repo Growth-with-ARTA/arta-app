@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:arta/core/api/api_client.dart';
 import 'package:arta/core/api/api_exception.dart';
-import 'package:arta/features/auth/data/token_store.dart';
-import 'package:arta/features/auth/state/session_view_model.dart';
+import 'package:arta/core/session/session_view_model.dart';
+import 'package:arta/core/session/token_store.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

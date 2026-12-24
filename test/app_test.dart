@@ -10,14 +10,14 @@ import 'fakes.dart';
 FakeApi _api(Map<String, List<Reply>> replies) => FakeApi({
   'refresh': [session(1)],
   'sync': [
-    page(accounts: [wallet('a', 'BCA')]),
+    page(accounts: [walletJson('a', 'BCA')]),
   ],
   ...replies,
 });
 
 FakeApi _adminApi([Map<String, List<Reply>> replies = const {}]) => _api({
   'sync': [
-    page(admin: true, accounts: [wallet('a', 'BCA')]),
+    page(admin: true, accounts: [walletJson('a', 'BCA')]),
   ],
   'registrations?status=pending': [
     people([person('Ada', 'pending'), person('Bima', 'pending')]),
@@ -111,7 +111,7 @@ void main() {
       _api({
         'sync': [
           failed,
-          page(accounts: [wallet('a', 'BCA')]),
+          page(accounts: [walletJson('a', 'BCA')]),
         ],
       }),
     );
@@ -221,7 +221,7 @@ void main() {
       _api({
         'refresh': [session(1), gone],
         'sync': [
-          page(accounts: [wallet('a', 'BCA')]),
+          page(accounts: [walletJson('a', 'BCA')]),
           gone,
         ],
       }),
