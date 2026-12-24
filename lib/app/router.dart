@@ -21,6 +21,7 @@ import '../features/transactions/ui/transactions_screen.dart';
 import '../features/chat/ui/chat_screen.dart';
 import '../features/insights/ui/benchmark_screen.dart';
 import '../features/insights/ui/insights_screen.dart';
+import '../features/insights/ui/ladder_screen.dart';
 import '../features/plan/ui/plan_screen.dart';
 import '../features/onboarding/state/onboarding_view_model.dart';
 import '../features/onboarding/ui/onboarding_screen.dart';
@@ -139,6 +140,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: '50-30-20',
                     builder: (_, _) => const BenchmarkScreen(),
+                  ),
+                  GoRoute(
+                    path: '7-tangga',
+                    builder: (_, _) => const LadderScreen(),
                   ),
                 ],
               ),

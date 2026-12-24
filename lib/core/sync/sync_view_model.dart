@@ -201,7 +201,11 @@ class SyncViewModel extends Notifier<SyncState> {
     );
     final overview = await _request(store, 'GET', '/overview');
     await store.writeFact(FactName.overview, jsonEncode(overview));
-    for (final fact in const [FactName.health, FactName.benchmark]) {
+    for (final fact in const [
+      FactName.health,
+      FactName.benchmark,
+      FactName.ladder,
+    ]) {
       try {
         final answer = await _request(store, 'GET', '/analysis/${fact.name}');
         await store.writeFact(fact, jsonEncode(answer));

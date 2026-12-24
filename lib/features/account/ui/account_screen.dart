@@ -17,6 +17,7 @@ import '../state/me_view_model.dart';
 import '../../admin/state/registrations_view_model.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/state/session_view_model.dart';
+import '../../insights/ui/ladder_screen.dart';
 import 'my_data_sheets.dart';
 import 'profile_sheet.dart';
 import 'update_sheet.dart';
@@ -265,6 +266,9 @@ class _About extends StatelessWidget {
         const Align(alignment: Alignment.centerLeft, child: ArtaMark(size: 56)),
         Text('ARTA', style: text.displaySmall),
         Text(
+          'ARTA membaca catatan Anda untuk membantu Anda melihat polanya. ARTA '
+          'bukan nasihat keuangan atau investasi.\n\n'
+          '$ladderCredit\n\n'
           'Huruf Figtree karya Erik Kennedy dan para pembuat Figtree, '
           'lisensi SIL Open Font License 1.1.\n'
           'github.com/erikdkennedy/figtree',

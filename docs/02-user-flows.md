@@ -79,7 +79,7 @@ Wawasan → 7 Tangga → tangga saat ini → syarat, progres, data yang kurang
 → tombol ke tindakan terkait (mis. buat dompet dana darurat)
 ```
 
-Tangga yang tidak berlaku ditampilkan sebagai "tidak berlaku". Bila status turun, gunakan bahasa netral. Atribusi Ternak Uang tampil di halaman ini.
+Tangga yang tidak berlaku ditampilkan sebagai "tidak berlaku". Bila status turun, gunakan bahasa netral. Tangga yang belum bisa dinilai menyebut data yang kurang. Atribusi Ternak Uang tampil di halaman ini dan di Akun, Tentang & kredit.
 
 ## J. Compounding
 

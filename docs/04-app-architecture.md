@@ -2,7 +2,7 @@
 
 ## Struktur
 
-Yang sudah ada sampai F4.1: `app/`, `core/`, dan `features/` `auth`, `account`, `accounts`, `admin`, `categories`, `home`, `insights` (kesehatan, 50/30/20), `onboarding`, `plan` (berulang, anggaran, tujuan), `transactions`. `chat` baru berisi halaman pembuka.
+Yang sudah ada sampai F4.2: `app/`, `core/`, dan `features/` `auth`, `account`, `accounts`, `admin`, `categories`, `home`, `insights` (kesehatan, 50/30/20, 7 Tangga), `onboarding`, `plan` (berulang, anggaran, tujuan), `transactions`. `chat` baru berisi halaman pembuka.
 
 ```text
 lib/
@@ -108,4 +108,4 @@ API mengirim Server-Sent Events lewat `POST`. `EventSource` browser tidak bisa d
 - Harian: dev server web di lebar HP, tablet, dan desktop.
 - Manual tiap rilis: HP Android sungguhan, Chrome desktop, Safari iOS.
 
-Paket grafik: `fl_chart`, dipasang bersama grafik pertama. Indikator kesehatan dan 50/30/20 disimpan di perangkat saat sinkron, jadi tetap terbaca tanpa koneksi; API yang belum punya `/analysis/health` atau `/analysis/benchmark` tidak menggagalkan sinkron. Notifikasi memakai `flutter_local_notifications`.
+Paket grafik: `fl_chart`, dipasang bersama grafik pertama. Indikator kesehatan, 50/30/20, dan 7 Tangga disimpan di perangkat saat sinkron, jadi tetap terbaca tanpa koneksi; API yang belum punya `/analysis/health`, `/analysis/benchmark`, atau `/analysis/ladder` tidak menggagalkan sinkron. Notifikasi memakai `flutter_local_notifications`.

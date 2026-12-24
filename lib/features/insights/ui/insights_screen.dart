@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/adaptive_shell.dart';
 import '../../../app/coming_soon.dart';
+import '../../../app/surfaces.dart';
 import '../../../app/sync_widgets.dart';
 import '../../../app/theme.dart';
 import '../../../core/sync/sync_view_model.dart';
 import 'benchmark_screen.dart';
 import 'health_panels.dart';
+import 'ladder_screen.dart';
 
 /// What the records say.
 class InsightsScreen extends ConsumerWidget {
@@ -20,7 +22,10 @@ class InsightsScreen extends ConsumerWidget {
     onRefresh: ref.read(syncProvider.notifier).sync,
     children: [
       const HealthPanels(),
-      const BenchmarkEntry(),
+      const Panel(
+        padding: EdgeInsets.symmetric(vertical: 6),
+        child: Column(children: [BenchmarkEntry(), LadderEntry()]),
+      ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
         child: Text(
@@ -31,11 +36,6 @@ class InsightsScreen extends ConsumerWidget {
         ),
       ),
       const ComingSoon([
-        (
-          Icons.stairs_rounded,
-          '7 Tangga',
-          'Posisi Anda dan langkah berikutnya',
-        ),
         (
           Icons.call_split_rounded,
           'Rencana alokasi',

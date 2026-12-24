@@ -27,18 +27,15 @@ class BenchmarkEntry extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final now = ref.watch(benchmarkProvider)?.now;
-    return Panel(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: PanelRow(
-        leading: const IconTile(Icons.pie_chart_rounded),
-        title: '50/30/20',
-        subtitle: now == null || now.income == 0
-            ? 'Kebutuhan, keinginan, dan tabungan di samping pembandingnya'
-            : 'Kebutuhan ${formatPercent(now.needs.percent!)}, '
-                  'keinginan ${formatPercent(now.wants.percent!)}, '
-                  'tabungan ${formatPercent(now.savings.percent!)}',
-        onTap: () => context.go('/wawasan/50-30-20'),
-      ),
+    return PanelRow(
+      leading: const IconTile(Icons.pie_chart_rounded),
+      title: '50/30/20',
+      subtitle: now == null || now.income == 0
+          ? 'Kebutuhan, keinginan, dan tabungan di samping pembandingnya'
+          : 'Kebutuhan ${formatPercent(now.needs.percent!)}, '
+                'keinginan ${formatPercent(now.wants.percent!)}, '
+                'tabungan ${formatPercent(now.savings.percent!)}',
+      onTap: () => context.go('/wawasan/50-30-20'),
     );
   }
 }

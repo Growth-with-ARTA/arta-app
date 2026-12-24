@@ -206,6 +206,57 @@ Reply pembanding({
   );
 }
 
+/// Each step is applicable, met, and progress as value, target, percent. The
+/// default is that of someone who has just begun.
+Reply tangga({
+  int current = 1,
+  Map<int, (bool, bool?, (int, int, int?)?)> steps = const {},
+  int multiplier = 3,
+  String basis = 'expense',
+  int? average,
+  int periods = 0,
+}) {
+  final all = <int, (bool, bool?, (int, int, int?)?)>{
+    1: (true, false, (0, 10000000, 0)),
+    2: (true, true, (0, 0, null)),
+    3: (true, null, null),
+    4: (true, null, null),
+    5: (true, null, null),
+    6: (false, null, null),
+    7: (true, false, null),
+    ...steps,
+  };
+  return (
+    200,
+    {
+      'current_step': current,
+      'steps': [
+        for (final MapEntry(key: number, value: (applies, met, progress))
+            in all.entries)
+          {
+            'number': number,
+            'applicable': applies,
+            'met': met,
+            'progress': progress == null
+                ? null
+                : {
+                    'value': progress.$1,
+                    'target': progress.$2,
+                    'percent': progress.$3,
+                  },
+          },
+      ],
+      'emergency': {
+        'multiplier': multiplier,
+        'basis': basis,
+        'average': average,
+        'periods': periods,
+      },
+      'attribution': 'Ternak Uang (Timothy Ronald, Kalimasada)',
+    },
+  );
+}
+
 Map<String, Object?> wallet(
   String id,
   String name, {
@@ -424,6 +475,7 @@ class FakeApi implements HttpClientAdapter {
           if (name == 'overview') ringkasan(),
           if (name == 'health') kesehatan(),
           if (name == 'benchmark') pembanding(),
+          if (name == 'ladder') tangga(),
         ];
     final (status, json) = queue.length > 1 ? queue.removeAt(0) : queue.first;
     if (status == 0) {

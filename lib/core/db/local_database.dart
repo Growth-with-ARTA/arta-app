@@ -80,6 +80,7 @@ enum FactName {
   overview,
   health,
   benchmark,
+  ladder,
   sidebar,
   reminders,
 }

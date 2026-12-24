@@ -4,8 +4,8 @@ Terakhir diperbarui: 2026-12-24.
 
 ## Ringkas
 
-- Rilis terbaru `v0.4.0` (F1.0 sampai F4.0): web, [APK](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.4.0), dan terpasang di Samsung A35. F4.1 sudah jadi, tetapi belum dirilis.
-- Berikutnya **F4.2 7 Tangga** dan halaman Tentang, setelah API-nya ada. Layarnya masuk ke tab Wawasan (`lib/features/insights/`) seperti 50/30/20: satu baris di Wawasan yang membuka halamannya, menggantikan barisnya di kartu "Segera hadir". `fl_chart` belum dipasang; grafik pertama kemungkinan simulator compounding (F4.4).
+- Rilis terbaru `v0.4.0` (F1.0 sampai F4.0): web, [APK](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.4.0), dan terpasang di Samsung A35. F4.1 dan F4.2 sudah jadi, tetapi belum dirilis.
+- Berikutnya **F4.3 Rencana alokasi**, setelah API-nya ada. Layarnya masuk ke tab Wawasan (`lib/features/insights/`) seperti 50/30/20 dan 7 Tangga: satu baris di Wawasan yang membuka halamannya, menggantikan barisnya di kartu "Segera hadir". `fl_chart` belum dipasang; grafik pertama kemungkinan simulator compounding (F4.4).
 
 ## Posisi sekarang
 
@@ -29,13 +29,14 @@ Terakhir diperbarui: 2026-12-24.
 - F4.0 **selesai** (2026-12-24): empat indikator di Wawasan. Bersamanya, atas permintaan pengelola: data diri di Profil dan onboarding, sapaan "Halo, Mas Budi" dengan nama depan, harga dolar, emas, dan bitcoin di Beranda, serta tombol Catat pindah dari tengah navigasi ke Transaksi.
 - `v0.4.0` (F2.4 sampai F4.0) **dirilis 2026-12-24**: web dan [APK](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.4.0). Butuh API `v0.4.0`. Di Samsung A35 diperbarui dengan APK dari rilis itu: sesi lama tetap masuk, dan server menjawab 200 untuk sinkron, ringkasan, serta indikator. Layar barunya di HP belum dilihat.
 - F4.1 **selesai** (2026-12-24), belum dirilis: layar 50/30/20 dengan pembanding, periode lalu, dan rincian kebutuhan serta keinginan. Diuji di dev server web pada lebar HP dan desktop. Butuh API dengan `/analysis/benchmark`; dengan API lama layarnya mengatakan belum tersedia dan sinkron tetap jalan.
+- F4.2 **selesai** (2026-12-24), belum dirilis: layar 7 Tangga dengan tangga saat ini, syarat, progres, dan satu tombol ke tindakannya; atribusi dan disclaimer ada di sana dan di Akun, Tentang & kredit. Diuji di dev server web pada lebar HP dan desktop, termasuk saat API mati. Butuh API dengan `/analysis/ladder`; dengan API lama layarnya mengatakan belum tersedia dan sinkron tetap jalan.
 - Panel browser di dalam aplikasi lain bisa menolak shared worker, sehingga build produksi menampilkan "Penyimpanan di perangkat ini tidak bisa dibuka". Uji build produksi di Chrome biasa.
 
 ## Langkah berikutnya
 
 Fase dan tugas lengkap ada di [roadmap](https://github.com/Growth-with-ARTA/arta-api/blob/main/docs/10-roadmap.md). Di tiap fase, API dikerjakan lebih dulu.
 
-1. **F4.2**: 7 Tangga.
+1. **F4.3**: Rencana alokasi.
 2. Sisa pemeriksaan F1.4 dan butir untuk pengelola ada di [HANDOFF API](https://github.com/Growth-with-ARTA/arta-api/blob/main/HANDOFF.md#langkah-berikutnya).
 
 Setiap rilis: naikkan versi di `pubspec.yaml` dan `AppConfig.version` bersama, pasang API lebih dulu, lalu ikuti [docs/05-release.md](docs/05-release.md). APK untuk HP pengelola diambil dari rilis GitHub, jadi kunci di laptop tidak perlu dipakai.

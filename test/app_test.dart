@@ -237,13 +237,15 @@ void main() {
     expect(find.text('Sesi Anda berakhir.'), findsOneWidget);
   });
 
-  testWidgets('opens the sheet with the font credit', (tester) async {
+  testWidgets('opens the sheet with the credits', (tester) async {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await _open(tester, _api({}), '/akun');
     await _tap(tester, find.text('Tentang & kredit'));
     expect(find.textContaining('Figtree'), findsOneWidget);
+    expect(find.textContaining('tidak berafiliasi'), findsOneWidget);
+    expect(find.textContaining('bukan nasihat keuangan'), findsOneWidget);
     expect(find.text('Lihat semua lisensi'), findsOneWidget);
   });
 
