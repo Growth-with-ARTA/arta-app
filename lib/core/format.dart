@@ -6,8 +6,9 @@ final _rupiah = NumberFormat.currency(
   decimalDigits: 0,
 );
 
-/// 1250000 becomes "Rp1.250.000".
-String formatRupiah(int amount) => _rupiah.format(amount);
+/// 1250000 becomes "Rp1.250.000", and -5000 "−Rp5.000".
+String formatRupiah(int amount) =>
+    '${amount < 0 ? '−' : ''}${_rupiah.format(amount.abs())}';
 
 /// "1250000" typed so far becomes "1.250.000".
 String formatDigits(int amount) =>

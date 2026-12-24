@@ -6,3 +6,7 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
+  Link: <https://arta.191.222.34.92.sslip.io>; rel=preconnect; crossorigin
+
+/v/*
+  Cache-Control: public, max-age=31536000, immutable

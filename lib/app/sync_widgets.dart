@@ -58,27 +58,29 @@ class SyncStatus extends ConsumerWidget {
       'network' || 'timeout' => 'Tanpa koneksi',
       _ => sync.error!.message,
     };
-    final (icon, label, color) = switch (null) {
+    final (icon, label, detail, color) = switch (null) {
       _ when problems.isNotEmpty => (
         Icons.error_rounded,
         '${problems.length} perubahan perlu Anda cek',
+        'Buka',
         artaColors.secondary,
       ),
       _ when offline != null => (
         Icons.cloud_off_rounded,
-        waiting > 0
-            ? '$offline · $waiting perubahan menunggu'
-            : '$offline · $updated',
+        offline,
+        waiting > 0 ? '$waiting perubahan menunggu' : updated,
         artaColors.secondary,
       ),
       _ when waiting > 0 => (
         Icons.cloud_upload_rounded,
-        '$waiting perubahan menunggu sinkron',
+        'Menunggu sinkron',
+        '$waiting perubahan menunggu',
         artaColors.onSurfaceVariant,
       ),
       _ => (
         Icons.cloud_done_rounded,
-        'Tersinkron · $updated',
+        'Tersinkron',
+        updated,
         artaColors.tertiary,
       ),
     };
@@ -95,26 +97,40 @@ class SyncStatus extends ConsumerWidget {
       });
     }
 
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Semantics(
-        button: true,
-        liveRegion: true,
-        label: label,
-        hint: problems.isEmpty ? 'Sinkronkan sekarang' : 'Buka',
-        excludeSemantics: true,
+    final style = Theme.of(context).textTheme.labelMedium
+        ?.copyWith(color: artaColors.onSurfaceVariant);
+    return Semantics(
+      button: true,
+      liveRegion: true,
+      label: '$label, $detail',
+      hint: problems.isEmpty ? 'Sinkronkan sekarang' : 'Buka',
+      excludeSemantics: true,
+      onTap: tap,
+      child: InkWell(
+        customBorder: smooth(14),
         onTap: tap,
-        child: InkWell(
-          customBorder: const StadiumBorder(),
-          onTap: tap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              widthFactor: 1,
-              heightFactor: 1,
-              child: InfoChip(icon: icon, label: label, color: color),
-            ),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          margin: const EdgeInsets.only(top: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          alignment: Alignment.center,
+          decoration: ShapeDecoration(color: chipFill, shape: smooth(14)),
+          child: Row(
+            spacing: 8,
+            children: [
+              Icon(icon, size: 16, color: color),
+              // What does not fit side by side goes below.
+              Expanded(
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: 12,
+                  children: [
+                    Text(label, style: style),
+                    Text(detail, style: style),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -298,6 +314,14 @@ class ProblemPanel extends ConsumerWidget {
   }
 }
 
+PaintingEffect skeletonEffect(BuildContext context) =>
+    MediaQuery.disableAnimationsOf(context)
+    ? SolidColorEffect(color: artaColors.surfaceContainerHigh)
+    : ShimmerEffect(
+        baseColor: artaColors.surfaceContainerHigh,
+        highlightColor: artaColors.surfaceContainerHighest,
+      );
+
 /// The shape of a list while it loads, so nothing jumps afterwards.
 class _ListSkeleton extends StatelessWidget {
   const _ListSkeleton();
@@ -307,12 +331,7 @@ class _ListSkeleton extends StatelessWidget {
     label: 'Memuat data',
     excludeSemantics: true,
     child: Skeletonizer(
-      effect: MediaQuery.disableAnimationsOf(context)
-          ? SolidColorEffect(color: artaColors.surfaceContainerHigh)
-          : ShimmerEffect(
-              baseColor: artaColors.surfaceContainerHigh,
-              highlightColor: artaColors.surfaceContainerHighest,
-            ),
+      effect: skeletonEffect(context),
       child: Panel(
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Column(

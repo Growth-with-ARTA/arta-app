@@ -184,6 +184,8 @@ class SyncViewModel extends Notifier<SyncState> {
       FactName.syncedAt,
       DateTime.now().toUtc().toIso8601String(),
     );
+    final overview = await _request(store, 'GET', '/overview');
+    await store.writeFact(FactName.overview, jsonEncode(overview));
   }
 
   Future<Map<String, dynamic>> _request(

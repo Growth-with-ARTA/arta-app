@@ -251,6 +251,7 @@ void main() {
     expect(_button('Simpan'), findsOneWidget, reason: 'still open');
     await _tap(tester, _button('Simpan'));
     expect(find.text('Profil tersimpan.'), findsOneWidget);
+    expect(api.to('overview'), hasLength(2), reason: 'about a new period');
   });
 
   testWidgets('warns before signing out with unsent changes', (tester) async {

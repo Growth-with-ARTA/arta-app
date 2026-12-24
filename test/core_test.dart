@@ -44,7 +44,7 @@ void main() {
   test('formats rupiah and dates the Indonesian way', () {
     expect(formatRupiah(0), 'Rp0');
     expect(formatRupiah(1250000), 'Rp1.250.000');
-    expect(formatRupiah(-15000), '-Rp15.000');
+    expect(formatRupiah(-15000), '−Rp15.000');
     expect(formatDate(DateTime(2026, 12, 23)), '23 Des 2026');
     expect(formatDate(DateTime(2027, 8, 1)), '1 Agu 2027');
   });

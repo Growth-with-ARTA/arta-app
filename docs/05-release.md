@@ -56,7 +56,7 @@ Naikkan `version` di `pubspec.yaml` setiap rilis, termasuk angka setelah `+`; ta
 ## Web (Cloudflare Pages)
 
 ```powershell
-flutter build web --release --no-web-resources-cdn --dart-define=APP_ENV=production --dart-define=API_BASE_URL=https://arta.191.222.34.92.sslip.io/api/v1 --output build/pages
+python tool/build_web.py
 ```
 
 ```powershell
@@ -67,7 +67,14 @@ Alamatnya `https://growth-with-arta.pages.dev`, sama dengan `WEB_ORIGINS` dan `W
 
 > **Jangan memakai `wrangler deploy` atau alamat `workers.dev`.** Alamat itu memuat nama akun pribadi. Wrangler versi baru mengalihkan `pages project create` ke Workers kecuali diberi `--force`; proyek yang sudah ada tidak terpengaruh.
 
-`--no-web-resources-cdn` membuat CanvasKit disajikan dari Pages sendiri, bukan dari CDN Google.
+Yang dilakukan `tool/build_web.py`:
+
+- Membuat build WebAssembly. Gambar dikerjakan di thread lain, karena `web/_headers` membuat halaman terisolasi. Browser tanpa WasmGC otomatis memakai build JavaScript yang ikut disertakan.
+- Memakai `--no-web-resources-cdn`, sehingga mesin gambarnya disajikan dari Pages sendiri, bukan dari CDN Google.
+- Memindahkan berkas besar ke `v/<hash isi>/`, yang boleh disimpan browser selamanya (`web/_headers`). Tanpa itu setiap kunjungan menanyakan ulang semua berkas.
+- Menolak build yang memuat nama pengguna komputer ini.
+
+Kecepatan dinilai dari build ini. `flutter run` di `localhost:8081` adalah mode debug dan selalu jauh lebih berat.
 
 ## iOS
 
@@ -83,12 +90,4 @@ Tidak ada aplikasi native. Kirim alamat web ke pengguna iOS:
 - [ ] Versi API yang dibutuhkan sudah terpasang.
 - [ ] Dicoba di HP Android, Chrome desktop, Safari iOS.
 - [ ] Catatan rilis ditulis, `HANDOFF.md` diperbarui.
-- [ ] Build web dari laptop tidak memuat nama pengguna Windows (build Flutter bisa menyimpan path lokal). APK rilis dibuat di CI, jadi path-nya netral.
-
-Pemeriksaan path, dijalankan dari folder proyek setelah build web. Tidak boleh ada hasil:
-
-```powershell
-Get-ChildItem -Recurse -File build\pages | Select-String -SimpleMatch -List $env:USERNAME | Select-Object Path
-```
-
-Kalau ada hasil, build dari folder netral.
+- [ ] Build web dibuat dengan `tool/build_web.py`, yang memeriksa path lokal. APK rilis dibuat di CI, jadi path-nya netral.

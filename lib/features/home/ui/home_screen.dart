@@ -17,9 +17,9 @@ import '../../accounts/state/accounts_view_model.dart';
 import '../../accounts/ui/account_form.dart';
 import '../../accounts/ui/account_groups.dart';
 import '../../auth/state/session_view_model.dart';
+import 'overview_panels.dart';
 
-/// The wallets and their balances. The totals and the rest of the overview
-/// arrive with F2.3, worked out by the server.
+/// What the user has, where it went, and the wallets it is in.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -36,12 +36,14 @@ class HomeScreen extends ConsumerWidget {
       title: name == null ? 'Halo' : 'Halo, $name',
       action: IconButton(
         tooltip: 'Akun',
+        // No room around it, or it would miss the edge of the card.
+        padding: EdgeInsets.zero,
         onPressed: () => context.go('/akun'),
-        icon: Avatar(name ?? '', size: 44),
+        icon: Avatar(name ?? '', size: 48),
       ),
       onRefresh: ref.read(syncProvider.notifier).sync,
+      status: const SyncStatus(),
       children: [
-        const SyncStatus(),
         WhenReady(
           type: RowType.account,
           builder: (context) => Column(
@@ -61,11 +63,13 @@ class HomeScreen extends ConsumerWidget {
                     ),
                   ),
                 )
-              else
+              else ...[
+                OverviewPanels(accounts: accounts),
                 AccountGroups(
                   accounts: accounts,
                   onOpen: (account) => context.go('/dompet/${account.id}'),
                 ),
+              ],
               Pressable(
                 child: FilledButton(
                   style: quietButton,

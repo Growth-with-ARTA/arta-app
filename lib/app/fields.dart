@@ -124,27 +124,37 @@ class Choices<T> extends StatelessWidget {
   final String? error;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: 8,
-    children: [
-      GroupLabel(label),
-      Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (final (value, label, icon) in options)
-            _Choice(
-              label: label,
-              icon: icon,
-              selected: value == selected,
-              onTap: () => onSelect(value),
+  Widget build(BuildContext context) {
+    // Equal halves; the last of an odd number takes the whole line.
+    final perLine = MediaQuery.textScalerOf(context).scale(10) > 14 ? 1 : 2;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        GroupLabel(label),
+        for (var i = 0; i < options.length; i += perLine)
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 8,
+              children: [
+                for (final (value, label, icon)
+                    in options.skip(i).take(perLine))
+                  Expanded(
+                    child: _Choice(
+                      label: label,
+                      icon: icon,
+                      selected: value == selected,
+                      onTap: () => onSelect(value),
+                    ),
+                  ),
+              ],
             ),
-        ],
-      ),
-      if (error case final error?) ErrorLine(error),
-    ],
-  );
+          ),
+        if (error case final error?) ErrorLine(error),
+      ],
+    );
+  }
 }
 
 /// A few short options in one line; with large text they become [Choices].
@@ -288,12 +298,14 @@ class _Choice extends StatelessWidget {
                 constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
                 child: Padding(
                   padding: EdgeInsets.symmetric(
-                    horizontal: dense ? 4 : 14,
+                    horizontal: dense ? 4 : 12,
                     vertical: 10,
                   ),
                   child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
+                    // Icons line up below each other.
+                    mainAxisAlignment: icon == null
+                        ? MainAxisAlignment.center
+                        : MainAxisAlignment.start,
                     spacing: 8,
                     children: [
                       if (icon case final icon?)

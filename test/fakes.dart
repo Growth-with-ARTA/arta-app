@@ -72,6 +72,42 @@ Reply page({
   },
 );
 
+Reply ringkasan({
+  int money = 9876000,
+  int debt = 0,
+  int income = 0,
+  (int, int?) needs = (0, null),
+  (int, int?) wants = (0, null),
+  (int, int?) savings = (0, null),
+  (int, int?) unallocated = (0, null),
+  int out = 0,
+  int into = 0,
+  List<String> toReconcile = const [],
+}) {
+  Map<String, Object?> part((int, int?) p) => {'amount': p.$1, 'percent': p.$2};
+  return (
+    200,
+    {
+      'period': {'start': '2026-12-01', 'end': '2026-12-31'},
+      'total_money': money,
+      'total_debt': debt,
+      'net': money - debt,
+      'summary': {
+        'income': income,
+        'needs': part(needs),
+        'wants': part(wants),
+        'savings': part(savings),
+        'unallocated': part(unallocated),
+      },
+      'unrecorded': {'out': out, 'in': into},
+      'attention': [
+        for (final id in toReconcile) {'type': 'reconcile', 'account_id': id},
+        {'type': 'jenis_baru', 'account_id': 'x'},
+      ],
+    },
+  );
+}
+
 Map<String, Object?> wallet(
   String id,
   String name, {
@@ -199,7 +235,8 @@ class FakeApi implements HttpClientAdapter {
     final queue =
         replies['$name?${options.uri.query}'] ??
         replies['${options.method} $name'] ??
-        replies[name]!;
+        replies[name] ??
+        [if (name == 'overview') ringkasan()];
     final (status, json) = queue.length > 1 ? queue.removeAt(0) : queue.first;
     if (status == 0) {
       throw DioException.connectionError(

@@ -32,8 +32,8 @@ class CategoriesScreen extends ConsumerWidget {
       title: 'Kategori',
       backTo: '/akun',
       onRefresh: ref.read(syncProvider.notifier).sync,
+      status: const SyncStatus(),
       children: [
-        const SyncStatus(),
         WhenReady(
           type: RowType.category,
           builder: (context) => Column(

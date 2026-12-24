@@ -463,7 +463,7 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
         ),
         if (open)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
             child: options.isEmpty
                 ? Text(
                     'Transfer butuh dua dompet. Tambahkan satu lagi dulu.',

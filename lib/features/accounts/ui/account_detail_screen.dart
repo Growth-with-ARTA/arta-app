@@ -63,14 +63,14 @@ class AccountDetailScreen extends ConsumerWidget {
             ),
           )
         else ...[
-          ProblemPanel(
-            type: RowType.account,
-            row: account.row,
-            facts: (row) => Account(row).facts,
-          ),
+          if (account.row.hasProblem)
+            ProblemPanel(
+              type: RowType.account,
+              row: account.row,
+              facts: (row) => Account(row).facts,
+            ),
           Panel(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 6,
               children: [
                 GroupLabel(account.isDebt ? 'Sisa utang' : 'Saldo'),
@@ -86,6 +86,7 @@ class AccountDetailScreen extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.only(top: 10),
                   child: Wrap(
+                    alignment: WrapAlignment.center,
                     spacing: 8,
                     runSpacing: 8,
                     children: [

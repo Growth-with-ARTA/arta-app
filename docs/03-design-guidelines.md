@@ -11,7 +11,7 @@ Acuan dari pengelola adalah sebuah video (tidak disimpan di repo). Yang diambil 
 - satu tombol utama putih per kartu;
 - lembar buram yang mengambang sedikit dari tepi, isinya menajam sambil naik.
 
-Pengelola menyetujui arah hitam netral pada 2026-12-24 dan meminta kacanya diperkuat.
+Pengelola menyetujui arah hitam netral pada 2026-12-24 dan meminta kacanya diperkuat. Di hari yang sama pengelola meminta tata letak yang seimbang dan tidak ada judul atau sapaan yang mengambang tanpa wadah.
 
 ## Palet
 
@@ -38,16 +38,19 @@ Jangan menambah cahaya atau gradasi **berwarna**. Itu yang membuat versi pertama
 
 Semua ada di `lib/app/surfaces.dart`. Kaca hanya terlihat sebagai kaca bila ada sesuatu di belakangnya, dan itu tugas `Ambient`.
 
-- `Ambient`: ruang hitam di belakang semua layar, berisi siluet gunungan dari logo yang jauh dan tidak fokus. Siluet itu diam saat isi digulir. Terangnya paling banyak 15%.
-- `Glass`: lapisan tipis yang lebih terang di sudut kiri atas, tepi 1 px yang menangkap cahaya, dan bayangan hanya di luar panel. Latarnya sudah buram, jadi panel biasa tidak memakai `BackdropFilter`.
+- `Ambient`: ruang hitam di belakang semua layar, berisi siluet gunungan dari logo yang jauh dan tidak fokus. Siluet itu diam saat isi digulir. Terangnya paling banyak 15%. Digambar sekali per ukuran layar lalu dipakai ulang; memburamkannya di setiap frame adalah beban terbesar di web.
+- `Glass`: lapisan tipis yang lebih terang di sudut kiri atas, dan tepi 1 px yang menangkap cahaya. Tanpa bayangan: di atas hitam tidak terlihat, tetapi butuh satu pemburaman per panel. Latarnya sudah buram, jadi panel biasa tidak memakai `BackdropFilter`.
 - `Panel`: kartu dari `Glass`, sudut halus (superellipse) 28, jarak antar kartu 12, tepi layar 16.
-- `PanelRow`: baris daftar minimal 64 dp, seluruh baris bisa diketuk.
+- `PanelRow`: baris daftar minimal 64 dp, seluruh baris bisa diketuk. Jarak isi dari tepi kartu selalu 20, di semua kartu.
+- Kepala halaman (`ArtaPage`): judul, tombol kembali, dan tindakan ada di kartunya sendiri. `status` mengisi baris bawahnya, selebar kartu.
 - `showArtaSheet` (blur 36) dan pil navigasi (blur 24): hanya keduanya yang memburamkan isi di belakangnya, karena di belakangnya ada tulisan yang bergerak. Sudut 36, jarak 8 dari tepi, latar diredupkan 50%. Banyak `BackdropFilter` membuat Flutter web tersendat.
-- Pil navigasi (`lib/app/adaptive_shell.dart`): tinggi 60, penanda yang bergeser ke tab terbuka, tombol putih Catat di kanannya. Isi halaman memudar di belakangnya. Dengan teks besar hanya ikon yang tampil.
-- `Segments`: dua atau tiga pilihan pendek dalam satu baris, dengan penanda yang sama. `Choices` dan `PeriodDayField` (`lib/app/fields.dart`): pilihan yang semuanya terlihat, minimal 48 dp. `MoneyField` memberi titik ribuan saat mengetik.
+- Pil navigasi (`lib/app/adaptive_shell.dart`): tinggi 60, tiga bagian sama lebar: Beranda, tombol putih Catat di tengah, Transaksi. Penanda bergeser ke tab yang terbuka. Isi halaman memudar di belakangnya. Dengan teks besar hanya ikon yang tampil.
+- `Segments`: dua atau tiga pilihan pendek dalam satu baris, dengan penanda yang sama. `Choices` dan `PeriodDayField` (`lib/app/fields.dart`): pilihan yang semuanya terlihat, minimal 48 dp. `Choices` tersusun dua kolom sama lebar (satu kolom dengan teks besar); sisa ganjil mengisi satu baris penuh. `MoneyField` memberi titik ribuan saat mengetik.
 - `MoneyRow` (`lib/app/sync_widgets.dart`): baris daftar dengan nominal di kanan, untuk dompet dan transaksi.
 - Ikon kategori bawaan dipilih dari namanya (`category.dart`); kategori buatan pengguna memakai ikon label.
-- `SyncStatus` (`lib/app/sync_widgets.dart`): satu baris tentang keadaan data; ketuk untuk menyinkron atau membuka yang perlu dicek.
+- Total uang di Beranda ada di tengah, dengan total utang dan posisi bersih sebagai dua bagian yang sama besar di bawahnya.
+- Bagian di Beranda (`overview_panels.dart`): nominal dan persentase selalu tertulis, batang hanya membantu membandingkan. Nilai negatif tidak punya batang dan diberi satu kalimat penjelas. Sisa yang belum dialokasikan lebih redup.
+- `SyncStatus` (`lib/app/sync_widgets.dart`): satu baris di kepala halaman tentang keadaan data, keadaannya di kiri dan rinciannya di kanan; ketuk untuk menyinkron atau membuka yang perlu dicek.
 - `quietButton` untuk tindakan kedua, `dangerButton` hanya untuk konfirmasi yang merusak.
 
 ## Gerak
@@ -62,8 +65,9 @@ Semua durasi lewat `motion()` di `lib/app/motion.dart`, sehingga menjadi nol bil
 | Lembar naik dan turun | 380 ms, 240 ms | `easeOutCubic` |
 | Isi lembar menajam (`BlurIn`) | 420 ms | `easeOutCubic` |
 | Angka bergulir (`RollingCount`) | 320 ms | `easeOutCubic` |
+| Batang bagian di Beranda memanjang dari kiri | 420 ms | `easeOutCubic` |
 
-Menyusul saat datanya ada (F2 dan F4): batang tumbuh dari bawah, garis grafik tergambar. Gerak tidak boleh menunda angka terbaca atau menghalangi ketukan.
+Menyusul di F4: batang grafik tumbuh dari bawah, garis grafik tergambar. Gerak tidak boleh menunda angka terbaca atau menghalangi ketukan.
 
 ## Laws of UX
 

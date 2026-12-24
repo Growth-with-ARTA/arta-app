@@ -56,7 +56,8 @@ class Outbox extends Table {
   TextColumn get message => text().nullable()();
 }
 
-/// The sync cursor, the profile and when the server last answered: [FactName].
+/// The sync cursor, the profile, when the server last answered and the numbers
+/// of the home screen: [FactName].
 class Facts extends Table {
   TextColumn get name => text()();
   TextColumn get value => text()();
@@ -65,7 +66,7 @@ class Facts extends Table {
   Set<Column> get primaryKey => {name};
 }
 
-enum FactName { cursor, me, syncedAt }
+enum FactName { cursor, me, syncedAt, overview }
 
 /// Everything ARTA keeps on this device for one account (docs/adr/0005).
 @DriftDatabase(tables: [ServerRows, Outbox, Facts])

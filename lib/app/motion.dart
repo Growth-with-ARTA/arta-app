@@ -91,9 +91,10 @@ class BlurIn extends StatelessWidget {
 
 /// Rolls to the next value when a count changes.
 class RollingCount extends StatelessWidget {
-  const RollingCount(this.value, {super.key, this.style});
+  const RollingCount(this.value, {super.key, this.style, this.format});
 
   final int value;
+  final String Function(int value)? format;
   final TextStyle? style;
 
   @override
@@ -112,7 +113,11 @@ class RollingCount extends StatelessWidget {
           child: child,
         ),
       ),
-      child: Text('$value', key: ValueKey(value), style: style),
+      child: Text(
+        format?.call(value) ?? '$value',
+        key: ValueKey(value),
+        style: style,
+      ),
     ),
   );
 }

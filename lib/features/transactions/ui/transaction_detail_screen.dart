@@ -63,14 +63,14 @@ class TransactionDetailScreen extends ConsumerWidget {
             ),
           )
         else ...[
-          ProblemPanel(
-            type: RowType.transaction,
-            row: transaction.row,
-            facts: (row) => names.facts(Transaction(row)),
-          ),
+          if (transaction.row.hasProblem)
+            ProblemPanel(
+              type: RowType.transaction,
+              row: transaction.row,
+              facts: (row) => names.facts(Transaction(row)),
+            ),
           Panel(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 6,
               children: [
                 GroupLabel(transaction.type.label),

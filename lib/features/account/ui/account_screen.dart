@@ -31,6 +31,7 @@ class AccountScreen extends ConsumerWidget {
     return ArtaPage(
       title: 'Akun',
       backTo: MediaQuery.sizeOf(context).width < wideWidth ? '/' : null,
+      status: const SyncStatus(),
       children: [
         Panel(
           child: Row(
@@ -58,7 +59,6 @@ class AccountScreen extends ConsumerWidget {
             ],
           ),
         ),
-        const SyncStatus(),
         Panel(
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: Column(

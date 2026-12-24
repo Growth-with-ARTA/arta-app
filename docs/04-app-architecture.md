@@ -2,7 +2,7 @@
 
 ## Struktur
 
-Yang sudah ada sampai F2.2: `app/`, `core/`, dan `features/` `auth`, `account`, `accounts`, `admin`, `categories`, `home`, `onboarding`, `transactions`. Sisanya rencana.
+Yang sudah ada sampai F2.3: `app/`, `core/`, dan `features/` `auth`, `account`, `accounts`, `admin`, `categories`, `home`, `onboarding`, `transactions`. Sisanya rencana.
 
 ```text
 lib/
@@ -65,6 +65,7 @@ SQLite (`drift`) adalah sumber data layar; API menyegarkannya ([ADR 0005](adr/00
 - Tiap permintaan sinkron membawa pemilik datanya. Bila tab lain sudah masuk sebagai akun lain, permintaan itu batal, jadi data satu akun tidak pernah terkirim ke akun lain.
 - Tab browser berbagi penyimpanan. Sebelum menyimpan jawaban server, aplikasi memeriksa bahwa tab lain belum keluar atau berganti akun.
 - Bila server menjawab `reset`, baris yang masih punya perubahan ditawarkan ulang secara utuh, jadi tidak ada yang hilang.
+- Angka Beranda diambil dari `/overview` di akhir setiap sinkron dan disimpan sebagai `FactName.overview`, jadi tetap terbaca tanpa koneksi, lengkap dengan tanggal periodenya.
 - Saldo selalu angka server terakhir. Dompet menyebut berapa catatan yang belum dihitung di dalamnya.
 - Cocokkan saldo tidak lewat outbox: `Reconciler` menyinkron dulu dan menolak bila masih ada antrean.
 - Semua transaksi dibaca ke memori lalu disaring di sana. Bila satu akun melewati sekitar 10.000 transaksi, pindahkan penyaringannya ke SQL.

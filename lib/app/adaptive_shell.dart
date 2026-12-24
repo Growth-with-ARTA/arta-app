@@ -87,7 +87,8 @@ class AdaptiveShell extends StatelessWidget {
   }
 }
 
-/// The tabs in a pill of glass, and Catat next to it under the thumb.
+/// One pill of glass in three equal parts: a tab on either side, and Catat in
+/// the middle, where both thumbs reach it.
 class _PillBar extends StatelessWidget {
   const _PillBar();
 
@@ -119,58 +120,49 @@ class _PillBar extends StatelessWidget {
             heightFactor: 1,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 480),
-              child: Row(
-                spacing: 8,
-                children: [
-                  Expanded(
-                    child: SizedBox(
-                      height: _height,
-                      child: Glass(
-                        radius: _height / 2,
-                        blur: 24,
-                        tint: sheetTint,
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            SlidingMarker(selected, items.length),
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                for (final item in items)
-                                  Expanded(
-                                    child: _Tab(item, showLabel: !large),
-                                  ),
-                              ],
-                            ),
-                          ],
-                        ),
+              child: SizedBox(
+                height: _height,
+                child: Glass(
+                  radius: _height / 2,
+                  blur: 24,
+                  tint: sheetTint,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      SlidingMarker(selected < 0 ? -1 : selected * 2, 3),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(child: _Tab(items.first, showLabel: !large)),
+                          Expanded(child: _record(context, large)),
+                          Expanded(child: _Tab(items.last, showLabel: !large)),
+                        ],
                       ),
-                    ),
+                    ],
                   ),
-                  Pressable(
-                    child: SizedBox(
-                      height: _height,
-                      child: large
-                          ? IconButton.filled(
-                              tooltip: 'Catat',
-                              constraints: const BoxConstraints.tightFor(
-                                width: _height,
-                              ),
-                              onPressed: () => showRecordForm(context),
-                              icon: const Icon(Icons.add_rounded),
-                            )
-                          : FilledButton.icon(
-                              onPressed: () => showRecordForm(context),
-                              icon: const Icon(Icons.add_rounded, size: 20),
-                              label: const Text('Catat'),
-                            ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _record(BuildContext context, bool large) {
+    void open() => showRecordForm(context);
+    const icon = Icon(Icons.add_rounded, size: 20);
+    return Padding(
+      padding: const EdgeInsets.all(5),
+      child: Pressable(
+        child: large
+            ? IconButton.filled(tooltip: 'Catat', onPressed: open, icon: icon)
+            : FilledButton.icon(
+                style: FilledButton.styleFrom(padding: EdgeInsets.zero),
+                onPressed: open,
+                icon: icon,
+                label: const Text('Catat', maxLines: 1),
+              ),
       ),
     );
   }
@@ -219,7 +211,8 @@ class _Tab extends StatelessWidget {
   }
 }
 
-/// A scrolling page with its title. Every screen inside the shell uses it.
+/// A scrolling page under a card with its title. Every screen inside the shell
+/// uses it.
 class ArtaPage extends StatelessWidget {
   const ArtaPage({
     super.key,
@@ -227,6 +220,7 @@ class ArtaPage extends StatelessWidget {
     required this.title,
     this.backTo,
     this.action,
+    this.status,
     this.onRefresh,
     required this.children,
   });
@@ -237,6 +231,9 @@ class ArtaPage extends StatelessWidget {
   /// Where the back button goes; none when null.
   final String? backTo;
   final Widget? action;
+
+  /// Closes the header, over its full width: how current this page is.
+  final Widget? status;
   final Future<void> Function()? onRefresh;
 
   /// Built as they come into view, so a long list belongs in here one by one.
@@ -259,46 +256,53 @@ class ArtaPage extends StatelessWidget {
       ),
       children: [
         for (final (index, child) in [
-          if (back != null)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: IconButton.filled(
-                tooltip: 'Kembali',
-                onPressed: () => context.go(back),
-                style: IconButton.styleFrom(
-                  fixedSize: const Size.square(48),
-                  backgroundColor: Colors.white.withValues(alpha: 0.10),
-                  foregroundColor: artaColors.onSurface,
-                  side: BorderSide(color: Colors.white.withValues(alpha: 0.16)),
-                ),
-                icon: const Icon(Icons.arrow_back_rounded, size: 20),
-              ),
-            ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 4, 0, 8),
-            child: Row(
-              spacing: 12,
+          Panel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 2,
-                    children: [
-                      if (eyebrow case final eyebrow?)
-                        Text(
-                          eyebrow,
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: artaColors.onSurfaceVariant,
+                Row(
+                  spacing: 14,
+                  children: [
+                    if (back != null)
+                      IconButton.filled(
+                        tooltip: 'Kembali',
+                        onPressed: () => context.go(back),
+                        style: IconButton.styleFrom(
+                          fixedSize: const Size.square(48),
+                          backgroundColor: Colors.white.withValues(alpha: 0.10),
+                          foregroundColor: artaColors.onSurface,
+                          side: BorderSide(
+                            color: Colors.white.withValues(alpha: 0.16),
                           ),
                         ),
-                      Semantics(
-                        header: true,
-                        child: Text(title, style: theme.textTheme.displaySmall),
+                        icon: const Icon(Icons.arrow_back_rounded, size: 20),
                       ),
-                    ],
-                  ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 2,
+                        children: [
+                          if (eyebrow case final eyebrow?)
+                            Text(
+                              eyebrow,
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: artaColors.onSurfaceVariant,
+                              ),
+                            ),
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              title,
+                              style: theme.textTheme.displaySmall,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    ?action,
+                  ],
                 ),
-                ?action,
+                ?status,
               ],
             ),
           ),

@@ -90,8 +90,8 @@ class _AccountListState extends ConsumerState<_AccountList> {
       title: 'Dompet',
       backTo: MediaQuery.sizeOf(context).width < wideWidth ? '/' : null,
       onRefresh: ref.read(syncProvider.notifier).sync,
+      status: const SyncStatus(),
       children: [
-        const SyncStatus(),
         WhenReady(
           type: RowType.account,
           builder: (context) => Column(

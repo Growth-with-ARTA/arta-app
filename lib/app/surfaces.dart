@@ -26,8 +26,32 @@ class Ambient extends StatelessWidget {
 class _AmbientPainter extends CustomPainter {
   const _AmbientPainter();
 
+  /// The room, developed once per size. The web draws every frame anew, and
+  /// blurring the mountain each time is most of the work.
+  static (Size, ui.Image)? _photo;
+
   @override
   void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    var (taken, photo) = _photo ?? (Size.zero, null);
+    if (photo == null || taken != size) {
+      photo?.dispose();
+      final recorder = ui.PictureRecorder();
+      _develop(Canvas(recorder), size);
+      final picture = recorder.endRecording();
+      photo = picture.toImageSync(size.width.ceil(), size.height.ceil());
+      picture.dispose();
+      _photo = (size, photo);
+    }
+    // Out of focus, so one pixel per point is sharp enough on any screen.
+    canvas.drawImage(
+      photo,
+      Offset.zero,
+      Paint()..filterQuality = FilterQuality.low,
+    );
+  }
+
+  void _develop(Canvas canvas, Size size) {
     final all = Offset.zero & size;
     canvas.drawRect(all, Paint()..color = artaColors.surface);
     canvas.drawRect(
@@ -69,8 +93,8 @@ class _AmbientPainter extends CustomPainter {
   bool shouldRepaint(_AmbientPainter oldDelegate) => false;
 }
 
-/// A pane of glass: a thin film that is brighter where the light falls, a rim
-/// that catches it, and a shadow that lifts the pane off the room.
+/// A pane of glass: a thin film that is brighter where the light falls, and a
+/// rim that catches it. A shadow does not show on black, and costs a blur.
 ///
 /// The room behind it has no detail, so it needs no blur. Only a pane over
 /// real content sets [blur]: many blurs make Flutter web stutter.
@@ -130,42 +154,8 @@ class Glass extends StatelessWidget {
         ),
       );
     }
-    return CustomPaint(
-      painter: _Shadow(radius),
-      foregroundPainter: _Rim(radius),
-      child: pane,
-    );
+    return CustomPaint(foregroundPainter: _Rim(radius), child: pane);
   }
-}
-
-/// Only outside the pane, or it would darken the glass itself.
-class _Shadow extends CustomPainter {
-  const _Shadow(this.radius);
-
-  final double radius;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final pane = (Offset.zero & size);
-    final shape = BorderRadius.circular(radius).toRSuperellipse(pane);
-    canvas.save();
-    canvas.clipPath(
-      Path()
-        ..fillType = PathFillType.evenOdd
-        ..addRect(pane.inflate(60))
-        ..addRSuperellipse(shape),
-    );
-    canvas.drawRSuperellipse(
-      shape.shift(const Offset(0, 14)).deflate(6),
-      Paint()
-        ..color = Colors.black.withValues(alpha: 0.5)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 16),
-    );
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_Shadow oldDelegate) => oldDelegate.radius != radius;
 }
 
 class _Rim extends CustomPainter {
@@ -258,7 +248,7 @@ class PanelRow extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 64),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           child: Row(
             spacing: 14,
             children: [

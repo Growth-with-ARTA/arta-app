@@ -15,13 +15,15 @@ Terakhir diperbarui: 2026-12-24.
 - Pengembangan hanya lewat dev server web, tanpa virtual device.
 - F2.1 dan F2.2 **selesai** (2026-12-24): lembar Catat, Transaksi (daftar, cari, filter, detail, hapus dengan urungkan), navigasi pil, dan cocokkan saldo. Diuji di browser pada lebar HP, HP miring, dan desktop, termasuk mencatat saat API mati.
 - `v0.2.0` (F2.0 sampai F2.2) **dirilis 2026-12-24**: web dan [APK](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.2.0). Belum dipasang di HP.
+- F2.3 **selesai di kode dan diuji lokal** (2026-12-24), dirilis sebagai `v0.3.0`: Beranda lengkap, tata letak seimbang, dan web yang lebih ringan (WebAssembly, latar digambar sekali, berkas disimpan browser). Butuh API dengan `/overview`.
 - Panel browser di dalam aplikasi lain bisa menolak shared worker, sehingga build produksi menampilkan "Penyimpanan di perangkat ini tidak bisa dibuka". Uji build produksi di Chrome biasa.
 
 ## Langkah berikutnya
 
 Fase dan tugas lengkap ada di [roadmap](https://github.com/Growth-with-ARTA/arta-api/blob/main/docs/10-roadmap.md). Di tiap fase, API dikerjakan lebih dulu.
 
-1. **F2.3**: Beranda. Sisa pemeriksaan F1.4 ada di [HANDOFF API](https://github.com/Growth-with-ARTA/arta-api/blob/main/HANDOFF.md#sisa-dari-f14).
+1. Rilis F2.3 setelah API-nya terpasang, dengan izin pengelola. Naikkan versi di `pubspec.yaml` dulu.
+2. **F2.4**: sesi, ekspor, hapus akun, kebijakan privasi. Sisa pemeriksaan F1.4 ada di [HANDOFF API](https://github.com/Growth-with-ARTA/arta-api/blob/main/HANDOFF.md#sisa-dari-f14).
 
 ## Belum diverifikasi
 

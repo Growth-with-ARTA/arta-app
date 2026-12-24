@@ -9,7 +9,7 @@
 
 Halaman awal setelah masuk: Beranda. Tanya ARTA adalah tab penuh, bukan tombol melayang. Tidak ada pusat notifikasi di MVP; pengingat (jatuh tempo, cocokkan saldo) tampil di Beranda. Menu **Setujui pengguna baru** muncul di Akun hanya bila `/me` menyatakan `is_admin`, dengan jumlah antrean sebagai penanda.
 
-Beranda dibangun bertahap, supaya Akun dan Dompet bisa dibuka di HP sejak awal: avatar di F1.3, daftar dompet di F2.0, lalu lengkap di F2.3.
+Beranda dibangun bertahap, supaya Akun dan Dompet bisa dibuka di HP sejak awal: avatar di F1.3, daftar dompet di F2.0, lalu lengkap di F2.3. Pertanyaan yang dijawabnya: berapa uang saya, ke mana perginya periode ini, dan apa yang perlu dicek.
 
 ## Layar
 
@@ -23,7 +23,7 @@ Endpoint ditulis tanpa awalan `/api/v1`. Tabel ada di [model data](https://githu
 | Onboarding | Dompet dan saldo awal | `POST /accounts` | `accounts` | F2.0 |
 | Onboarding | Status keluarga dan dana darurat | `PATCH /me` | `users` | F3.2 |
 | Onboarding | Persetujuan AI | `PUT /me/ai-consent` | `users` | F5.0 |
-| Beranda | Ringkasan, saldo per dompet, belum tercatat, perhatian | `GET /overview` | `accounts`, `transactions` | F2.3 |
+| Beranda | Total uang, ke mana uang pergi, belum tercatat, perhatian, saldo per dompet | `GET /overview`, `/sync` | `accounts`, `transactions` | F2.3 |
 | Catat | Lembar Pemasukan, Pengeluaran, Transfer | `POST /transactions` | `transactions` | F2.1 |
 | Transaksi | Daftar dan filter; Detail dan ubah | `/transactions` | `transactions` | F2.1 |
 | Dompet | Daftar; Detail; Tambah dan ubah | `/accounts` | `accounts` | F2.0 |

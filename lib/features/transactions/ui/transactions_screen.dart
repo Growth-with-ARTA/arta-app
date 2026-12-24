@@ -68,8 +68,8 @@ class _TransactionList extends ConsumerWidget {
     return ArtaPage(
       title: 'Transaksi',
       onRefresh: ref.read(syncProvider.notifier).sync,
+      status: const SyncStatus(),
       children: [
-        const SyncStatus(),
         if (!ready)
           WhenReady(
             type: RowType.transaction,
