@@ -4,9 +4,8 @@ Terakhir diperbarui: 2026-12-25.
 
 ## Ringkas
 
-- Rilis terbaru `v0.6.0` (F1.0 sampai F5.2, grafik harga, traktir kopi): web, [APK](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.6.0), dan terpasang di Samsung A35.
-- Setiap pengguna diminta menyetujui AI sekali lagi, karena teksnya berubah.
-- F5.3 (insight periode) selesai dibuat di laptop, **belum di-commit dan belum dirilis**.
+- Rilis terbaru `v0.7.0` (F1.0 sampai F5.3): web dan [APK](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.7.0). Di Samsung A35 masih `v0.6.0`.
+- Persetujuan AI dari `v0.6.0` tetap berlaku, atas keputusan pengelola. Teks persetujuannya sekarang menyebut insight.
 
 ## Posisi sekarang
 
@@ -41,6 +40,7 @@ Terakhir diperbarui: 2026-12-25.
 - Diminta pengelola 2026-12-24: harga di Beranda bisa diketuk dan membuka grafiknya (`lib/features/market/`). Diuji dengan tes otomatis dan di browser pada lebar HP dan desktop. Butuh API dengan `/market/history`. Belum dicoba di HP sungguhan.
 - Diminta pengelola 2026-12-24: **Traktir kopi** di Akun membuka halaman Saweria tanpa meninggalkan ARTA (`support_sheet.dart`). Saweria menolak ditanam di halaman lain, jadi web memakai jendela kecil (di browser HP menjadi tab) dan Android memakai `webview_flutter` di dalam lembar, dengan alamat situsnya selalu terlihat. Tautan ke aplikasi pembayaran dibuka di aplikasinya. Diuji dengan tes otomatis dan di Chrome sampai halaman Saweria terbuka; tidak ada pembayaran yang dicoba.
 - F5.3 **selesai dibuat di aplikasi** (2026-12-25): `/wawasan/insight` dan `/wawasan/insight/:period`, serta teks persetujuan dan kebijakan privasi yang menyebut insight. Kartu "Segera hadir" dihapus. Diuji dengan tes otomatis dan di Chrome pada lebar HP dan desktop dengan penyedia AI tiruan. Butuh API dengan `/insights`. Belum dicoba di HP sungguhan.
+- `v0.7.0` (F5.3) **dirilis 2026-12-25**: web dan [APK](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.7.0). Butuh API `v0.7.0`.
 - Setelah isi halaman memendek jauh, lapisan aksesibilitas Flutter web bisa tertinggal dari gambarnya sampai halaman digulir. Tab Tanya mengatasinya dengan `ValueKey` pada `ArtaPage`, sehingga halamannya mulai lagi dari atas.
 - Jangan menjalankan `tool/build_web.py` dan `flutter build apk` bersamaan: keduanya memakai folder build yang sama dan salah satunya gagal.
 - 2026-12-24, perapian atas permintaan pengelola, sebelum F4.4: arah impor antarfolder dibetulkan dan dijaga tes ([arsitektur](docs/04-app-architecture.md#struktur)), `account` menjadi `profile`, komponen bersama pindah ke `lib/shared/`, dan aturan formulir Catat pindah ke `TransactionDraft`. Nama yang tersimpan di perangkat tidak berubah.
@@ -52,7 +52,7 @@ Terakhir diperbarui: 2026-12-25.
 
 Fase dan tugas lengkap ada di [roadmap](https://github.com/Growth-with-ARTA/arta-api/blob/main/docs/10-roadmap.md). Di tiap fase, API dikerjakan lebih dulu.
 
-1. Rilis F5.3 bila diminta, API lebih dulu.
+1. Roadmap MVP selesai. Isi "Setelah MVP" belum disepakati.
 2. Sisa pemeriksaan F1.4 dan butir untuk pengelola ada di [HANDOFF API](https://github.com/Growth-with-ARTA/arta-api/blob/main/HANDOFF.md#langkah-berikutnya).
 
 Setiap rilis: naikkan versi di `pubspec.yaml` dan `AppConfig.version` bersama, pasang API lebih dulu, lalu ikuti [docs/05-release.md](docs/05-release.md). APK untuk HP pengelola diambil dari rilis GitHub, jadi kunci di laptop tidak perlu dipakai.
