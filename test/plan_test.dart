@@ -38,13 +38,20 @@ FakeApi _api(
 class _FakeReminders implements Reminders {
   bool allow = true;
   List<Reminder> planned = [];
+  DateTime? daily;
+  int asked = 0;
 
   @override
-  Future<bool> allowed() async => allow;
+  Future<bool> allowed() async {
+    asked++;
+    return allow;
+  }
 
   @override
-  Future<void> replaceWith(List<Reminder> reminders) async =>
-      planned = reminders;
+  Future<void> replaceWith(List<Reminder> reminders, {DateTime? daily}) async {
+    planned = reminders;
+    this.daily = daily;
+  }
 }
 
 Future<void> _open(
@@ -247,6 +254,37 @@ void main() {
     await _tap(tester, find.text('Keluar'));
     await _tap(tester, _button('Ya, keluar'));
     expect(reminders.planned, isEmpty);
+  });
+
+  testWidgets('reminds every evening, once there is something recorded', (
+    tester,
+  ) async {
+    final reminders = _FakeReminders();
+    await _open(tester, _api([]), path: '/akun', reminders: reminders);
+    expect((reminders.asked, reminders.daily), (0, null));
+
+    await tester.pumpWidget(const SizedBox());
+    await _open(
+      tester,
+      _api([], {
+        'sync': [
+          page(
+            accounts: [walletJson('a', 'BRI')],
+            categories: [categoryJson('m', 'Tagihan')],
+            transactions: [transactionJson('t')],
+          ),
+        ],
+      }),
+      path: '/akun',
+      reminders: reminders,
+    );
+    expect(reminders.asked, 1);
+    final at = reminders.daily!;
+    expect((at.hour, at.minute), (20, 15));
+    expect(at.isAfter(DateTime.now()), isTrue);
+
+    await _tap(tester, find.text('Ingatkan mencatat setiap malam'));
+    expect((reminders.asked, reminders.daily), (1, null));
   });
 
   testWidgets('the calendar shows what comes round and which goals end', (

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/config.dart';
 import '../../../core/format.dart';
+import '../../../core/row_type.dart';
 import '../../../core/session/auth_repository.dart';
 import '../../../core/session/session_view_model.dart';
 import '../../../core/sync/sync_view_model.dart';
@@ -18,6 +19,8 @@ import '../../../shared/surfaces.dart';
 import '../../../shared/sync_widgets.dart';
 import '../../../shared/theme.dart';
 import '../../admin/state/registrations_view_model.dart';
+import '../../plan/state/reminders.dart';
+import '../../plan/ui/reminder_switch.dart';
 import '../state/me_view_model.dart';
 import '../state/update_download.dart';
 import 'my_data_sheets.dart';
@@ -107,6 +110,14 @@ class AccountScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
+                if (ref.watch(remindersProvider) != null)
+                  const ReminderSwitch(
+                    FactName.dailyReminder,
+                    title: 'Ingatkan mencatat setiap malam',
+                    explanation:
+                        'Notifikasi pukul 20.15 di HP ini, untuk transaksi '
+                        'yang belum dicatat.',
+                  ),
                 if (me?.isAdmin ?? false)
                   Panel(
                     padding: EdgeInsets.zero,

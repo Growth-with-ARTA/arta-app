@@ -5,7 +5,6 @@ import '../../../core/row_type.dart';
 import '../../../core/sync/row_actions.dart';
 import '../../../core/sync/sync_view_model.dart';
 import '../../../shared/display.dart';
-import '../../../shared/inputs.dart';
 import '../../../shared/motion.dart';
 import '../../../shared/page.dart';
 import '../../../shared/surfaces.dart';
@@ -20,6 +19,7 @@ import 'budget_section.dart';
 import 'due_panel.dart';
 import 'goal_section.dart';
 import 'plan_calendar.dart';
+import 'reminder_switch.dart';
 
 /// What is ahead: a calendar, budgets, goals, and what comes back.
 class PlanScreen extends ConsumerWidget {
@@ -93,7 +93,12 @@ class PlanScreen extends ConsumerWidget {
                         ),
                       ],
                     ),
-                    if (ref.watch(remindersProvider) != null) const _RemindMe(),
+                    if (ref.watch(remindersProvider) != null)
+                      const ReminderSwitch(
+                        FactName.reminders,
+                        title: 'Ingatkan di HP ini',
+                        explanation: 'Notifikasi pagi hari saat jatuh tempo, tanpa menyebut nominal.',
+                      ),
                   ],
                 ],
               ),
@@ -103,31 +108,6 @@ class PlanScreen extends ConsumerWidget {
       ],
     );
   }
-}
-
-/// On a phone only: a notification in the morning.
-class _RemindMe extends ConsumerWidget {
-  const _RemindMe();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) => Panel(
-    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-    child: SwitchLine(
-      title: 'Ingatkan di HP ini',
-      explanation:
-          'Notifikasi pagi hari saat jatuh tempo, tanpa menyebut nominal.',
-      value: ref.watch(reminderSettingProvider),
-      onChanged: (on) async {
-        final messenger = ScaffoldMessenger.of(context);
-        if (!await ref.read(reminderSettingProvider.notifier).set(on)) {
-          showMessage(
-            messenger,
-            'Notifikasi ARTA belum diizinkan. Nyalakan di pengaturan HP.',
-          );
-        }
-      },
-    ),
-  );
 }
 
 class _RecurringSheet extends ConsumerWidget {

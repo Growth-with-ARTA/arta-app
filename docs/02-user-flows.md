@@ -18,7 +18,7 @@ Onboarding pendek, muncul selama akun belum punya dompet, dan bisa dilewati deng
 Transaksi → Catat → nominal (keypad langsung terbuka) → kategori → Simpan
 ```
 
-Di layar lebar tombol Catat selalu ada di sidebar. Setelah kategori dipilih, daftarnya menciut menjadi satu baris sehingga Simpan langsung terlihat. Dompet terakhir dipakai sebagai default. Tanggal default sekarang. Catatan dan merchant opsional. Setelah simpan muncul "Tersimpan" dengan tombol **Urungkan**; tidak ada layar review. Tanpa koneksi alurnya sama: transaksi tersimpan di perangkat bertanda "menunggu sinkron" dan terkirim sendiri nanti.
+Di layar lebar tombol Catat selalu ada di sidebar. Setelah kategori dipilih, daftarnya menciut menjadi satu baris sehingga Simpan langsung terlihat. Dompet terakhir dipakai sebagai default. Tanggal default sekarang. Bila tanggalnya sebelum hari ini, muncul sakelar **Saldo tetap** untuk transaksi lama yang sudah termasuk di saldo. Catatan dan merchant opsional. Setelah simpan muncul "Tersimpan" dengan tombol **Urungkan**; tidak ada layar review. Tanpa koneksi alurnya sama: transaksi tersimpan di perangkat bertanda "menunggu sinkron" dan terkirim sendiri nanti.
 
 ## C. Transfer dengan admin
 

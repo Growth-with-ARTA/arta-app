@@ -43,6 +43,7 @@ class Transaction {
       ).toLocal(),
       merchant = row.data['merchant'] as String? ?? '',
       note = row.data['note'] as String? ?? '',
+      skipBalance = row.data['skip_balance'] as bool? ?? false,
       deleted = row.data['deleted'] as bool? ?? false;
 
   final LocalRow row;
@@ -59,6 +60,9 @@ class Transaction {
   final DateTime occurredAt;
   final String merchant;
   final String note;
+
+  /// The balance already includes it, so it only counts in its period.
+  final bool skipBalance;
   final bool deleted;
 
   String get id => row.id;
@@ -107,6 +111,7 @@ class Names {
       account(t.accountId)
     else
       t.type.label,
+    if (t.skipBalance) 'saldo tetap',
     if (t.note.isNotEmpty) t.note,
   ].join(' · ');
 
@@ -131,6 +136,7 @@ class Names {
     ] else
       ('Dompet', account(t.accountId)),
     ('Waktu', '${formatDate(t.occurredAt)}, ${formatTime(t.occurredAt)}'),
+    if (t.skipBalance) ('Saldo dompet', 'Tidak diubah'),
     if (t.merchant.isNotEmpty) ('Tempat', t.merchant),
     if (t.note.isNotEmpty) ('Catatan', t.note),
     if (t.deleted) ('Dihapus', 'Ya'),

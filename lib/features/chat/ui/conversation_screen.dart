@@ -399,6 +399,8 @@ class _Answering extends ConsumerWidget {
                         child: Text(
                           tool == null
                               ? 'Menyusun jawaban'
+                              : tool == 'check_figures'
+                              ? 'Memeriksa angkanya'
                               : 'Membaca ${_source(tool)}',
                           style: TextStyle(color: artaColors.onSurfaceVariant),
                         ),

@@ -1,6 +1,11 @@
+import 'package:arta/core/sync/local_row.dart';
+import 'package:arta/features/accounts/data/account.dart';
 import 'package:arta/features/transactions/data/transaction.dart';
 import 'package:arta/features/transactions/state/transaction_draft.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+
+import 'fakes.dart';
 
 TransactionDraft _draft(
   TransactionType type, {
@@ -23,6 +28,8 @@ TransactionDraft _draft(
 );
 
 void main() {
+  setUpAll(() => initializeDateFormatting('id'));
+
   test('a fee inside the amount leaves less to arrive', () {
     final on = _draft(TransactionType.transfer, fee: 2500, to: 'b');
     final inside = _draft(
@@ -68,6 +75,29 @@ void main() {
       contains('sama'),
     );
     expect(_draft(TransactionType.expense, from: null).walletError, isNotNull);
+  });
+
+  test('may be older than the wallet when the balance stays', () {
+    TransactionDraft old({required bool skip}) => TransactionDraft(
+      type: TransactionType.expense,
+      amount: 1000,
+      accountId: 'a',
+      categoryId: 'm',
+      at: DateTime(2020),
+      skipBalance: skip,
+    );
+    final data = walletJson('a', 'BRI');
+    final wallets = [
+      Account(
+        LocalRow(id: 'a', data: data, server: data, mark: SyncMark.synced),
+      ),
+    ];
+    expect(old(skip: false).dateError(wallets), contains('Saldo tetap'));
+    expect(old(skip: true).isComplete(wallets), isTrue);
+    expect(
+      old(skip: true).fields(isNew: true),
+      containsPair('skip_balance', true),
+    );
   });
 
   test('sends a transfer without what only a purchase has', () {

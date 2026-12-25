@@ -48,6 +48,7 @@ Terakhir diperbarui: 2026-12-25.
 - Jangan menjalankan `tool/build_web.py` dan `flutter build apk` bersamaan: keduanya memakai folder build yang sama dan salah satunya gagal.
 - 2026-12-24, perapian atas permintaan pengelola, sebelum F4.4: arah impor antarfolder dibetulkan dan dijaga tes ([arsitektur](docs/04-app-architecture.md#struktur)), `account` menjadi `profile`, komponen bersama pindah ke `lib/shared/`, dan aturan formulir Catat pindah ke `TransactionDraft`. Nama yang tersimpan di perangkat tidak berubah.
 - Di hari yang sama, web dibuat lebih ringan. Panel memakai `Clip.hardEdge`, dan `Entrance` hanya menggambar ulang. Setelah 12 kali pindah layar di Edge (1700 x 950, data sama), dibanding build yang sama tanpa perubahan itu: tab sekitar 210 menjadi 180 MB, puncak GPU sekitar 460 menjadi 380 sampai 400 MB. Di lebar HP hampir tidak berubah. Peramban kosong saja sudah memakai sekitar 120 MB GPU. Yang dicoba dan tidak banyak menolong: membuang blur navigasi, latar, atau garis tepi kaca. Mematikan semantik menolong, tetapi menghilangkan akses pembaca layar.
+- F6.3 **selesai dibuat di aplikasi** (2026-12-25), belum dirilis: sakelar "Saldo tetap" di lembar Catat dan pengingat mencatat pukul 20.15 di Android ([arsitektur](docs/04-app-architecture.md#pengingat-dan-pembaruan)). Sakelarnya diuji dengan tes otomatis dan di browser pada lebar HP bersama API lokal. Pengingatnya baru diuji dengan tes otomatis. Butuh API dengan migrasi 16.
 - Server lokal sekarang `tool/serve_web.py`, dengan berkas WebAssembly 3,8 MB, bukan 12 MB seperti `flutter run --release`. Produksi sudah memakai yang kecil sejak F2.3.
 - Panel browser di dalam aplikasi lain bisa menolak shared worker, sehingga build produksi menampilkan "Penyimpanan di perangkat ini tidak bisa dibuka". Uji build produksi di Chrome biasa.
 
@@ -55,7 +56,7 @@ Terakhir diperbarui: 2026-12-25.
 
 Fase dan tugas lengkap ada di [roadmap](https://github.com/Growth-with-ARTA/arta-api/blob/main/docs/10-roadmap.md). Di tiap fase, API dikerjakan lebih dulu.
 
-1. MVP selesai. Berikutnya M6 sampai M8. F6.0 sampai F6.2 di API; pekerjaan aplikasi yang pertama adalah layar konfirmasi di F7.0.
+1. M6 selesai dibuat dan menunggu izin rilis: API lebih dulu, lalu web dan APK. Pekerjaan aplikasi berikutnya layar konfirmasi di F7.0.
 2. Sisa pemeriksaan F1.4 dan butir untuk pengelola ada di [HANDOFF API](https://github.com/Growth-with-ARTA/arta-api/blob/main/HANDOFF.md#langkah-berikutnya).
 
 Setiap rilis: naikkan versi di `pubspec.yaml` dan `AppConfig.version` bersama, pasang API lebih dulu, lalu ikuti [docs/05-release.md](docs/05-release.md). APK untuk HP pengelola diambil dari rilis GitHub, jadi kunci di laptop tidak perlu dipakai.
@@ -69,6 +70,7 @@ Setiap rilis: naikkan versi di `pubspec.yaml` dan `AppConfig.version` bersama, p
 - Unduhan pembaruan di dalam aplikasi (`v0.8.1`) di HP Android sungguhan: jeda, lanjut setelah ARTA ditutup, dan pemasang yang terbuka. Yang sudah diuji: jeda dan lanjut dengan APK `v0.8.0` asli dari GitHub (dijalankan di laptop), APK-nya bisa dibangun, dan web tetap jalan.
 - `v0.6.0` di Samsung A35: terpasang sebagai pembaruan langsung dari `v0.5.0` (2026-12-24), tetapi belum dibuka. Yang perlu dilihat: sesi tetap masuk, grafik harga, sumber jawaban, dan lembar Traktir kopi (tampil, bisa digulir, kolom isian tidak tertutup keyboard).
 - SQLite di Safari iOS.
+- Pengingat pukul 20.15 di HP Android sungguhan: pertanyaan izinnya, muncul setiap malam, dan tetap ada setelah HP dimulai ulang.
 
 ## Rahasia (tidak pernah ada di repo)
 

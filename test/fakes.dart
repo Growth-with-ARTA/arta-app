@@ -419,6 +419,7 @@ Map<String, Object?> transactionJson(
   String at = '2026-12-20T05:00:00Z',
   String merchant = '',
   String note = '',
+  bool skipBalance = false,
   bool deleted = false,
 }) => {
   'id': id,
@@ -432,6 +433,7 @@ Map<String, Object?> transactionJson(
   'occurred_at': at,
   'merchant': merchant,
   'note': note,
+  'skip_balance': skipBalance,
   'deleted': deleted,
 };
 
@@ -453,7 +455,7 @@ Map<String, Object?> recurringJson(
     amount: amount,
     merchant: merchant,
     deleted: deleted,
-  )..remove('occurred_at'),
+  )..removeWhere((key, _) => key == 'occurred_at' || key == 'skip_balance'),
   'unit': unit,
   'every': every,
   'next_due': due,

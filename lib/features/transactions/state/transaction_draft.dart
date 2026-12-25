@@ -19,6 +19,7 @@ class TransactionDraft {
     this.rhythm,
     this.merchant = '',
     this.note = '',
+    this.skipBalance = false,
   });
 
   final TransactionType type;
@@ -38,6 +39,9 @@ class TransactionDraft {
   final (String, int)? rhythm;
   final String merchant;
   final String note;
+
+  /// Only counts in its period; the balance already includes it.
+  final bool skipBalance;
 
   bool get isTransfer => type == TransactionType.transfer;
   int get feeAmount => type == TransactionType.income ? 0 : fee;
@@ -63,13 +67,14 @@ class TransactionDraft {
 
   /// A wallet knows nothing from before its opening balance.
   String? dateError(List<Account> accounts) {
+    if (skipBalance) return null;
     for (final id in [accountId, if (isTransfer) toAccountId]) {
       final account = accounts.where((a) => a.id == id).firstOrNull;
       if (account != null &&
           DateUtils.dateOnly(at).isBefore(account.openingDate)) {
         return '${account.name} dicatat mulai '
             '${formatDate(account.openingDate)}. Pilih tanggal itu atau '
-            'sesudahnya.';
+            'sesudahnya${rhythm == null ? ', atau nyalakan "Saldo tetap"' : ''}.';
       }
     }
     return null;
@@ -94,8 +99,10 @@ class TransactionDraft {
       'unit': unit,
       'every': every,
       'next_due': apiDate(at),
-    } else
+    } else ...{
       'occurred_at': apiMoment(at),
+      if (skipBalance || !isNew) 'skip_balance': skipBalance,
+    },
     'merchant': isTransfer ? '' : merchant.trim(),
     'note': note.trim(),
   };

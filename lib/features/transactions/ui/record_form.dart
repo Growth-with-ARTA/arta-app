@@ -147,6 +147,7 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
 
   /// The fee is part of the amount that was typed.
   bool _feeInside = false;
+  late bool _skipBalance = _before?.skipBalance ?? false;
   _Picker? _open;
   bool _tried = false;
   bool _busy = false;
@@ -181,6 +182,7 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
     rhythm: widget.repeats ? _rhythm : null,
     merchant: _merchant.text,
     note: _note.text,
+    skipBalance: _skipBalance,
   );
 
   Future<void> _pickDate() async {
@@ -431,6 +433,21 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
                 if (walletError case final error? when _tried) ErrorLine(error),
               ],
             ),
+            // What a goal gets has to come out of a wallet.
+            if (!widget.repeats &&
+                widget.goal == null &&
+                (_showMore ||
+                    _skipBalance ||
+                    DateUtils.dateOnly(_at)
+                        .isBefore(DateUtils.dateOnly(DateTime.now()))))
+              SwitchLine(
+                title: 'Saldo tetap',
+                explanation:
+                    'Untuk transaksi lama yang sudah termasuk di saldo dompet. '
+                    'Tetap dihitung di laporan.',
+                value: _skipBalance,
+                onChanged: (on) => setState(() => _skipBalance = on),
+              ),
             if (_isTransfer) ...[
               feeField,
               if (draft.feeAmount > 0)
@@ -441,7 +458,7 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
                   value: _feeInside,
                   onChanged: (on) => setState(() => _feeInside = on),
                 ),
-              if (draft.walletError == null && draft.net > 0)
+              if (draft.walletError == null && draft.net > 0 && !_skipBalance)
                 Semantics(
                   liveRegion: true,
                   child: Text(

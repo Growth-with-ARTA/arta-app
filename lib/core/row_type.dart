@@ -39,4 +39,5 @@ enum FactName {
   allocation,
   sidebar,
   reminders,
+  dailyReminder,
 }

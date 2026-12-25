@@ -9,7 +9,7 @@
 
 Nama menu tidak tertulis di pil, tetapi tetap dibacakan pembaca layar dan muncul bila ikonnya ditahan. Semua menu disiapkan sejak F3.0 atas permintaan pengelola (2026-12-24): sejak F5.3 semuanya berisi.
 
-Halaman awal setelah masuk: Beranda. Tanya ARTA adalah tab penuh, bukan tombol melayang. Tidak ada pusat notifikasi di MVP; pengingat (jatuh tempo, cocokkan saldo) tampil di Beranda. Menu **Setujui pengguna baru** muncul di Akun hanya bila `/me` menyatakan `is_admin`, dengan jumlah antrean sebagai penanda.
+Halaman awal setelah masuk: Beranda. Tanya ARTA adalah tab penuh, bukan tombol melayang. Tidak ada pusat notifikasi di MVP; pengingat (jatuh tempo, cocokkan saldo) tampil di Beranda. Di Android, sakelar pengingat mencatat setiap malam ada di Akun. Menu **Setujui pengguna baru** muncul di Akun hanya bila `/me` menyatakan `is_admin`, dengan jumlah antrean sebagai penanda.
 
 Beranda dibangun bertahap, supaya Akun dan Dompet bisa dibuka di HP sejak awal: avatar di F1.3, daftar dompet di F2.0, lalu lengkap di F2.3. Pertanyaan yang dijawabnya: berapa uang saya, ke mana perginya periode ini, dan apa yang perlu dicek.
 

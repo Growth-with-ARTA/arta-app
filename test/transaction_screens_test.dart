@@ -226,6 +226,21 @@ void main() {
     ]);
   });
 
+  testWidgets('keeps the balance out of it when asked to', (tester) async {
+    final api = _api(
+      {
+        'PATCH t': [(200, transactionJson('t', version: 2, skipBalance: true))],
+      },
+      [transactionJson('t', merchant: 'Warung')],
+    );
+    await _open(tester, api, path: '/transaksi/t');
+    await _tap(tester, _button('Ubah'));
+    await _tap(tester, find.text('Saldo tetap'));
+    await _tap(tester, _button('Simpan'));
+    expect(api.to('t').single.data, {'skip_balance': true, 'version': 1});
+    expect(find.text('Tidak diubah'), findsOneWidget);
+  });
+
   testWidgets('a deletion that met a change can still be decided', (
     tester,
   ) async {
