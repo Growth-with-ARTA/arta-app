@@ -4,7 +4,7 @@ Terakhir diperbarui: 2026-12-25.
 
 ## Ringkas
 
-- Rilis terbaru `v0.8.2` (F1.0 sampai F5.4): web dan [APK](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.8.2). Butuh API `v0.8.0`. Di Samsung A35 terakhir tercatat `v0.6.0`; pembaruannya lewat Akun, Cek pembaruan.
+- Rilis terbaru `v0.9.0` (F1.0 sampai F8.2, 2026-12-25): web dan [APK](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.9.0). Butuh API `v0.9.0`. Di Samsung A35 terakhir tercatat `v0.6.0`; pembaruannya lewat Akun, Cek pembaruan.
 - `v0.8.1` dirilis 2026-12-25: pembaruan Android diunduh di dalam ARTA, bisa dijeda dan dilanjutkan, dan dipasang kapan saja. Versi sebelum itu masih mengunduh lewat browser, jadi unduhan di dalam aplikasi baru terasa pada pembaruan setelah `v0.8.1`.
 - `v0.8.2` dirilis 2026-12-25: huruf lebih kecil dan ringan, paragraf panjang rata kiri-kanan (keduanya permintaan pengelola), dan di layar selebar 320 nominal pindah ke bawah nama. Ini pembaruan pertama yang bisa dipakai menguji unduhan di dalam aplikasi dari `v0.8.1`.
 - Persetujuan AI dari `v0.6.0` tetap berlaku, atas keputusan pengelola. Teks persetujuannya sekarang menyebut insight.
@@ -48,8 +48,8 @@ Terakhir diperbarui: 2026-12-25.
 - Jangan menjalankan `tool/build_web.py` dan `flutter build apk` bersamaan: keduanya memakai folder build yang sama dan salah satunya gagal.
 - 2026-12-24, perapian atas permintaan pengelola, sebelum F4.4: arah impor antarfolder dibetulkan dan dijaga tes ([arsitektur](docs/04-app-architecture.md#struktur)), `account` menjadi `profile`, komponen bersama pindah ke `lib/shared/`, dan aturan formulir Catat pindah ke `TransactionDraft`. Nama yang tersimpan di perangkat tidak berubah.
 - Di hari yang sama, web dibuat lebih ringan. Panel memakai `Clip.hardEdge`, dan `Entrance` hanya menggambar ulang. Setelah 12 kali pindah layar di Edge (1700 x 950, data sama), dibanding build yang sama tanpa perubahan itu: tab sekitar 210 menjadi 180 MB, puncak GPU sekitar 460 menjadi 380 sampai 400 MB. Di lebar HP hampir tidak berubah. Peramban kosong saja sudah memakai sekitar 120 MB GPU. Yang dicoba dan tidak banyak menolong: membuang blur navigasi, latar, atau garis tepi kaca. Mematikan semantik menolong, tetapi menghilangkan akses pembaca layar.
-- F6.3 **selesai dibuat di aplikasi** (2026-12-25), belum dirilis: sakelar "Saldo tetap" di lembar Catat dan pengingat mencatat pukul 20.15 di Android ([arsitektur](docs/04-app-architecture.md#pengingat-dan-pembaruan)). Sakelarnya diuji dengan tes otomatis dan di browser pada lebar HP bersama API lokal. Pengingatnya baru diuji dengan tes otomatis. Butuh API dengan migrasi 16.
-- F7.0 **selesai dibuat di aplikasi** (2026-12-25), belum dirilis: draf transaksi di bawah jawaban Tanya ARTA, disimpan lewat lembar Catat ([alur](docs/02-user-flows.md#k-tanya-arta)). Diuji dengan tes otomatis dan di browser pada lebar HP bersama API lokal. Butuh API dengan migrasi 17.
+- F6.3 **selesai dibuat di aplikasi** (2026-12-25), dirilis di `v0.9.0`: sakelar "Saldo tetap" di lembar Catat dan pengingat mencatat pukul 20.15 di Android ([arsitektur](docs/04-app-architecture.md#pengingat-dan-pembaruan)). Sakelarnya diuji dengan tes otomatis dan di browser pada lebar HP bersama API lokal. Pengingatnya baru diuji dengan tes otomatis. Butuh API dengan migrasi 16.
+- F7.0 **selesai dibuat di aplikasi** (2026-12-25), dirilis di `v0.9.0`: draf transaksi di bawah jawaban Tanya ARTA, disimpan lewat lembar Catat ([alur](docs/02-user-flows.md#k-tanya-arta)). Diuji dengan tes otomatis dan di browser pada lebar HP bersama API lokal. Butuh API dengan migrasi 17.
 - F7.1 **selesai dibuat di aplikasi** (2026-12-25): beberapa draf dalam satu jawaban, transfer, Simpan langsung dari kartu, dan tanda "(biasanya)" untuk isian dari kebiasaan (`lib/features/chat/ui/draft_cards.dart`). Diuji dengan tes otomatis dan di browser pada lebar HP bersama API lokal dan penyedia AI tiruan. Butuh API dengan migrasi 19.
 - Server lokal sekarang `tool/serve_web.py`, dengan berkas WebAssembly 3,8 MB, bukan 12 MB seperti `flutter run --release`. Produksi sudah memakai yang kecil sejak F2.3.
 - Panel browser di dalam aplikasi lain bisa menolak shared worker, sehingga build produksi menampilkan "Penyimpanan di perangkat ini tidak bisa dibuka". Uji build produksi di Chrome biasa.
@@ -58,7 +58,7 @@ Terakhir diperbarui: 2026-12-25.
 
 Fase dan tugas lengkap ada di [roadmap](https://github.com/Growth-with-ARTA/arta-api/blob/main/docs/10-roadmap.md). Di tiap fase, API dikerjakan lebih dulu.
 
-1. M6 dan F7.0 selesai dibuat dan menunggu izin rilis (ditunda pengelola 2026-12-25): API lebih dulu, lalu web dan APK.
+1. Semua fase di roadmap sudah dirilis. Yang perlu dicoba di HP: pembaruan ke `v0.9.0` lewat Akun, draf di Tanya ARTA, dan pengingat 20.15.
 2. Sisa pemeriksaan F1.4 dan butir untuk pengelola ada di [HANDOFF API](https://github.com/Growth-with-ARTA/arta-api/blob/main/HANDOFF.md#langkah-berikutnya).
 
 Setiap rilis: naikkan versi di `pubspec.yaml` dan `AppConfig.version` bersama, pasang API lebih dulu, lalu ikuti [docs/05-release.md](docs/05-release.md). APK untuk HP pengelola diambil dari rilis GitHub, jadi kunci di laptop tidak perlu dipakai.
