@@ -58,7 +58,9 @@ const _sections = [
         'Traktir kopi membuka halaman Saweria. Yang Anda isi di sana diterima '
         'Saweria, dan ARTA tidak mengirim data apa pun ke sana. '
         'Data Anda sendiri berada di server '
-        'yang disewa ARTA. Alamat IP dipakai sesaat untuk membatasi percobaan '
+        'yang disewa ARTA. Salinan cadangannya juga disimpan di Google Drive '
+        'milik pengelola, dan dienkripsi sebelum dikirim, jadi Google tidak '
+        'bisa membaca isinya. Alamat IP dipakai sesaat untuk membatasi percobaan '
         'masuk.',
   ),
   (
