@@ -354,6 +354,14 @@ void main() {
     await tester.tap(find.text('Simpan').first);
     await tester.pumpAndSettle();
     expect(find.text('Tersimpan di Transaksi'), findsOneWidget);
+
+    // The form starts with all of a transfer.
+    await tester.tap(find.text('Ubah'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Rp51.500, masuk ke GoPay Rp50.000'),
+      findsOneWidget,
+    );
     await tester.pump(const Duration(seconds: 101));
   });
 

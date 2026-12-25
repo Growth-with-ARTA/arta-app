@@ -1,5 +1,6 @@
 import 'package:arta/core/sync/local_row.dart';
 import 'package:arta/features/accounts/data/account.dart';
+import 'package:arta/features/categories/data/category.dart';
 import 'package:arta/features/transactions/data/transaction.dart';
 import 'package:arta/features/transactions/state/transaction_draft.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -51,6 +52,32 @@ void main() {
     );
     expect(tooMuch.feeError, isNotNull);
     expect(tooMuch.isComplete(const []), isFalse);
+  });
+
+  test('without the form, nothing goes in that the form would refuse', () {
+    LocalRow row(String id, Map<String, Object?> data) =>
+        LocalRow(id: id, data: data, server: data, mark: SyncMark.synced);
+    Account wallet(String from, {bool archived = false}) => Account(
+      row('a', {
+        'name': 'GoPay',
+        'kind': 'ewallet',
+        'role': 'daily',
+        'opening_balance': 0,
+        'opening_date': from,
+        'archived': archived,
+      }),
+    );
+    final categories = [
+      Category(row('m', {'name': 'Makan & Minum', 'type': 'expense'})),
+    ];
+    final spent = _draft(TransactionType.expense, category: 'm');
+    expect(spent.isReady([wallet('2026-12-24')], categories), isTrue);
+    expect(spent.isReady([wallet('2026-12-25')], categories), isFalse);
+    expect(
+      spent.isReady([wallet('2026-12-01', archived: true)], categories),
+      isFalse,
+    );
+    expect(spent.isReady([wallet('2026-12-01')], const []), isFalse);
   });
 
   test('only a transfer can have the fee inside, and income has none', () {
