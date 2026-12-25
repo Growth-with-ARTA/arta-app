@@ -118,6 +118,8 @@ Diperiksa 2026-12-24. Kesan premium datang dari token dan gerak di atas, bukan d
 
 Ukurannya sengaja kecil dan ringan (pengelola, 2026-12-25: huruf yang lama terasa gendut): isi 14, judul baris 15, judul halaman 28, total uang 31. Angka dan judul besar berbobot 600 dengan jarak huruf sedikit rapat; judul baris dan tombol 500. Bobot 700 tidak dipakai. Judul halaman ikut membesar sampai 150%; lebih dari itu katanya terpotong di lebar HP.
 
+Paragraf yang selebar kartu dan biasanya tiga baris atau lebih memakai rata kiri-kanan (`prose` di `lib/shared/display.dart`, diminta pengelola 2026-12-25): kebijakan privasi, catatan penutup, penjelasan di lembar, dan penafsiran insight. Tetap rata kiri: judul, label, baris daftar, galat, teks satu atau dua baris, dan percakapan. Di layar di bawah 340 dan saat huruf diperbesar, semuanya rata kiri, karena jarak antarkatanya jadi bolong.
+
 ## Ikon
 
 - Di aplikasi: Material Icons varian `rounded` yang terisi, kecil dan abu; warna hanya untuk status.

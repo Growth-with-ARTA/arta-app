@@ -4,6 +4,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/format.dart';
+import '../../../shared/display.dart';
 import '../../../shared/motion.dart';
 import '../../../shared/page.dart';
 import '../../../shared/surfaces.dart';
@@ -49,6 +50,7 @@ class DevicesScreen extends ConsumerWidget {
                             'password di layar masuk.',
                   style: Theme.of(context).textTheme.bodyMedium
                       ?.copyWith(color: artaColors.onSurfaceVariant),
+                  textAlign: prose(context),
                 ),
               ),
             ],
@@ -130,6 +132,7 @@ class _SignOutDeviceState extends ConsumerState<_SignOutDevice> {
           'Perangkat itu harus masuk lagi, paling lambat 15 menit dari '
           'sekarang. Data yang sudah tersimpan di sana tidak ikut terhapus.',
           style: text.bodyMedium?.copyWith(color: artaColors.onSurfaceVariant),
+          textAlign: prose(context),
         ),
         if (_error case final error?)
           Semantics(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/submit_state.dart';
+import '../../../shared/display.dart';
 import '../../../shared/motion.dart';
 import '../../../shared/surfaces.dart';
 import '../../../shared/theme.dart';
@@ -130,6 +131,7 @@ class _Sheet extends StatelessWidget {
         Text(
           intro,
           style: text.bodyMedium?.copyWith(color: artaColors.onSurfaceVariant),
+          textAlign: prose(context),
         ),
         const SizedBox(height: 4),
         ...children,

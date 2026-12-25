@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/format.dart';
 import '../../../core/session/auth_repository.dart';
+import '../../../shared/display.dart';
 import '../../../shared/motion.dart';
 import '../../../shared/surfaces.dart';
 import '../../../shared/theme.dart';
@@ -81,6 +82,7 @@ class _RegistrationSheetState extends ConsumerState<RegistrationSheet> {
             style: text.bodyMedium?.copyWith(
               color: artaColors.onSurfaceVariant,
             ),
+            textAlign: prose(context),
           ),
           if (!_confirming)
             Padding(

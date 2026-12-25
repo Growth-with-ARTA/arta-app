@@ -366,6 +366,7 @@ class _GoalMoneyState extends ConsumerState<_GoalMoney> with SavesRows {
                 : 'Memindahkan uang mencatat transfer ke dompet lain. '
                       '"Sisihkan saja" bila uangnya tetap di dompet yang sama.',
             style: text.bodySmall?.copyWith(color: artaColors.onSurfaceVariant),
+            textAlign: prose(context),
           ),
         ],
       ),

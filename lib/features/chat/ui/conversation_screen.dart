@@ -347,7 +347,7 @@ class _Source extends StatelessWidget {
           header: true,
           child: Text(citation.title, style: text.titleLarge),
         ),
-        SelectableText(citation.text),
+        SelectableText(citation.text, textAlign: prose(context)),
         Text(
           'Isinya seperti saat jawaban ini dibuat.',
           style: text.bodySmall?.copyWith(color: artaColors.onSurfaceVariant),
@@ -588,6 +588,7 @@ class _DeleteConversationState extends ConsumerState<_DeleteConversation> {
           'Semua pertanyaan dan jawabannya hilang dari akun Anda dan tidak '
           'bisa dikembalikan. Catatan keuangan Anda tidak berubah.',
           style: text.bodyMedium?.copyWith(color: artaColors.onSurfaceVariant),
+          textAlign: prose(context),
         ),
         if (_error case final error?) ErrorLine(error),
         const SizedBox(height: 4),

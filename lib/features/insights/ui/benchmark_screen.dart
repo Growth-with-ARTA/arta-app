@@ -98,6 +98,7 @@ class BenchmarkScreen extends ConsumerWidget {
             'investasi.',
             style: Theme.of(context).textTheme.bodySmall
                 ?.copyWith(color: artaColors.onSurfaceVariant),
+            textAlign: prose(context),
           ),
         ),
       ],
@@ -173,6 +174,7 @@ class _Comparison extends StatelessWidget {
                 'Periode lalu, ${formatRange(previous.start, previous.end)}, '
                 'dihitung penuh. Periode ini baru sampai catatan terakhir Anda.',
                 style: quiet,
+                textAlign: prose(context),
               ),
             ),
         ],

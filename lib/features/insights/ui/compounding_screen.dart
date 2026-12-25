@@ -162,6 +162,7 @@ class _CompoundingScreenState extends ConsumerState<CompoundingScreen> {
             'bukan nasihat keuangan atau investasi.',
             style: Theme.of(context).textTheme.bodySmall
                 ?.copyWith(color: artaColors.onSurfaceVariant),
+            textAlign: prose(context),
           ),
         ),
       ],
@@ -202,6 +203,7 @@ class _CompoundingScreenState extends ConsumerState<CompoundingScreen> {
               'bawah bisa Anda ubah.',
               style: Theme.of(context).textTheme.bodyMedium
                   ?.copyWith(color: artaColors.onSurfaceVariant),
+              textAlign: prose(context),
             ),
             MoneyField(controller: _initial, label: 'Setoran awal'),
             MoneyField(controller: _monthly, label: 'Setoran per bulan'),
@@ -341,6 +343,7 @@ class _Result extends StatelessWidget {
             '${formatDecimal(used.returnPercent)}% per tahun, inflasi '
             '${formatDecimal(used.inflationPercent)}% per tahun.',
             style: quiet,
+            textAlign: prose(context),
           ),
         ],
       ),

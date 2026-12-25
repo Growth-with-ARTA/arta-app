@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/config.dart';
+import '../../../shared/display.dart';
 import '../../../shared/page.dart';
 import '../../../shared/surfaces.dart';
 import '../../../shared/theme.dart';
@@ -136,6 +137,7 @@ class _Section extends StatelessWidget {
         SelectableText(
           body,
           style: text.bodyMedium?.copyWith(color: artaColors.onSurfaceVariant),
+          textAlign: prose(context),
         ),
       ],
     );

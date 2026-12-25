@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/config.dart';
 import '../../../core/format.dart';
+import '../../../shared/display.dart';
 import '../../../shared/inputs.dart';
 import '../../../shared/motion.dart';
 import '../../../shared/reload.dart'
@@ -58,6 +59,7 @@ class UpdateSheet extends ConsumerWidget {
         Text(
           about,
           style: text.bodyMedium?.copyWith(color: artaColors.onSurfaceVariant),
+          textAlign: prose(context),
         ),
         const SizedBox(height: 4),
         if (found.isLoading)
@@ -112,6 +114,7 @@ class _Ready extends ConsumerWidget {
           'Pasang kapan saja, juga tanpa koneksi. Android akan meminta izin '
           'lebih dulu. Data Anda tetap ada.',
           style: text.bodyMedium?.copyWith(color: artaColors.onSurfaceVariant),
+          textAlign: prose(context),
         ),
         const SizedBox(height: 4),
         Pressable(

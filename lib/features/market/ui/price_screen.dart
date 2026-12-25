@@ -138,6 +138,7 @@ class _History extends StatelessWidget {
           '${asset == PriceAsset.gold ? ' Emas memakai harga kontrak '
                     'berjangka dunia, bukan harga toko.' : ''}',
           style: quiet,
+          textAlign: prose(context),
         ),
       ],
     );

@@ -126,6 +126,7 @@ class TransactionDetailScreen extends ConsumerWidget {
                     style: text.bodySmall?.copyWith(
                       color: artaColors.onSurfaceVariant,
                     ),
+                    textAlign: prose(context),
                   ),
                 )
               else

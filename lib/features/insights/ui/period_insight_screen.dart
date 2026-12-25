@@ -163,6 +163,7 @@ class _InsightList extends ConsumerWidget {
                       'disetujui dan ada catatannya.',
             style: Theme.of(context).textTheme.bodySmall
                 ?.copyWith(color: artaColors.onSurfaceVariant),
+            textAlign: prose(context),
           ),
         ),
       ],
@@ -331,7 +332,9 @@ class PeriodInsightScreen extends ConsumerWidget {
                 ),
               ),
           ]),
-          _Part('Penafsiran', [Text(insight.interpretation)]),
+          _Part('Penafsiran', [
+            Text(insight.interpretation, textAlign: prose(context)),
+          ]),
           _Part('Saran', [for (final line in insight.suggestions) Text(line)]),
           _Part('Batasan', [for (final line in insight.limits) Text(line)]),
         ],
@@ -343,6 +346,7 @@ class PeriodInsightScreen extends ConsumerWidget {
           '${formatTime(insight.createdAt)}. Angka di temuan sudah dicocokkan '
           'dengan data ARTA.',
           style: quiet,
+          textAlign: prose(context),
         ),
       ),
     ];
@@ -390,6 +394,7 @@ class _Write extends ConsumerWidget {
                       'dan nama kategorinya ke AI, tanpa catatan dan '
                       'nama merchant.',
             style: TextStyle(color: artaColors.onSurfaceVariant),
+            textAlign: prose(context),
           ),
           if (error != null)
             ErrorLine(error.fields.values.firstOrNull ?? error.message),

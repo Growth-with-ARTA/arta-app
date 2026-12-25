@@ -10,6 +10,7 @@ import '../../../core/session/auth_repository.dart';
 import '../../../core/session/session_view_model.dart';
 import '../../../core/sync/sync_view_model.dart';
 import '../../../shared/credits.dart';
+import '../../../shared/display.dart';
 import '../../../shared/mark.dart';
 import '../../../shared/motion.dart';
 import '../../../shared/page.dart';
@@ -292,6 +293,7 @@ class _SignOut extends ConsumerWidget {
               : '$unsent perubahan belum sampai ke server dan akan hilang bila '
                     'Anda keluar sekarang.',
           style: text.bodyMedium?.copyWith(color: artaColors.onSurfaceVariant),
+          textAlign: prose(context),
         ),
         const SizedBox(height: 4),
         Pressable(
@@ -336,6 +338,7 @@ class _About extends StatelessWidget {
           'lisensi SIL Open Font License 1.1.\n'
           'github.com/erikdkennedy/figtree',
           style: text.bodyMedium?.copyWith(color: artaColors.onSurfaceVariant),
+          textAlign: prose(context),
         ),
         const SizedBox(height: 4),
         Pressable(

@@ -85,6 +85,7 @@ class _Choice extends ConsumerWidget {
                 style: text.bodyMedium?.copyWith(
                   color: artaColors.onSurfaceVariant,
                 ),
+                textAlign: prose(context),
               ),
             ],
           ),

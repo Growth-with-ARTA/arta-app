@@ -4,6 +4,15 @@ import 'motion.dart';
 import 'surfaces.dart';
 import 'theme.dart';
 
+/// Even on both sides, for a paragraph of three lines or more that has the
+/// full width of a card. Labels, rows, errors and chat stay on the left, and so
+/// does everything where few words fit on a line, or the gaps get too wide.
+TextAlign prose(BuildContext context) =>
+    MediaQuery.sizeOf(context).width < 340 ||
+        MediaQuery.textScalerOf(context).scale(10) > 12
+    ? TextAlign.start
+    : TextAlign.justify;
+
 /// A small grey label above a group of choices or rows.
 class GroupLabel extends StatelessWidget {
   const GroupLabel(this.text, {super.key});

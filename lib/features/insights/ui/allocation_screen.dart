@@ -114,6 +114,7 @@ class AllocationScreen extends ConsumerWidget {
             'bebas mengabaikannya. ARTA bukan nasihat keuangan atau investasi.',
             style: Theme.of(context).textTheme.bodySmall
                 ?.copyWith(color: artaColors.onSurfaceVariant),
+            textAlign: prose(context),
           ),
         ),
       ],

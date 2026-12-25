@@ -156,6 +156,7 @@ class _ReconcileSheetState extends ConsumerState<_ReconcileSheet> {
                 }} Kalau ingat, catat rinciannya. Kalau tidak, simpan '
                 'selisihnya saja.',
                 style: quiet,
+                textAlign: prose(context),
               ),
             ),
             if (_error case final error?) ErrorLine(error),
@@ -180,6 +181,7 @@ class _ReconcileSheetState extends ConsumerState<_ReconcileSheet> {
                   : 'Buka aplikasi ${_account.name} atau hitung uangnya, lalu '
                         'tulis saldo aslinya.',
               style: quiet,
+              textAlign: prose(context),
             ),
             MoneyField(
               controller: _actual,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/row_type.dart';
+import '../../../shared/display.dart';
 import '../../../shared/inputs.dart';
 import '../../../shared/motion.dart';
 import '../../../shared/surfaces.dart';
@@ -103,6 +104,7 @@ class _EmergencyFormState extends ConsumerState<_EmergencyForm> with SavesRows {
           'Besarnya bergantung pada siapa yang Anda tanggung. Dua pertanyaan '
           'pertama boleh dikosongkan.',
           style: text.bodyMedium?.copyWith(color: artaColors.onSurfaceVariant),
+          textAlign: prose(context),
         ),
         Choices(
           label: 'Status',

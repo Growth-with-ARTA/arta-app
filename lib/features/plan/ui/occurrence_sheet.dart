@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/format.dart';
+import '../../../shared/display.dart';
 import '../../../shared/inputs.dart';
 import '../../../shared/motion.dart';
 import '../../../shared/surfaces.dart';
@@ -109,6 +110,7 @@ class _OccurrenceSheetState extends ConsumerState<_OccurrenceSheet> {
             style: text.bodyMedium?.copyWith(
               color: artaColors.onSurfaceVariant,
             ),
+            textAlign: prose(context),
           ),
           MoneyField(controller: _amount, label: 'Nominal', main: true),
           if (_error case final error?) ErrorLine(error),

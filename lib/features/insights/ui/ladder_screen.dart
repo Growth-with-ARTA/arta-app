@@ -87,6 +87,7 @@ class LadderScreen extends ConsumerWidget {
             'investasi.',
             style: Theme.of(context).textTheme.bodySmall
                 ?.copyWith(color: artaColors.onSurfaceVariant),
+            textAlign: prose(context),
           ),
         ),
       ],
