@@ -31,6 +31,7 @@ Endpoint ditulis tanpa awalan `/api/v1`. Tabel ada di [model data](https://githu
 | Dompet | Daftar; Detail; Tambah dan ubah | `/accounts` | `accounts` | F2.0 |
 | Dompet | Cocokkan saldo | `POST /accounts/{id}/reconcile` | `reconciliations`, `transactions` | F2.2 |
 | Dompet | Utang | `/accounts` (`role=debt`) | `accounts` | F2.0 |
+| Rencana | Kalender: jatuh tempo dan tenggat tujuan per hari | `GET /recurring/calendar` | `recurring`, `goals` | F5.4 |
 | Rencana | Berulang: daftar, form, jatuh tempo | `/recurring` | `recurring` | F3.0 |
 | Rencana | Anggaran: daftar, form, detail | `/budgets` | `budgets` | F3.1 |
 | Rencana | Tujuan: daftar berurut prioritas, form, detail, kontribusi, arsip | `/goals`, `/goal-entries` | `goals`, `goal_entries` | F3.2 |
@@ -39,10 +40,10 @@ Endpoint ditulis tanpa awalan `/api/v1`. Tabel ada di [model data](https://githu
 | Wawasan | 7 Tangga (`/wawasan/7-tangga`) | `GET /analysis/ladder` | `accounts`, `goals`, `users` | F4.2 |
 | Wawasan | Rencana alokasi (`/wawasan/rencana-alokasi`) | `GET /analysis/allocation` | `transactions`, `recurring`, `accounts`, `goals` | F4.3 |
 | Wawasan | Simulator compounding (`/wawasan/simulator`) | `POST /analysis/compounding` | tidak disimpan | F4.4 |
-| Wawasan | Insight periode: daftar dan detail (ditulis AI) | `/insights` | `insights` | F5.3 |
+| Wawasan | Insight per minggu, bulan, tahun, dan tanggal pilihan: daftar dan detail (ditulis AI) | `/insights` | `insights` | F5.3 |
 | Tanya | Persetujuan AI, sebelum pertama dipakai | `PUT /me/ai-consent` | `users` | F5.0 |
 | Tanya (`/tanya`) | Tulis pertanyaan, contoh pertanyaan, daftar percakapan | `GET /conversations` | `conversations` | F5.1 |
-| Tanya | Percakapan (`/tanya/:id`): jawaban mengalir, berhenti, coba lagi, hapus, dan sumber jawaban yang bisa diketuk (F5.2) | `/conversations/{id}/messages`, `DELETE /conversations/{id}` | `messages` | F5.1 |
+| Tanya | Percakapan (`/tanya/:id`): jawaban mengalir, berhenti, coba lagi, ganti nama, hapus, dan sumber jawaban yang bisa diketuk (F5.2) | `/conversations/{id}/messages`, `PATCH`, `DELETE /conversations/{id}` | `messages` | F5.1 |
 | Akun | Profil (nama, jenis kelamin, tempat dan tanggal lahir) dan periode | `GET`, `PATCH /me` | `users` | F2.0 |
 | Akun | Kategori | `/categories` | `categories` | F2.0 |
 | Akun | Perangkat (sesi) | `/auth/sessions` | `refresh_tokens` | F2.4 |

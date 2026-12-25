@@ -59,9 +59,7 @@ class _Choice extends ConsumerWidget {
       );
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: gap,
+    return PanelColumns(
       children: [
         Panel(
           child: Column(
@@ -81,7 +79,7 @@ class _Choice extends ConsumerWidget {
                           'menghapus indeks pencariannya. Percakapan dan '
                           'insight Anda tetap ada. Yang sudah terkirim '
                           'tidak bisa ditarik kembali.'
-                    : 'Tanya ARTA dan insight periode memakai model bahasa '
+                    : 'Tanya ARTA dan insight memakai model bahasa '
                           'milik pihak lain. Sebelum Anda setuju, tidak ada data yang '
                           'dikirim ke sana.',
                 style: text.bodyMedium?.copyWith(
@@ -91,55 +89,61 @@ class _Choice extends ConsumerWidget {
             ],
           ),
         ),
-        const PanelGroup(
-          'Bila Anda setuju',
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: gap,
           children: [
-            PanelRow(
-              leading: IconTile(Icons.upload_rounded),
-              title: 'Yang dikirim',
-              subtitle:
-                  'Pertanyaan dan percakapan Anda, angka yang dihitung ARTA '
-                  'seperti saldo dan total per kategori, serta semua catatan '
-                  'transaksi, nama merchant, dan ringkasan periode. Catatan '
-                  'dan ringkasan itu juga dikirim sebelum Anda bertanya, untuk '
-                  'dibuatkan indeks pencarian. Setelah satu '
-                  'periode berakhir, angka dan nama kategorinya juga dikirim '
-                  'tanpa menunggu Anda, untuk ditulis menjadi insight.',
+            const PanelGroup(
+              'Bila Anda setuju',
+              children: [
+                PanelRow(
+                  leading: IconTile(Icons.upload_rounded),
+                  title: 'Yang dikirim',
+                  subtitle:
+                      'Pertanyaan dan percakapan Anda, angka yang dihitung ARTA '
+                      'seperti saldo dan total per kategori, serta semua catatan '
+                      'transaksi, nama merchant, dan ringkasan periode. Catatan '
+                      'dan ringkasan itu juga dikirim sebelum Anda bertanya, untuk '
+                      'dibuatkan indeks pencarian. Setelah satu minggu, periode, '
+                      'atau tahun berakhir, angka dan nama kategorinya juga dikirim '
+                      'tanpa menunggu Anda, untuk ditulis menjadi insight.',
+                ),
+                PanelRow(
+                  leading: IconTile(Icons.lock_rounded),
+                  title: 'Yang tidak dikirim',
+                  subtitle:
+                      'Email, password, dan kunci masuk Anda. Jangan menulisnya di '
+                      'catatan atau pertanyaan.',
+                ),
+                PanelRow(
+                  leading: IconTile(Icons.dns_rounded),
+                  title: 'Siapa yang menerima',
+                  subtitle:
+                      'OpenRouter dan penyedia model yang dipilihnya, bisa di luar '
+                      'Indonesia. ARTA meminta hanya penyedia yang tidak menyimpan '
+                      'isinya dan tidak memakainya untuk melatih model.',
+                ),
+                PanelRow(
+                  leading: IconTile(Icons.info_rounded),
+                  title: 'Batas jawabannya',
+                  subtitle:
+                      'AI bisa keliru, dan jawabannya bukan nasihat keuangan atau '
+                      'investasi.',
+                ),
+              ],
             ),
-            PanelRow(
-              leading: IconTile(Icons.lock_rounded),
-              title: 'Yang tidak dikirim',
-              subtitle:
-                  'Email, password, dan kunci masuk Anda. Jangan menulisnya di '
-                  'catatan atau pertanyaan.',
+            if (state.error != null) AuthError(state.error),
+            AuthSubmit(
+              label: enabled ? 'Cabut persetujuan' : 'Setujui pemakaian AI',
+              busy: state.busy,
+              style: enabled ? quietButton : null,
+              onPressed: choose,
             ),
-            PanelRow(
-              leading: IconTile(Icons.dns_rounded),
-              title: 'Siapa yang menerima',
-              subtitle:
-                  'OpenRouter dan penyedia model yang dipilihnya, bisa di luar '
-                  'Indonesia. ARTA meminta hanya penyedia yang tidak menyimpan '
-                  'isinya dan tidak memakainya untuk melatih model.',
-            ),
-            PanelRow(
-              leading: IconTile(Icons.info_rounded),
-              title: 'Batas jawabannya',
-              subtitle:
-                  'AI bisa keliru, dan jawabannya bukan nasihat keuangan atau '
-                  'investasi.',
+            TextButton(
+              onPressed: () => context.push('/privasi'),
+              child: const Text('Baca kebijakan privasi'),
             ),
           ],
-        ),
-        if (state.error != null) AuthError(state.error),
-        AuthSubmit(
-          label: enabled ? 'Cabut persetujuan' : 'Setujui pemakaian AI',
-          busy: state.busy,
-          style: enabled ? quietButton : null,
-          onPressed: choose,
-        ),
-        TextButton(
-          onPressed: () => context.push('/privasi'),
-          child: const Text('Baca kebijakan privasi'),
         ),
       ],
     );

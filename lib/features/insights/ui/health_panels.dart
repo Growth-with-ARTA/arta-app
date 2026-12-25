@@ -10,6 +10,7 @@ import '../../../core/format.dart';
 import '../../../core/sync/sync_view_model.dart';
 import '../../../shared/display.dart';
 import '../../../shared/motion.dart';
+import '../../../shared/page.dart';
 import '../../../shared/surfaces.dart';
 import '../../../shared/sync_widgets.dart';
 import '../../../shared/theme.dart';
@@ -36,9 +37,7 @@ class HealthPanels extends ConsumerWidget {
     final partial = h.periods < 3
         ? ' Data belum lengkap: baru ${h.periods} dari 3 periode.'
         : '';
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: gap,
+    return PanelColumns(
       children: [
         if (h.income == 0 && h.spent == 0)
           _Indicator(

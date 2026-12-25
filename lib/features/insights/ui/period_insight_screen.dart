@@ -8,6 +8,7 @@ import '../../../core/api/api_exception.dart';
 import '../../../core/format.dart';
 import '../../../shared/display.dart';
 import '../../../shared/inputs.dart';
+import '../../../shared/motion.dart';
 import '../../../shared/page.dart';
 import '../../../shared/surfaces.dart';
 import '../../../shared/sync_widgets.dart';
@@ -27,51 +28,221 @@ class PeriodInsightEntry extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PanelRow(
     leading: const IconTile(Icons.auto_awesome_rounded),
-    title: 'Insight periode',
-    subtitle: 'Penjelasan AI tentang periode yang sudah berakhir',
+    title: 'Insight',
+    subtitle: 'Penjelasan AI tiap minggu, bulan, dan tahun, atau tanggal pilihan Anda',
     onTap: () => context.go(_path),
   );
 }
 
-/// The periods that ended, to choose one.
+/// Keeps the list in view beside the insight on a wide screen.
+class PeriodInsightsLayout extends StatelessWidget {
+  const PeriodInsightsLayout({
+    super.key,
+    required this.selected,
+    required this.child,
+  });
+
+  /// The key of the open range.
+  final String? selected;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TwoPanes(
+    listWidth: 420,
+    list: _InsightList(selected: selected),
+    child: child,
+  );
+}
+
+/// /wawasan/insight: the list, or on a wide screen the newest one beside it.
 class PeriodInsightsScreen extends ConsumerWidget {
   const PeriodInsightsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (!hasTwoPanes(context)) return const _InsightList();
+    final newest = ref
+        .watch(periodInsightsProvider(ref.watch(insightKindProvider)))
+        .value
+        ?.firstOrNull;
+    return newest == null
+        ? const ArtaPage(
+            title: 'Pilih insight',
+            children: [
+              EmptyPanel(
+                icon: Icons.auto_awesome_rounded,
+                text: 'Insight yang Anda buka tampil di sini.',
+              ),
+            ],
+          )
+        : PeriodInsightScreen(newest.range.key);
+  }
+}
+
+class _InsightList extends ConsumerWidget {
+  const _InsightList({this.selected});
+
+  final String? selected;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     final agreed = ref.watch(meProvider.select((me) => me?.aiEnabled ?? false));
-    final periods = ref.watch(periodInsightsProvider);
+    // The open one decides, also when its address was opened directly.
+    final chosen = ref.watch(insightKindProvider);
+    final kind = InsightRange.of(selected ?? '')?.kind ?? chosen;
+    final ranges = ref.watch(periodInsightsProvider(kind));
+    final custom = kind == InsightKind.custom;
+    final items = ranges.value;
+    final open =
+        selected ??
+        (hasTwoPanes(context) ? items?.firstOrNull?.range.key : null);
     return ArtaPage(
-      title: 'Insight periode',
+      title: 'Insight',
       backTo: '/wawasan',
       status: const IconLine(Icons.info_outline_rounded, aiCaveat),
-      onRefresh: () => ref.refresh(periodInsightsProvider.future),
+      onRefresh: () => ref.refresh(periodInsightsProvider(kind).future),
       children: [
+        Panel(
+          padding: const EdgeInsets.all(12),
+          child: Segments<InsightKind>(
+            label: 'Jenis insight',
+            options: [
+              for (final kind in InsightKind.values) (kind, kind.label, null),
+            ],
+            selected: kind,
+            onSelect: (kind) {
+              ref.read(insightKindProvider.notifier).select(kind);
+              // What is open beside the list is of another kind.
+              if (selected != null) context.go(_path);
+            },
+          ),
+        ),
         if (!agreed) const _NeedsConsent(),
-        if (periods.value case final items?)
-          if (items.isEmpty)
-            const EmptyPanel(
-              icon: Icons.auto_awesome_rounded,
-              text:
-                  'Belum ada periode yang berakhir dengan catatan. Insight '
-                  'pertama bisa dibuat setelah periode ini selesai.',
-            )
-          else
-            PanelGroup(
-              'Periode yang sudah berakhir',
-              children: [for (final item in items) _PeriodRow(item)],
-            )
-        else
-          _Waiting(periods),
+        if (custom && agreed)
+          Pressable(
+            child: FilledButton(
+              onPressed: () => showArtaSheet<void>(
+                context,
+                (_) => _ChooseRange(router: GoRouter.of(context)),
+              ),
+              child: const Text('Pilih rentang tanggal'),
+            ),
+          ),
+        if (items == null)
+          _Waiting(ranges)
+        else if (items.isNotEmpty)
+          PanelGroup(
+            custom ? 'Rentang pilihan Anda' : 'Yang sudah berakhir',
+            children: [
+              for (final item in items)
+                _PeriodRow(item, selected: item.range.key == open),
+            ],
+          )
+        else if (!custom)
+          EmptyPanel(
+            icon: Icons.auto_awesome_rounded,
+            text:
+                'Belum ada ${kind.label.toLowerCase()} yang berakhir dengan '
+                'catatan.',
+          )
+        else if (agreed)
+          const EmptyPanel(
+            icon: Icons.date_range_rounded,
+            text:
+                'Belum ada. Pilih tanggal awal dan akhir, misalnya selama '
+                'liburan atau sejak gajian.',
+          ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+          child: Text(
+            custom
+                ? 'Paling lama 366 hari. Insight yang Anda minta sendiri '
+                      'dibatasi 3 per hari.'
+                : 'Dibuat sendiri mulai hari kedua setelah '
+                      '${kind.label.toLowerCase()} itu berakhir, bila AI '
+                      'disetujui dan ada catatannya.',
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: artaColors.onSurfaceVariant),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Two days, and then the page where the insight is asked for.
+class _ChooseRange extends StatefulWidget {
+  const _ChooseRange({required this.router});
+
+  /// Of the page: a sheet lies above it.
+  final GoRouter router;
+
+  @override
+  State<_ChooseRange> createState() => _ChooseRangeState();
+}
+
+class _ChooseRangeState extends State<_ChooseRange> {
+  DateTime? _start;
+  DateTime? _end;
+  String? _error;
+
+  void _open() {
+    final (start, end) = (_start, _end);
+    if (start == null || end == null) {
+      setState(() => _error = 'Pilih tanggal awal dan akhir.');
+    } else if (end.isBefore(start)) {
+      setState(() => _error = 'Tanggal akhir tidak boleh sebelum awal.');
+    } else {
+      Navigator.of(context).pop();
+      widget.router.go(
+        '$_path/${InsightRange(InsightKind.custom, start, end).key}',
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final today = DateUtils.dateOnly(DateTime.now());
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: gap,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            'Pilih rentang tanggal',
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+        ),
+        for (final (label, day, set) in [
+          ('Dari', _start, (DateTime? day) => _start = day),
+          ('Sampai', _end, (DateTime? day) => _end = day),
+        ])
+          DayRow(
+            day,
+            label: label,
+            empty: 'Pilih tanggal',
+            first: DateTime(2000),
+            last: today,
+            onChanged: (day) => setState(() {
+              set(day);
+              _error = null;
+            }),
+          ),
+        if (_error case final error?) ErrorLine(error),
+        Pressable(
+          child: FilledButton(onPressed: _open, child: const Text('Lanjut')),
+        ),
       ],
     );
   }
 }
 
 class _PeriodRow extends StatelessWidget {
-  const _PeriodRow(this.item);
+  const _PeriodRow(this.item, {required this.selected});
 
   final PeriodInsight item;
+  final bool selected;
 
   @override
   Widget build(BuildContext context) => PanelRow(
@@ -79,47 +250,57 @@ class _PeriodRow extends StatelessWidget {
       Icons.auto_awesome_rounded,
       color: item.insight == null ? artaColors.onSurfaceVariant : null,
     ),
-    title: formatRange(item.start, item.end),
+    title: item.range.label,
     subtitle: switch (item.insight) {
       null => 'Belum ada insight',
       Insight(outdated: true) => 'Catatannya berubah sejak insight dibuat',
       Insight(:final findings) => findings.first.text,
     },
-    onTap: () => context.go('$_path/${item.key}'),
+    selected: selected,
+    onTap: () => context.go('$_path/${item.range.key}'),
   );
 }
 
-/// What AI wrote about one period, or the button to have it written.
+/// What AI wrote about one range, or the button to have it written.
 class PeriodInsightScreen extends ConsumerWidget {
-  const PeriodInsightScreen(this.period, {super.key});
+  const PeriodInsightScreen(this.range, {super.key});
 
-  /// The first day of the period, "2026-11-25".
-  final String period;
+  /// The [InsightRange.key].
+  final String range;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final agreed = ref.watch(meProvider.select((me) => me?.aiEnabled ?? false));
-    final periods = ref.watch(periodInsightsProvider);
-    final item = periods.value?.where((p) => p.key == period).firstOrNull;
+    final range = InsightRange.of(this.range);
+    if (range == null) {
+      return ArtaPage(
+        title: 'Insight',
+        backTo: hasTwoPanes(context) ? null : _path,
+        children: const [_Nothing()],
+      );
+    }
+    final ranges = ref.watch(periodInsightsProvider(range.kind));
+    final item = ranges.value
+        ?.where((p) => p.range.key == range.key)
+        .firstOrNull;
     final insight = item?.insight;
     return ArtaPage(
-      eyebrow: item == null ? null : formatRange(item.start, item.end),
-      title: 'Insight periode',
-      backTo: _path,
-      status: const IconLine(Icons.info_outline_rounded, aiCaveat),
-      onRefresh: () => ref.refresh(periodInsightsProvider.future),
+      title: range.label,
+      // A wide screen has the list, with its own button.
+      backTo: hasTwoPanes(context) ? null : _path,
+      status: hasTwoPanes(context)
+          ? null
+          : const IconLine(Icons.info_outline_rounded, aiCaveat),
+      onRefresh: () => ref.refresh(periodInsightsProvider(range.kind).future),
       children: [
-        if (periods.value == null)
-          _Waiting(periods)
-        else if (item == null)
-          const EmptyPanel(
-            icon: Icons.auto_awesome_rounded,
-            text: 'Tidak ada catatan yang bisa dijelaskan di periode ini.',
-          )
+        if (ranges.value == null)
+          _Waiting(ranges)
+        else if (item == null && range.kind != InsightKind.custom)
+          const _Nothing()
         else ...[
           if (insight == null || insight.outdated)
             agreed
-                ? _Write(period, again: insight != null)
+                ? _Write(range.key, again: insight != null)
                 : const _NeedsConsent(),
           if (insight != null) ..._parts(context, insight),
         ],
@@ -131,25 +312,30 @@ class PeriodInsightScreen extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final quiet = text.bodySmall?.copyWith(color: artaColors.onSurfaceVariant);
     return [
-      _Part('Temuan', [
-        for (final finding in insight.findings)
-          MergeSemantics(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 4,
-              children: [
-                Text(finding.text, style: text.bodyLarge),
-                Text(
-                  'Data ARTA: ${finding.name}, ${finding.figure}',
-                  style: quiet,
+      PanelColumns(
+        two: const [0, 1, 1, 1],
+        children: [
+          _Part('Temuan', [
+            for (final finding in insight.findings)
+              MergeSemantics(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 4,
+                  children: [
+                    Text(finding.text, style: text.bodyLarge),
+                    Text(
+                      'Data ARTA: ${finding.name}, ${finding.figure}',
+                      style: quiet,
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ),
-      ]),
-      _Part('Penafsiran', [Text(insight.interpretation)]),
-      _Part('Saran', [for (final line in insight.suggestions) Text(line)]),
-      _Part('Batasan', [for (final line in insight.limits) Text(line)]),
+              ),
+          ]),
+          _Part('Penafsiran', [Text(insight.interpretation)]),
+          _Part('Saran', [for (final line in insight.suggestions) Text(line)]),
+          _Part('Batasan', [for (final line in insight.limits) Text(line)]),
+        ],
+      ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
         child: Text(
@@ -180,14 +366,14 @@ class _Part extends StatelessWidget {
 }
 
 class _Write extends ConsumerWidget {
-  const _Write(this.period, {required this.again});
+  const _Write(this.range, {required this.again});
 
-  final String period;
+  final String range;
   final bool again;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final (:busy, :error) = ref.watch(insightWriterProvider(period));
+    final (:busy, :error) = ref.watch(insightWriterProvider(range));
     return Panel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -200,17 +386,25 @@ class _Write extends ConsumerWidget {
                 : again
                 ? 'Catatan yang dipakai insight ini sudah berubah, jadi '
                       'isinya mungkin tidak cocok lagi.'
-                : 'Belum ada insight untuk periode ini. ARTA mengirim angka '
-                      'dan nama kategori periodenya ke AI, tanpa catatan dan '
+                : 'Belum ada insight untuk tanggal ini. ARTA mengirim angka '
+                      'dan nama kategorinya ke AI, tanpa catatan dan '
                       'nama merchant.',
             style: TextStyle(color: artaColors.onSurfaceVariant),
           ),
-          if (error != null) ErrorLine(error.message),
-          AuthSubmit(
-            label: again ? 'Buat ulang insight' : 'Buat insight',
-            busy: busy,
-            onPressed: () => unawaited(
-              ref.read(insightWriterProvider(period).notifier).write(),
+          if (error != null)
+            ErrorLine(error.fields.values.firstOrNull ?? error.message),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: ConstrainedBox(
+              // As wide as on a phone, also in a wide pane.
+              constraints: const BoxConstraints.tightFor(width: 400),
+              child: AuthSubmit(
+                label: again ? 'Buat ulang insight' : 'Buat insight',
+                busy: busy,
+                onPressed: () => unawaited(
+                  ref.read(insightWriterProvider(range).notifier).write(),
+                ),
+              ),
             ),
           ),
         ],
@@ -235,17 +429,27 @@ class _NeedsConsent extends StatelessWidget {
   );
 }
 
-/// Loading, or why there is nothing.
-class _Waiting extends ConsumerWidget {
-  const _Waiting(this.periods);
-
-  final AsyncValue<List<PeriodInsight>> periods;
+class _Nothing extends StatelessWidget {
+  const _Nothing();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => periods.isLoading
+  Widget build(BuildContext context) => const EmptyPanel(
+    icon: Icons.auto_awesome_rounded,
+    text: 'Tidak ada catatan yang bisa dijelaskan di tanggal ini.',
+  );
+}
+
+/// Loading, or why there is nothing.
+class _Waiting extends ConsumerWidget {
+  const _Waiting(this.ranges);
+
+  final AsyncValue<List<PeriodInsight>> ranges;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => ranges.isLoading
       ? const ListSkeleton()
       : ErrorPanel(
-          message: switch (periods.error) {
+          message: switch (ranges.error) {
             ApiException(:final message) => message,
             _ => 'Terjadi kesalahan. Coba lagi.',
           },

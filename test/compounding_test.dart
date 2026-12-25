@@ -82,7 +82,7 @@ void main() {
     await tester.enterText(_field('Setoran per bulan'), '');
     await tester.enterText(_field('Imbal hasil'), '5,5');
     await tester.enterText(_field('Durasi'), '1');
-    await tester.enterText(_field('Inflasi (opsional)'), '3');
+    await tester.enterText(_field('Inflasi, opsional'), '3');
     await tester.tap(find.text('Hitung'));
     await tester.pumpAndSettle();
 

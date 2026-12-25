@@ -146,6 +146,11 @@ class ChatViewModel extends Notifier<ChatState> {
     }
   }
 
+  Future<void> rename(String title) async {
+    await ref.read(chatRepositoryProvider).rename(id, title);
+    if (ref.mounted) ref.invalidate(conversationsProvider);
+  }
+
   /// Deletes the conversation on the server, for good.
   Future<void> delete() async {
     stop();

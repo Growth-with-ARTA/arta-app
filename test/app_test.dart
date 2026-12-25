@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:arta/app/router.dart';
+import 'package:arta/shared/page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -309,6 +310,97 @@ void main() {
     expect(left(), wide);
   });
 
+  testWidgets('every page uses the full width of a wide screen', (
+    tester,
+  ) async {
+    for (final width in [1280.0, 1917.0]) {
+      _setWidth(tester, width);
+      for (final path in [
+        '/',
+        '/akun',
+        '/akun/kategori',
+        '/akun/perangkat',
+        '/akun/ai',
+        '/rencana',
+        '/wawasan',
+        '/wawasan/simulator',
+        '/wawasan/insight',
+        '/tanya',
+        '/privasi',
+      ]) {
+        await _open(tester, _api({}), path);
+        expect(tester.takeException(), isNull, reason: '$path at $width');
+        final right = tester
+            .widgetList(find.byType(ListView))
+            .map((list) => tester.getRect(find.byWidget(list)).right)
+            .reduce((a, b) => a > b ? a : b);
+        expect(right, greaterThan(width - 40), reason: '$path at $width');
+        await tester.pumpWidget(const SizedBox());
+      }
+    }
+  });
+
+  testWidgets('cards stand beside each other as far as there is room', (
+    tester,
+  ) async {
+    for (final (width, lefts) in [
+      (360.0, {0.0}),
+      (1000.0, {0.0, 506.0}),
+      (1900.0, {0.0, 637.3, 1274.7}),
+    ]) {
+      _setWidth(tester, width);
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: SingleChildScrollView(
+            child: PanelColumns(
+              children: [
+                for (var i = 0; i < 4; i++)
+                  SizedBox(key: ValueKey(i), height: 50),
+              ],
+            ),
+          ),
+        ),
+      );
+      expect({
+        for (var i = 0; i < 4; i++)
+          (tester.getTopLeft(find.byKey(ValueKey(i))).dx * 10).round() / 10,
+      }, lefts);
+    }
+  });
+
+  testWidgets('the home card shows money and debt in one line when wide', (
+    tester,
+  ) async {
+    for (final width in [1000.0, 1917.0]) {
+      _setWidth(tester, width);
+      await _open(
+        tester,
+        _api({
+          'sync': [
+            page(accounts: [walletJson('a', 'BRI', balance: 999999999999)]),
+          ],
+          'overview': [overviewReply(money: 999999999999, debt: 888888888888)],
+        }),
+        '/',
+      );
+      expect(tester.takeException(), isNull, reason: '$width');
+      final total = tester.getRect(find.text('Total uang'));
+      final debt = tester.getRect(find.text('Total utang'));
+      expect(debt.left, greaterThan(total.right));
+      expect((debt.top - total.top).abs(), lessThan(40));
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('Profil dan periode has no brackets', (tester) async {
+    _setWidth(tester, 1200);
+    await _open(tester, _api({}), '/akun');
+    await _tap(tester, find.text('Profil dan periode'));
+    expect(find.text('Simpan'), findsOneWidget);
+    expect(find.textContaining('('), findsNothing);
+  });
+
   testWidgets('has a sidebar only on wide screens', (tester) async {
     for (final (width, sidebar) in [
       (390.0, false),
@@ -336,7 +428,15 @@ void main() {
 
     Future<void> check(String what) async {
       expect(tester.takeException(), isNull, reason: what);
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      // Seven days across 360 px cannot be 48 each; 44 is the least of iOS.
+      await expectLater(
+        tester,
+        meetsGuideline(
+          what == '/rencana'
+              ? iOSTapTargetGuideline
+              : androidTapTargetGuideline,
+        ),
+      );
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     }
 

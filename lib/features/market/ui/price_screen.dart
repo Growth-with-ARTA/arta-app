@@ -121,8 +121,8 @@ class _History extends StatelessWidget {
           icon,
           history.change == 0
               ? '$moved dalam ${history.range.span}'
-              : '$moved ${formatRupiah(history.change.abs())} '
-                    '(${formatDecimal(history.changePercent.abs())}%) dalam '
+              : '$moved ${formatRupiah(history.change.abs())} atau '
+                    '${formatDecimal(history.changePercent.abs())}% dalam '
                     '${history.range.span}',
           color: artaColors.onSurface,
         ),
@@ -159,8 +159,6 @@ class _Chart extends StatelessWidget {
   final PriceAsset asset;
   final PriceHistory history;
 
-  static const _height = 220.0;
-
   @override
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -183,7 +181,10 @@ class _Chart extends StatelessWidget {
           '${formatRupiah(points.first.price)} ke '
           '${formatRupiah(points.last.price)}.',
       child: SizedBox(
-        height: _height,
+        // Fills a wide screen, next to what stands above and below it.
+        height: hasTwoPanes(context)
+            ? max(220, MediaQuery.sizeOf(context).height - 500)
+            : 220,
         child: LineChart(
           duration: motion(context, 420),
           curve: Curves.easeOutCubic,

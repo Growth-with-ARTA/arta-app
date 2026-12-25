@@ -49,7 +49,8 @@ Semua ada di `lib/shared/surfaces.dart`. Kaca hanya terlihat sebagai kaca bila a
 - `Segments`: dua atau tiga pilihan pendek dalam satu baris, dengan penanda yang sama. `Choices` dan `PeriodDayField` (`lib/shared/inputs.dart`): pilihan yang semuanya terlihat, minimal 48 dp. `Choices` tersusun dua kolom sama lebar (satu kolom dengan teks besar); sisa ganjil mengisi satu baris penuh. `MoneyField` memberi titik ribuan saat mengetik.
 - `AmountRow` (`lib/shared/sync_widgets.dart`): baris daftar dengan nominal di kanan. `MoneyRow` memakainya untuk dompet dan transaksi, dengan tanda sinkron.
 - Ikon kategori bawaan dipilih dari namanya (`category.dart`); kategori buatan pengguna memakai ikon label.
-- `HomeCard` (`lib/features/home/ui/home_card.dart`): satu kartu tebal di Beranda untuk tanggal, sapaan, avatar, total uang, total utang dan posisi bersih (dua bagian sama besar), dan sinkron terakhir. Diminta pengelola 2026-12-24 dengan kartu bank tiga dimensi sebagai acuan kesan. Kedalamannya dari sisi kartu setebal 8, gunungan yang tercetak, dan kilau putih; warnanya tetap netral. Kartu miring paling banyak 7° mengikuti kursor atau jari, tidak menahan ketukan atau guliran, dan diam bila sistem meminta kurangi gerakan. Hanya kartu ini yang tiga dimensi. Sapaannya 20 dan total uangnya 36, dengan "Mas" atau "Mba" bila jenis kelamin diisi, lalu nama depan saja (`greet` di `account_repository.dart`).
+- `PlanCalendar` (`lib/features/plan/ui/plan_calendar.dart`): satu bulan, mulai Senin. Titik berarti satu rencana, garis berarti lebih dari satu; isinya terbuka di bawah kalender. Di layar 360 lebar tiap hari sekitar 46, bukan 48, karena tujuh hari berbagi satu baris.
+- `HomeCard` (`lib/features/home/ui/home_card.dart`): satu kartu tebal di Beranda untuk tanggal, sapaan, avatar, total uang, total utang dan posisi bersih (di layar lebar ketiganya sebaris), dan sinkron terakhir. Diminta pengelola 2026-12-24 dengan kartu bank tiga dimensi sebagai acuan kesan. Kedalamannya dari sisi kartu setebal 8, gunungan yang tercetak, dan kilau putih; warnanya tetap netral. Kartunya diam: gerak miringnya dihapus atas permintaan pengelola 2026-12-25. Hanya kartu ini yang tiga dimensi. Sapaannya 20 dan total uangnya 36, dengan "Mas" atau "Mba" bila jenis kelamin diisi, lalu nama depan saja (`greet` di `account_repository.dart`).
 - Bagian di Beranda (`overview_panels.dart`): nominal dan persentase selalu tertulis, batang hanya membantu membandingkan. Nilai negatif tidak punya batang dan diberi satu kalimat penjelas. Sisa yang belum dialokasikan lebih redup.
 - `ShareBar` dengan `mark`: garis tegak di posisi pembanding, dipakai di 50/30/20. Batang dan garisnya putih; tidak ada warna untuk "di atas" atau "di bawah". Kalimat di bawahnya membandingkan persen yang tampil, jadi 30% tidak pernah disebut di atas 30%.
 - 7 Tangga (`ladder_screen.dart`): keadaan tiap tangga selalu tertulis di samping ikonnya. Hijau hanya untuk yang sudah terpenuhi; yang belum terpenuhi tetap netral. Hanya tangga saat ini yang punya tombol.
@@ -72,7 +73,6 @@ Semua durasi lewat `motion()` di `lib/shared/motion.dart`, sehingga menjadi nol 
 | Lembar naik dan turun | 380 ms, 240 ms | `easeOutCubic` |
 | Isi lembar menajam (`BlurIn`) | 420 ms | `easeOutCubic` |
 | Angka bergulir (`RollingCount`) | 320 ms | `easeOutCubic` |
-| Kartu Beranda miring mengikuti kursor, lalu rebah kembali | 160 ms, 620 ms | `easeOutCubic` |
 | Sidebar dibuka dan ditutup | 280 ms | `easeOutCubic` |
 | Batang bagian di Beranda memanjang dari kiri; batang grafik tumbuh dari bawah | 420 ms | `easeOutCubic` |
 
@@ -149,6 +149,7 @@ Adegannya ada di dua tempat dengan waktu yang sama: `lib/app/opening.dart` dan C
 
 ## Bahasa
 
+- Tanpa tanda kurung di teks aplikasi. Pakai koma, titik tengah, atau kalimat: "Tanggal lahir, opsional" (diminta pengelola 2026-12-25).
 - Indonesia yang lugas. Istilah produk seperti "compounding" dan "insight" boleh, dengan penjelasan saat pertama muncul.
 - Tidak menghakimi: "Keinginan 38%, di atas pembanding 30%", bukan "Anda boros".
 - Data, estimasi, asumsi, dan saran diberi penanda yang berbeda.
@@ -185,8 +186,10 @@ Tambahan untuk AI: sedang menjawab, gagal dari penyedia, percakapan kosong, kuot
 
 | Lebar | Tata letak |
 |---|---|
-| di bawah 900 px | satu kolom, paling lebar 640; navigasi pil mengambang |
+| di bawah 900 px | navigasi pil mengambang |
 | 900 px ke atas | sidebar, bisa ditutup |
-| 1000 px ke atas | juga dua kolom pada daftar dan detail |
+| 1000 px ke atas | juga daftar dan detail berdampingan di Dompet, Transaksi, Insight, dan Tanya ARTA |
+
+Halaman memakai seluruh lebar layar; tidak ada kolom yang mengambang di tengah (diminta pengelola 2026-12-25). `PanelColumns` (`lib/shared/page.dart`) menyusun panel dalam satu sampai tiga kolom, masing-masing minimal 380. Daftar di samping isi paling lebar dua perlima ruangnya. Gelembung percakapan paling lebar 720 supaya barisnya tetap nyaman dibaca. Layar masuk, onboarding, dan lembar tetap sempit.
 
 Tabel berubah menjadi daftar di layar sempit.

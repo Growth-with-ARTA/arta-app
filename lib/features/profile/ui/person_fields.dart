@@ -46,10 +46,8 @@ class _PersonFieldsState extends State<PersonFields> {
       spacing: 18,
       children: [
         Choices(
-          label: 'Jenis kelamin (opsional), untuk sapaan',
-          options: [
-            for (final g in Gender.values) (g, '${g.label} (${g.title})', null),
-          ],
+          label: 'Jenis kelamin untuk sapaan Mas atau Mba, opsional',
+          options: [for (final g in Gender.values) (g, g.label, null)],
           selected: draft.gender,
           // A second tap takes it back.
           onSelect: (gender) => setState(
@@ -60,7 +58,7 @@ class _PersonFieldsState extends State<PersonFields> {
         TextFormField(
           controller: draft.place,
           decoration: InputDecoration(
-            labelText: 'Tempat lahir (opsional)',
+            labelText: 'Tempat lahir, opsional',
             hintText: 'Kota atau kabupaten',
             errorText: widget.errors['birth_place'],
           ),
@@ -75,7 +73,7 @@ class _PersonFieldsState extends State<PersonFields> {
         ),
         DayRow(
           draft.born,
-          label: 'Tanggal lahir (opsional)',
+          label: 'Tanggal lahir, opsional',
           empty: 'Pilih tanggal',
           first: DateTime(1900),
           last: DateUtils.dateOnly(DateTime.now()),

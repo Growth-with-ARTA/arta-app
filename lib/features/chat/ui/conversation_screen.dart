@@ -52,6 +52,15 @@ class ConversationScreen extends ConsumerWidget {
     );
     final agreed = ref.watch(meProvider.select((me) => me?.aiEnabled ?? false));
     final chat = ref.read(chatProvider(id).notifier);
+    // A new one is not in the list yet.
+    final title =
+        ref.watch(
+          conversationsProvider.select(
+            (list) => list.value?.where((c) => c.id == id).firstOrNull?.title,
+          ),
+        ) ??
+        messages.firstOrNull?.content ??
+        'Percakapan';
 
     final Widget body;
     if (loading) {
@@ -103,72 +112,93 @@ class ConversationScreen extends ConsumerWidget {
       );
     }
 
-    return Align(
-      alignment: Alignment.topCenter,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 640),
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            pagePadding,
-            12,
-            pagePadding,
-            // Room for the pill, or as much of it as the keyboard covers.
-            max(12, 4 + MediaQuery.paddingOf(context).bottom),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 8,
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        pagePadding,
+        12,
+        pagePadding,
+        // Room for the pill, or as much of it as the keyboard covers.
+        max(12, 4 + MediaQuery.paddingOf(context).bottom),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          Row(
+            spacing: gap,
             children: [
-              Row(
-                spacing: gap,
-                children: [
-                  BackTo(() => context.go('/tanya')),
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        messages.firstOrNull?.content ?? 'Percakapan',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                    ),
-                  ),
-                  if (messages.isNotEmpty)
-                    IconButton(
-                      tooltip: 'Hapus percakapan',
-                      onPressed: () => showArtaSheet<void>(
-                        context,
-                        (_) => _DeleteConversation(
-                          id,
-                          onDeleted: () => context.go('/tanya'),
-                        ),
-                      ),
-                      icon: const Icon(Icons.delete_outline_rounded),
-                    ),
-                ],
-              ),
+              if (!hasTwoPanes(context)) BackTo(() => context.go('/tanya')),
               Expanded(
-                child: Align(alignment: Alignment.topCenter, child: body),
-              ),
-              if (messages.isNotEmpty)
-                if (agreed)
-                  Composer(
-                    onAsk: (question) => unawaited(chat.ask(question)),
-                    onStop: busy ? chat.stop : null,
-                  )
-                else
-                  FilledButton(
-                    style: quietButton,
-                    onPressed: () => context.go('/akun/ai'),
-                    child: const Text('Setujui AI untuk bertanya lagi'),
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleLarge,
                   ),
+                ),
+              ),
+              if (messages.isNotEmpty) ...[
+                IconButton(
+                  tooltip: 'Ganti nama percakapan',
+                  onPressed: () => showArtaSheet<void>(
+                    context,
+                    (_) => _RenameConversation(id, title),
+                  ),
+                  icon: const Icon(Icons.edit_rounded),
+                ),
+                IconButton(
+                  tooltip: 'Hapus percakapan',
+                  onPressed: () => showArtaSheet<void>(
+                    context,
+                    (_) => _DeleteConversation(
+                      id,
+                      onDeleted: () => context.go('/tanya'),
+                    ),
+                  ),
+                  icon: const Icon(Icons.delete_outline_rounded),
+                ),
+              ],
             ],
           ),
-        ),
+          Expanded(
+            child: Align(alignment: Alignment.topCenter, child: body),
+          ),
+          if (messages.isNotEmpty)
+            if (agreed)
+              Composer(
+                onAsk: (question) => unawaited(chat.ask(question)),
+                onStop: busy ? chat.stop : null,
+              )
+            else
+              FilledButton(
+                style: quietButton,
+                onPressed: () => context.go('/akun/ai'),
+                child: const Text('Setujui AI untuk bertanya lagi'),
+              ),
+        ],
       ),
     );
   }
+}
+
+/// The conversation fills the screen, but a line of text stays short enough to
+/// read: about 85 letters.
+class _Line extends StatelessWidget {
+  const _Line({this.alignment = Alignment.centerLeft, required this.child});
+
+  final Alignment alignment;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: alignment,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 720),
+      child: child,
+    ),
+  );
 }
 
 class _Question extends StatelessWidget {
@@ -181,7 +211,7 @@ class _Question extends StatelessWidget {
     label: 'Anda bertanya',
     child: Padding(
       padding: const EdgeInsets.only(left: 48),
-      child: Align(
+      child: _Line(
         alignment: Alignment.centerRight,
         child: Panel(
           radius: 22,
@@ -206,34 +236,36 @@ class _Answer extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     label: 'ARTA menjawab',
     liveRegion: announced,
-    child: Panel(
-      radius: 22,
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 10,
-        children: [
-          Text(message.content),
-          if (message.citations.isNotEmpty)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final citation in message.citations)
-                  _CitationRow(citation),
-              ],
-            ),
-          if (message.isCut)
-            IconLine(
-              Icons.content_cut_rounded,
-              'Jawabannya terlalu panjang dan terpotong di sini.',
-              color: artaColors.secondary,
-            ),
-          if (message.tools.isNotEmpty)
-            IconLine(
-              Icons.dataset_rounded,
-              'Dari data ARTA: ${message.tools.map(_source).toSet().join(', ')}',
-            ),
-        ],
+    child: _Line(
+      child: Panel(
+        radius: 22,
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 10,
+          children: [
+            Text(message.content),
+            if (message.citations.isNotEmpty)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final citation in message.citations)
+                    _CitationRow(citation),
+                ],
+              ),
+            if (message.isCut)
+              IconLine(
+                Icons.content_cut_rounded,
+                'Jawabannya terlalu panjang dan terpotong di sini.',
+                color: artaColors.secondary,
+              ),
+            if (message.tools.isNotEmpty)
+              IconLine(
+                Icons.dataset_rounded,
+                'Dari data ARTA: ${message.tools.map(_source).toSet().join(', ')}',
+              ),
+          ],
+        ),
       ),
     ),
   );
@@ -349,31 +381,33 @@ class _Answering extends ConsumerWidget {
     );
     return Padding(
       padding: const EdgeInsets.only(bottom: gap),
-      child: Panel(
-        radius: 22,
-        padding: const EdgeInsets.all(16),
-        child: partial.isEmpty
-            ? Semantics(
-                liveRegion: true,
-                child: Row(
-                  spacing: gap,
-                  children: [
-                    const SizedBox.square(
-                      dimension: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                    Expanded(
-                      child: Text(
-                        tool == null
-                            ? 'Menyusun jawaban'
-                            : 'Membaca ${_source(tool)}',
-                        style: TextStyle(color: artaColors.onSurfaceVariant),
+      child: _Line(
+        child: Panel(
+          radius: 22,
+          padding: const EdgeInsets.all(16),
+          child: partial.isEmpty
+              ? Semantics(
+                  liveRegion: true,
+                  child: Row(
+                    spacing: gap,
+                    children: [
+                      const SizedBox.square(
+                        dimension: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
                       ),
-                    ),
-                  ],
-                ),
-              )
-            : ExcludeSemantics(child: Text(partial)),
+                      Expanded(
+                        child: Text(
+                          tool == null
+                              ? 'Menyusun jawaban'
+                              : 'Membaca ${_source(tool)}',
+                          style: TextStyle(color: artaColors.onSurfaceVariant),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              : ExcludeSemantics(child: Text(partial)),
+        ),
       ),
     );
   }
@@ -418,6 +452,92 @@ class _Unanswered extends StatelessWidget {
       ),
     );
   }
+}
+
+class _RenameConversation extends ConsumerStatefulWidget {
+  const _RenameConversation(this.id, this.title);
+
+  final String id;
+  final String title;
+
+  @override
+  ConsumerState<_RenameConversation> createState() =>
+      _RenameConversationState();
+}
+
+class _RenameConversationState extends ConsumerState<_RenameConversation> {
+  /// The most the server takes.
+  static const _longest = 60;
+
+  late final _name = TextEditingController(
+    text: widget.title.characters.take(_longest).toString(),
+  );
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final name = _name.text.trim();
+    if (_busy) return;
+    if (name.isEmpty) {
+      setState(() => _error = 'Tulis nama percakapannya.');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ref.read(chatProvider(widget.id).notifier).rename(name);
+      if (mounted) Navigator.of(context).pop();
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = error.fields['title'] ?? error.message;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: gap,
+    children: [
+      Semantics(
+        header: true,
+        child: Text(
+          'Ganti nama percakapan',
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+      ),
+      TextField(
+        controller: _name,
+        autofocus: true,
+        maxLength: _longest,
+        textCapitalization: TextCapitalization.sentences,
+        textInputAction: TextInputAction.done,
+        onEditingComplete: _save,
+        decoration: InputDecoration(
+          labelText: 'Nama percakapan',
+          errorText: _error,
+          errorMaxLines: 4,
+          counterText: '',
+        ),
+      ),
+      Pressable(
+        child: FilledButton(
+          onPressed: _busy ? null : _save,
+          child: const Text('Simpan'),
+        ),
+      ),
+    ],
+  );
 }
 
 class _DeleteConversation extends ConsumerStatefulWidget {

@@ -116,7 +116,7 @@ void main() {
     await _tap(tester, find.text('Transfer'));
     await tester.enterText(_field('Nominal'), '100000');
     await _tap(tester, find.text('GoPay'));
-    await tester.enterText(_field('Biaya admin (opsional)'), '1000');
+    await tester.enterText(_field('Biaya admin, opsional'), '1000');
     await tester.pumpAndSettle();
     expect(
       find.text('Keluar dari BRI Rp101.000, masuk ke GoPay Rp100.000.'),
@@ -146,7 +146,7 @@ void main() {
     await _open(tester, api);
     await _tap(tester, find.byTooltip('Catat'));
     await _tap(tester, find.text('Transfer'));
-    await tester.enterText(_field('Biaya admin (opsional)'), '1000');
+    await tester.enterText(_field('Biaya admin, opsional'), '1000');
     await _tap(tester, find.text('Pengeluaran'));
     await tester.enterText(_field('Nominal'), '5000');
     await _tap(tester, find.text('Makan & Minum'));

@@ -19,6 +19,77 @@ import 'composer.dart';
 
 const aiCaveat = 'AI bisa keliru, dan jawabannya bukan nasihat keuangan.';
 
+/// Keeps the conversations in view beside the open one on a wide screen.
+class ChatLayout extends StatelessWidget {
+  const ChatLayout({super.key, required this.selectedId, required this.child});
+
+  final String? selectedId;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TwoPanes(
+    listWidth: 380,
+    list: _ConversationList(selectedId),
+    child: child,
+  );
+}
+
+class _ConversationList extends ConsumerWidget {
+  const _ConversationList(this.selectedId);
+
+  final String? selectedId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => ArtaPage(
+    title: 'Percakapan',
+    onRefresh: () => ref.refresh(conversationsProvider.future),
+    children: [
+      Panel(
+        padding: EdgeInsets.zero,
+        child: PanelRow(
+          leading: const IconTile(Icons.add_rounded),
+          title: 'Percakapan baru',
+          opensPage: false,
+          selected: selectedId == null,
+          onTap: () => context.go('/tanya'),
+        ),
+      ),
+      _Conversations(selectedId: selectedId),
+    ],
+  );
+}
+
+/// The earlier ones, also without consent, because they stay the user's to
+/// read and delete.
+class _Conversations extends ConsumerWidget {
+  const _Conversations({this.selectedId});
+
+  final String? selectedId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final conversations = ref.watch(conversationsProvider);
+    if (conversations.value case final items?) {
+      if (items.isEmpty) return const SizedBox.shrink();
+      return PanelGroup(
+        'Percakapan',
+        children: [
+          for (final item in items)
+            _ConversationRow(item, selected: item.id == selectedId),
+        ],
+      );
+    }
+    if (conversations.isLoading) return const ListSkeleton();
+    return ErrorPanel(
+      message: switch (conversations.error) {
+        ApiException(:final message) => message,
+        _ => 'Terjadi kesalahan. Coba lagi.',
+      },
+      onRetry: () => ref.invalidate(conversationsProvider),
+    );
+  }
+}
+
 /// Questions about one's own money: a new one, and the earlier ones.
 class ChatScreen extends ConsumerWidget {
   const ChatScreen({super.key});
@@ -35,7 +106,6 @@ class ChatScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final agreed = ref.watch(meProvider.select((me) => me?.aiEnabled ?? false));
-    final conversations = ref.watch(conversationsProvider);
 
     void ask(String question) {
       final id = const Uuid().v4();
@@ -67,32 +137,18 @@ class ChatScreen extends ConsumerWidget {
           ),
         ] else
           const AiConsent(),
-        // Also without consent, because they stay the user's to read and delete.
-        if (conversations.value case final items?) ...[
-          if (items.isNotEmpty)
-            PanelGroup(
-              'Percakapan',
-              children: [for (final item in items) _ConversationRow(item)],
-            ),
-        ] else if (conversations.error case final error?
-            when !conversations.isLoading)
-          ErrorPanel(
-            message: error is ApiException
-                ? error.message
-                : 'Terjadi kesalahan. Coba lagi.',
-            onRetry: () => ref.invalidate(conversationsProvider),
-          )
-        else if (agreed)
-          const ListSkeleton(),
+        // A wide screen has them beside this.
+        if (!hasTwoPanes(context)) const _Conversations(),
       ],
     );
   }
 }
 
 class _ConversationRow extends StatelessWidget {
-  const _ConversationRow(this.conversation);
+  const _ConversationRow(this.conversation, {required this.selected});
 
   final Conversation conversation;
+  final bool selected;
 
   @override
   Widget build(BuildContext context) {
@@ -100,6 +156,7 @@ class _ConversationRow extends StatelessWidget {
     return PanelRow(
       leading: const IconTile(Icons.forum_rounded),
       title: conversation.title,
+      selected: selected,
       subtitle: '${formatDay(at, today: DateTime.now())}, ${formatTime(at)}',
       onTap: () => context.go('/tanya/${conversation.id}'),
     );

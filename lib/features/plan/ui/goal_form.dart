@@ -177,7 +177,7 @@ class DeadlineRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DayRow(
     day,
-    label: 'Tenggat (opsional)',
+    label: 'Tenggat, opsional',
     empty: 'Tanpa tenggat',
     first: DateUtils.dateOnly(DateTime.now()),
     last: DateTime(2100),

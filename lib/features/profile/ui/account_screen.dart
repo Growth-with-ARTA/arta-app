@@ -42,151 +42,183 @@ class AccountScreen extends ConsumerWidget {
       backTo: MediaQuery.sizeOf(context).width < wideWidth ? '/' : null,
       status: const SyncStatus(),
       children: [
-        Panel(
-          child: Row(
-            spacing: 16,
-            children: [
-              Avatar(name, size: 56),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 2,
-                  children: [
-                    Text(
-                      name.isEmpty ? 'Akun Anda' : name,
-                      style: text.headlineSmall,
-                    ),
-                    Text(
-                      email ?? 'Belum tersambung ke server',
-                      style: text.bodySmall?.copyWith(
-                        color: artaColors.onSurfaceVariant,
-                      ),
-                    ),
-                    if (about.isNotEmpty)
-                      Text(
-                        about,
-                        style: text.bodySmall?.copyWith(
-                          color: artaColors.onSurfaceVariant,
+        PanelColumns(
+          two: const [0, 0, 1],
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: gap,
+              children: [
+                Panel(
+                  child: Row(
+                    spacing: 16,
+                    children: [
+                      Avatar(name, size: 56),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 2,
+                          children: [
+                            Text(
+                              name.isEmpty ? 'Akun Anda' : name,
+                              style: text.headlineSmall,
+                            ),
+                            Text(
+                              email ?? 'Belum tersambung ke server',
+                              style: text.bodySmall?.copyWith(
+                                color: artaColors.onSurfaceVariant,
+                              ),
+                            ),
+                            if (about.isNotEmpty)
+                              Text(
+                                about,
+                                style: text.bodySmall?.copyWith(
+                                  color: artaColors.onSurfaceVariant,
+                                ),
+                              ),
+                          ],
                         ),
                       ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ),
-        Panel(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Column(
-            children: [
-              if (me != null)
-                PanelRow(
-                  leading: const IconTile(Icons.event_repeat_rounded),
-                  title: 'Profil dan periode',
-                  subtitle:
-                      'Periode ini ${formatRange(me.periodStart, me.periodEnd)}',
-                  onTap: () =>
-                      showArtaSheet<void>(context, (_) => ProfileSheet(me)),
+                Panel(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Column(
+                    children: [
+                      if (me != null)
+                        PanelRow(
+                          leading: const IconTile(Icons.event_repeat_rounded),
+                          title: 'Profil dan periode',
+                          subtitle:
+                              'Periode ini ${formatRange(me.periodStart, me.periodEnd)}',
+                          onTap: () => showArtaSheet<void>(
+                            context,
+                            (_) => ProfileSheet(me),
+                          ),
+                        ),
+                      PanelRow(
+                        leading: const IconTile(Icons.category_rounded),
+                        title: 'Kategori',
+                        onTap: () => context.go('/akun/kategori'),
+                      ),
+                    ],
+                  ),
                 ),
-              PanelRow(
-                leading: const IconTile(Icons.category_rounded),
-                title: 'Kategori',
-                onTap: () => context.go('/akun/kategori'),
-              ),
-            ],
-          ),
-        ),
-        if (me?.isAdmin ?? false)
-          Panel(
-            padding: EdgeInsets.zero,
-            child: PanelRow(
-              leading: const IconTile(Icons.how_to_reg_rounded),
-              title: 'Setujui pengguna baru',
-              trailing: const _QueueBadge(),
-              onTap: () => context.go('/akun/pengguna-baru'),
+                if (me?.isAdmin ?? false)
+                  Panel(
+                    padding: EdgeInsets.zero,
+                    child: PanelRow(
+                      leading: const IconTile(Icons.how_to_reg_rounded),
+                      title: 'Setujui pengguna baru',
+                      trailing: const _QueueBadge(),
+                      onTap: () => context.go('/akun/pengguna-baru'),
+                    ),
+                  ),
+              ],
             ),
-          ),
-        Panel(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Column(
-            children: [
-              PanelRow(
-                leading: const IconTile(Icons.devices_rounded),
-                title: 'Perangkat',
-                subtitle: 'Tempat akun ini sedang masuk',
-                onTap: () => context.go('/akun/perangkat'),
-              ),
-              PanelRow(
-                leading: const IconTile(Icons.download_rounded),
-                title: 'Unduh data',
-                onTap: () =>
-                    showArtaSheet<void>(context, (_) => const ExportSheet()),
-              ),
-              if (me != null)
-                PanelRow(
-                  leading: const IconTile(Icons.auto_awesome_rounded),
-                  title: 'Privasi dan AI',
-                  subtitle: me.aiEnabled
-                      ? 'AI disetujui'
-                      : 'AI belum disetujui',
-                  onTap: () => context.go('/akun/ai'),
-                ),
-              PanelRow(
-                leading: const IconTile(Icons.shield_rounded),
-                title: 'Kebijakan privasi',
-                onTap: () => context.push('/privasi'),
-              ),
-              PanelRow(
-                leading: const IconTile(Icons.system_update_rounded),
-                title: 'Cek pembaruan',
-                subtitle: 'Versi ${AppConfig.version}',
-                onTap: () =>
-                    showArtaSheet<void>(context, (_) => const UpdateSheet()),
-              ),
-              PanelRow(
-                leading: const IconTile(Icons.local_cafe_rounded),
-                title: 'Traktir kopi',
-                subtitle: 'Dukung pembuat ARTA lewat Saweria',
-                onTap: () => openSupport(context),
-              ),
-              PanelRow(
-                leading: const IconTile(Icons.info_rounded),
-                title: 'Tentang & kredit',
-                onTap: () =>
-                    showArtaSheet<void>(context, (_) => const _About()),
-              ),
-            ],
-          ),
-        ),
-        Panel(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Column(
-            children: [
-              PanelRow(
-                leading: const IconTile(Icons.logout_rounded),
-                title: 'Keluar',
-                subtitle: 'Hanya dari perangkat ini',
-                opensPage: false,
-                onTap: () =>
-                    showArtaSheet<void>(context, (_) => const _SignOut()),
-              ),
-              // The server keeps the account that approves the others.
-              if (me != null && !me.isAdmin)
-                PanelRow(
-                  leading: IconTile(
-                    Icons.delete_forever_rounded,
-                    color: artaColors.error,
+            Panel(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Column(
+                children: [
+                  PanelRow(
+                    leading: const IconTile(Icons.devices_rounded),
+                    title: 'Perangkat',
+                    subtitle: 'Tempat akun ini sedang masuk',
+                    onTap: () => context.go('/akun/perangkat'),
                   ),
-                  title: 'Hapus akun',
-                  subtitle: 'Beserta seluruh datanya',
-                  opensPage: false,
-                  onTap: () => showArtaSheet<void>(
-                    context,
-                    (_) => const DeleteAccountSheet(),
+                  PanelRow(
+                    leading: const IconTile(Icons.download_rounded),
+                    title: 'Unduh data',
+                    onTap: () => showArtaSheet<void>(
+                      context,
+                      (_) => const ExportSheet(),
+                    ),
+                  ),
+                  if (me != null)
+                    PanelRow(
+                      leading: const IconTile(Icons.auto_awesome_rounded),
+                      title: 'Privasi dan AI',
+                      subtitle: me.aiEnabled
+                          ? 'AI disetujui'
+                          : 'AI belum disetujui',
+                      onTap: () => context.go('/akun/ai'),
+                    ),
+                  PanelRow(
+                    leading: const IconTile(Icons.shield_rounded),
+                    title: 'Kebijakan privasi',
+                    onTap: () => context.push('/privasi'),
+                  ),
+                ],
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: gap,
+              children: [
+                Panel(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Column(
+                    children: [
+                      PanelRow(
+                        leading: const IconTile(Icons.system_update_rounded),
+                        title: 'Cek pembaruan',
+                        subtitle: 'Versi ${AppConfig.version}',
+                        onTap: () => showArtaSheet<void>(
+                          context,
+                          (_) => const UpdateSheet(),
+                        ),
+                      ),
+                      PanelRow(
+                        leading: const IconTile(Icons.local_cafe_rounded),
+                        title: 'Traktir kopi',
+                        subtitle: 'Dukung pembuat ARTA lewat Saweria',
+                        onTap: () => openSupport(context),
+                      ),
+                      PanelRow(
+                        leading: const IconTile(Icons.info_rounded),
+                        title: 'Tentang & kredit',
+                        onTap: () =>
+                            showArtaSheet<void>(context, (_) => const _About()),
+                      ),
+                    ],
                   ),
                 ),
-            ],
-          ),
+                Panel(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Column(
+                    children: [
+                      PanelRow(
+                        leading: const IconTile(Icons.logout_rounded),
+                        title: 'Keluar',
+                        subtitle: 'Hanya dari perangkat ini',
+                        opensPage: false,
+                        onTap: () => showArtaSheet<void>(
+                          context,
+                          (_) => const _SignOut(),
+                        ),
+                      ),
+                      // The server keeps the account that approves the others.
+                      if (me != null && !me.isAdmin)
+                        PanelRow(
+                          leading: IconTile(
+                            Icons.delete_forever_rounded,
+                            color: artaColors.error,
+                          ),
+                          title: 'Hapus akun',
+                          subtitle: 'Beserta seluruh datanya',
+                          opensPage: false,
+                          onTap: () => showArtaSheet<void>(
+                            context,
+                            (_) => const DeleteAccountSheet(),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ],
     );

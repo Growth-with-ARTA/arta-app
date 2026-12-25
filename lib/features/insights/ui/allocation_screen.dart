@@ -79,29 +79,33 @@ class AllocationScreen extends ConsumerWidget {
               ),
             ),
           )
-        else ...[
-          _Shares(allocation, plan),
-          if (plan.fromSavings.isNotEmpty)
-            PanelGroup(
-              'Pembagian tabungan',
-              children: [
-                PanelRow(
-                  leading: const IconTile(Icons.stairs_rounded),
-                  title: 'Tangga ${plan.step.number} menentukan urutannya',
-                  subtitle: plan.step.label,
-                  onTap: () => context.go('/wawasan/7-tangga'),
+        else
+          PanelColumns(
+            children: [
+              _Shares(allocation, plan),
+              if (plan.fromSavings.isNotEmpty)
+                PanelGroup(
+                  'Pembagian tabungan',
+                  children: [
+                    PanelRow(
+                      leading: const IconTile(Icons.stairs_rounded),
+                      title: 'Tangga ${plan.step.number} menentukan urutannya',
+                      subtitle: plan.step.label,
+                      onTap: () => context.go('/wawasan/7-tangga'),
+                    ),
+                    for (final line in plan.fromSavings) _Line(line),
+                  ],
                 ),
-                for (final line in plan.fromSavings) _Line(line),
-              ],
-            ),
-          if (plan.fromWants.any((l) => l.kind == AllocationKind.goal))
-            PanelGroup(
-              'Pembagian keinginan',
-              children: [
-                for (final line in plan.fromWants) _Line(line, fromWants: true),
-              ],
-            ),
-        ],
+              if (plan.fromWants.any((l) => l.kind == AllocationKind.goal))
+                PanelGroup(
+                  'Pembagian keinginan',
+                  children: [
+                    for (final line in plan.fromWants)
+                      _Line(line, fromWants: true),
+                  ],
+                ),
+            ],
+          ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
           child: Text(
@@ -162,7 +166,7 @@ class _Shares extends StatelessWidget {
                       '${formatRupiah(income.average)}.',
                 IncomeBasis.average =>
                   'Rata-rata $last, karena lebih besar dari yang tercatat '
-                      'sejauh ini (${formatRupiah(income.recorded)}).',
+                      'sejauh ini, ${formatRupiah(income.recorded)}.',
               },
             ],
           ),
@@ -171,7 +175,7 @@ class _Shares extends StatelessWidget {
               NeedsBasis.average => 'Rata-rata $last.',
               NeedsBasis.recurring =>
                 'Dari transaksi berulang, karena lebih besar dari rata-rata '
-                    '$last (${formatRupiah(plan.averageNeeds)}).',
+                    '$last, ${formatRupiah(plan.averageNeeds)}.',
             },
             _soFar(allocation.needsSoFar),
           ]),

@@ -47,40 +47,52 @@ class HomeScreen extends ConsumerWidget {
       children: [
         WhenReady(
           type: RowType.account,
-          builder: (context) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: gap,
-            children: [
-              if (accounts.isEmpty)
-                EmptyPanel(
-                  icon: Icons.account_balance_wallet_rounded,
-                  text:
-                      'Belum ada dompet. Mulai dengan rekening atau e-wallet '
-                      'yang paling sering Anda pakai.',
-                  action: Pressable(
-                    child: FilledButton(
-                      onPressed: () => showAccountForm(context),
-                      child: const Text('Tambah dompet'),
+          builder: (context) {
+            final manage = Pressable(
+              child: FilledButton(
+                style: quietButton,
+                onPressed: () => context.go('/dompet'),
+                child: const Text('Kelola dompet'),
+              ),
+            );
+            if (accounts.isEmpty) {
+              return PanelColumns(
+                children: [
+                  EmptyPanel(
+                    icon: Icons.account_balance_wallet_rounded,
+                    text:
+                        'Belum ada dompet. Mulai dengan rekening atau e-wallet '
+                        'yang paling sering Anda pakai.',
+                    action: Pressable(
+                      child: FilledButton(
+                        onPressed: () => showAccountForm(context),
+                        child: const Text('Tambah dompet'),
+                      ),
                     ),
                   ),
-                )
-              else ...[
+                  manage,
+                ],
+              );
+            }
+            return PanelColumns(
+              two: [0, if (prices != null) 1, 1],
+              children: [
                 DuePanel(child: OverviewPanels(accounts: accounts)),
                 if (prices != null) MarketPanel(prices),
-                AccountGroups(
-                  accounts: accounts,
-                  onOpen: (account) => context.go('/dompet/${account.id}'),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: gap,
+                  children: [
+                    AccountGroups(
+                      accounts: accounts,
+                      onOpen: (account) => context.go('/dompet/${account.id}'),
+                    ),
+                    manage,
+                  ],
                 ),
               ],
-              Pressable(
-                child: FilledButton(
-                  style: quietButton,
-                  onPressed: () => context.go('/dompet'),
-                  child: const Text('Kelola dompet'),
-                ),
-              ),
-            ],
-          ),
+            );
+          },
         ),
       ],
     );

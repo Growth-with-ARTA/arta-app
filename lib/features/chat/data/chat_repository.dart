@@ -136,6 +136,14 @@ class ChatRepository {
     ];
   });
 
+  Future<void> rename(String conversation, String title) => guarded(
+    () => _dio.patch<void>(
+      '/conversations/$conversation',
+      data: {'title': title},
+      options: Options(extra: _mine),
+    ),
+  );
+
   Future<void> delete(String conversation) => guarded(
     () => _dio.delete<void>(
       '/conversations/$conversation',

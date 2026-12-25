@@ -6,10 +6,51 @@ import '../../../core/api/auth_interceptor.dart';
 import '../../../core/format.dart';
 import '../../../core/session/session_view_model.dart';
 
+/// The names are those of the API.
+enum InsightKind {
+  week('Minggu'),
+  month('Bulan'),
+  year('Tahun'),
+
+  /// Days that the user chose.
+  custom('Pilihan');
+
+  const InsightKind(this.label);
+
+  final String label;
+}
+
+/// The days that an insight is about.
+class InsightRange {
+  const InsightRange(this.kind, this.start, this.end);
+
+  /// Reads a [key]; null when it is none.
+  static InsightRange? of(String key) {
+    final parts = key.split('_');
+    if (parts.length != 3) return null;
+    final kind = InsightKind.values.asNameMap()[parts[0]];
+    final start = DateTime.tryParse(parts[1]);
+    final end = DateTime.tryParse(parts[2]);
+    return kind == null || start == null || end == null
+        ? null
+        : InsightRange(kind, start, end);
+  }
+
+  final InsightKind kind;
+  final DateTime start;
+  final DateTime end;
+
+  /// Its address in the app, "week_2026-12-14_2026-12-20".
+  String get key => '${kind.name}_${apiDate(start)}_${apiDate(end)}';
+
+  String get label =>
+      kind == InsightKind.year ? '${start.year}' : formatRange(start, end);
+}
+
 /// One thing that stands out, with the figure of the server that it is about.
 typedef Finding = ({String text, String name, String figure});
 
-/// What AI wrote about a period, as the server checked and kept it.
+/// What AI wrote about a range, as the server checked and kept it.
 class Insight {
   Insight.fromJson(Map<String, dynamic> json)
     : outdated = json['outdated'] as bool,
@@ -35,24 +76,23 @@ class Insight {
   final List<String> limits;
 }
 
-/// A period that ended. [insight] is null until there is one.
+/// A range that ended or was chosen. [insight] is null until there is one.
 class PeriodInsight {
-  const PeriodInsight(this.start, this.end, this.insight);
+  const PeriodInsight(this.range, this.insight);
 
-  PeriodInsight.fromJson(Map<String, dynamic> json)
-    : start = DateTime.parse(json['period']['start'] as String),
-      end = DateTime.parse(json['period']['end'] as String),
+  PeriodInsight.fromJson(InsightKind kind, Map<String, dynamic> json)
+    : range = InsightRange(
+        kind,
+        DateTime.parse(json['period']['start'] as String),
+        DateTime.parse(json['period']['end'] as String),
+      ),
       insight = switch (json['insight']) {
         final Map<String, dynamic> insight => Insight.fromJson(insight),
         _ => null,
       };
 
-  final DateTime start;
-  final DateTime end;
+  final InsightRange range;
   final Insight? insight;
-
-  /// Its address in the app, "2026-11-25".
-  String get key => apiDate(start);
 }
 
 final insightRepositoryProvider = Provider<InsightRepository>(
@@ -75,22 +115,27 @@ class InsightRepository {
   /// Another browser tab may have signed in as someone else meanwhile.
   Map<String, Object?> get _mine => {AuthInterceptor.onlyFor: _userId};
 
-  Future<List<PeriodInsight>> all() => guarded(() async {
+  Future<List<PeriodInsight>> all(InsightKind kind) => guarded(() async {
     final response = await _dio.get<Map<String, dynamic>>(
       '/insights',
+      queryParameters: {'kind': kind.name},
       options: Options(extra: _mine),
     );
     return [
       for (final item in response.data!['items'] as List)
-        PeriodInsight.fromJson(item as Map<String, dynamic>),
+        PeriodInsight.fromJson(kind, item as Map<String, dynamic>),
     ];
   });
 
-  /// Has the insight of the period that began on [key] written.
-  Future<Insight> create(String key) => guarded(() async {
+  /// Has the insight of [range] written.
+  Future<Insight> create(InsightRange range) => guarded(() async {
     final response = await _dio.post<Map<String, dynamic>>(
       '/insights',
-      data: {'period_start': key},
+      data: {
+        'kind': range.kind.name,
+        'period_start': apiDate(range.start),
+        if (range.kind == InsightKind.custom) 'period_end': apiDate(range.end),
+      },
       options: Options(extra: _mine, receiveTimeout: _patience),
     );
     return Insight.fromJson(response.data!);

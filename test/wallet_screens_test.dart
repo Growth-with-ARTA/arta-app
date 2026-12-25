@@ -74,8 +74,8 @@ void main() {
     await _tap(tester, _button('Lanjut')); // nothing about themselves
     expect(api.to('me'), isEmpty);
     await _tap(tester, find.text('Kembali'));
-    await _tap(tester, find.text('Wanita (Mba)'));
-    await tester.enterText(_field('Tempat lahir (opsional)'), ' Bandung ');
+    await _tap(tester, find.text('Wanita'));
+    await tester.enterText(_field('Tempat lahir, opsional'), ' Bandung ');
     await _tap(tester, _button('Lanjut'));
     expect(api.to('me').single.data, {
       'gender': 'female',

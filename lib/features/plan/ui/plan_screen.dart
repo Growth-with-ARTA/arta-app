@@ -19,8 +19,9 @@ import '../state/reminders.dart';
 import 'budget_section.dart';
 import 'due_panel.dart';
 import 'goal_section.dart';
+import 'plan_calendar.dart';
 
-/// What is ahead: budgets, goals, and what comes back.
+/// What is ahead: a calendar, budgets, goals, and what comes back.
 class PlanScreen extends ConsumerWidget {
   const PlanScreen({super.key});
 
@@ -36,53 +37,66 @@ class PlanScreen extends ConsumerWidget {
       children: [
         WhenReady(
           type: RowType.recurring,
-          builder: (context) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: gap,
+          builder: (context) => PanelColumns(
+            two: const [0, 1, 1],
             children: [
-              const DuePanel(child: BudgetSection()),
-              const GoalSection(),
-              if (all.isEmpty)
-                EmptyPanel(
-                  icon: Icons.event_repeat_rounded,
-                  text:
-                      'Gaji, tagihan, dan cicilan cukup ditulis sekali. Saat '
-                      'jatuh tempo ARTA bertanya, dan baru mencatat setelah '
-                      'Anda menjawab ya.',
-                  action: Pressable(
-                    child: FilledButton(
-                      onPressed: () => showRecurringForm(context),
-                      child: const Text('Tambah transaksi berulang'),
-                    ),
+              DuePanel(
+                child: PlanCalendar(
+                  onOpen: (r) => showArtaSheet<void>(
+                    context,
+                    (_) => _RecurringSheet(r.id),
                   ),
-                )
-              else ...[
-                PanelGroup(
-                  'Transaksi berulang',
-                  children: [
-                    for (final r in all)
-                      MoneyRow(
-                        key: ValueKey(r.id),
-                        row: r.row,
-                        icon: names.icon(r),
-                        title: names.title(r),
-                        about: '${r.rhythmLabel} · ${r.dueLabel(now)}',
-                        amount: r.signedAmount,
-                        onTap: () => showArtaSheet<void>(
-                          context,
-                          (_) => _RecurringSheet(r.id),
+                ),
+              ),
+              const BudgetSection(),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: gap,
+                children: [
+                  const GoalSection(),
+                  if (all.isEmpty)
+                    EmptyPanel(
+                      icon: Icons.event_repeat_rounded,
+                      text:
+                          'Gaji, tagihan, dan cicilan cukup ditulis sekali. Saat '
+                          'jatuh tempo ARTA bertanya, dan baru mencatat setelah '
+                          'Anda menjawab ya.',
+                      action: Pressable(
+                        child: FilledButton(
+                          onPressed: () => showRecurringForm(context),
+                          child: const Text('Tambah transaksi berulang'),
                         ),
                       ),
-                    PanelRow(
-                      leading: const IconTile(Icons.add_rounded),
-                      title: 'Tambah transaksi berulang',
-                      opensPage: false,
-                      onTap: () => showRecurringForm(context),
+                    )
+                  else ...[
+                    PanelGroup(
+                      'Transaksi berulang',
+                      children: [
+                        for (final r in all)
+                          MoneyRow(
+                            key: ValueKey(r.id),
+                            row: r.row,
+                            icon: names.icon(r),
+                            title: names.title(r),
+                            about: '${r.rhythmLabel} · ${r.dueLabel(now)}',
+                            amount: r.signedAmount,
+                            onTap: () => showArtaSheet<void>(
+                              context,
+                              (_) => _RecurringSheet(r.id),
+                            ),
+                          ),
+                        PanelRow(
+                          leading: const IconTile(Icons.add_rounded),
+                          title: 'Tambah transaksi berulang',
+                          opensPage: false,
+                          onTap: () => showRecurringForm(context),
+                        ),
+                      ],
                     ),
+                    if (ref.watch(remindersProvider) != null) const _RemindMe(),
                   ],
-                ),
-                if (ref.watch(remindersProvider) != null) const _RemindMe(),
-              ],
+                ],
+              ),
             ],
           ),
         ),

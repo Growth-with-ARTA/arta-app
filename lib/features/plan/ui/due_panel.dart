@@ -41,7 +41,7 @@ class DuePanel extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
             child: GroupLabel(
               'Menunggu konfirmasi'
-              '${due.length > _shown ? ' (${due.length})' : ''}',
+              '${due.length > _shown ? ' · ${due.length}' : ''}',
             ),
           ),
           for (final r in due.take(_shown))

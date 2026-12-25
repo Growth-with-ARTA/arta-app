@@ -249,6 +249,67 @@ void main() {
     expect(reminders.planned, isEmpty);
   });
 
+  testWidgets('the calendar shows what comes round and which goals end', (
+    tester,
+  ) async {
+    final now = DateTime.now();
+    // The rule is due today and, says the server, comes back next month.
+    final next = DateTime(now.year, now.month + 1, 15);
+    final reply = (
+      200,
+      {
+        'items': [
+          {'recurring_id': 'r', 'date': apiDate(next)},
+          {'recurring_id': 'gone', 'date': apiDate(next)},
+        ],
+      },
+    );
+    final api = _api(
+      [recurringJson('r', due: _day(0))],
+      {
+        'sync': [
+          page(
+            accounts: [walletJson('a', 'BRI')],
+            categories: [categoryJson('m', 'Tagihan')],
+            recurring: [recurringJson('r', due: _day(0))],
+            goals: [goalJson('g', 'Laptop', deadline: apiDate(next))],
+            cursor: '1',
+          ),
+        ],
+        'calendar': [
+          (200, {'items': <Object>[]}),
+          reply,
+          offline,
+        ],
+      },
+    );
+    final handle = tester.ensureSemantics();
+    await _open(tester, api);
+    expect(
+      find.bySemanticsLabel('${formatDate(now)}, hari ini, 1 rencana'),
+      findsOneWidget,
+    );
+    await tester.tap(find.byTooltip('Bulan berikutnya'));
+    await tester.pumpAndSettle();
+    expect(api.to('calendar').last.queryParameters, {
+      'from': apiDate(DateTime(now.year, now.month + 1)),
+      'to': apiDate(DateTime(now.year, now.month + 2, 0)),
+    });
+    expect(
+      find.text('Tidak ada jatuh tempo atau tenggat tujuan.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.bySemanticsLabel('${formatDate(next)}, 2 rencana'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tenggat tujuan'), findsOneWidget);
+
+    // Without a connection it says what is missing.
+    await tester.tap(find.byTooltip('Bulan berikutnya'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('hanya jatuh tempo terdekat'), findsOneWidget);
+    handle.dispose();
+  });
+
   testWidgets('fits a small phone with large text', (tester) async {
     final handle = tester.ensureSemantics();
     await _open(
@@ -259,7 +320,13 @@ void main() {
     );
     Future<void> check(String what) async {
       expect(tester.takeException(), isNull, reason: what);
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      // Seven days across 360 px cannot be 48 each; 44 is the least of iOS.
+      await expectLater(
+        tester,
+        meetsGuideline(
+          what == 'list' ? iOSTapTargetGuideline : androidTapTargetGuideline,
+        ),
+      );
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     }
 

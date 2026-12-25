@@ -101,15 +101,15 @@ Sitasi yang bisa diketuk menyusul di F5.2.
 
 Sebelum pertama kali: persetujuan di tab yang sama, dengan apa yang dikirim, kepada siapa, dan batas jawabannya. Dicabut di Akun, Privasi dan AI. Keduanya butuh koneksi. Tombol kirim berubah menjadi berhenti selama menjawab. Saat gagal, terputus, atau dihentikan: alasannya dan tombol coba lagi di bawah pertanyaannya. Saat kuota habis: jelaskan kapan bisa lagi. Pindah layar tidak menghentikan jawaban; keluar dari akun menghentikannya.
 
-Percakapan hanya ada di server. Setelah persetujuan dicabut, percakapan lama tetap bisa dibaca dan dihapus.
+Percakapan hanya ada di server. Namanya diganti lewat ikon pensil di kepala percakapan. Setelah persetujuan dicabut, percakapan lama tetap bisa dibaca, diganti namanya, dan dihapus.
 
 ## L. Insight
 
 ```text
-Wawasan → Insight periode → pilih periode → temuan, penafsiran, saran, batasan
+Wawasan → Insight → Minggu, Bulan, Tahun, atau Pilihan → pilih rentang → temuan, penafsiran, saran, batasan
 ```
 
-Hanya periode yang sudah berakhir. Setelah AI disetujui, insight periode terakhir dibuat sendiri mulai hari kedua periode berikutnya; yang lain lewat **Buat insight** (3 per hari). Di bawah setiap temuan ada angka ARTA yang dibahasnya. Bila catatannya berubah, layar mengatakannya dan menawarkan **Buat ulang insight**; isi lamanya tetap terlihat. Tanpa persetujuan, insight lama tetap bisa dibaca. Semuanya butuh koneksi, dan pindah layar tidak menghentikan pembuatan.
+Setelah AI disetujui, insight minggu, periode, dan tahun terakhir dibuat sendiri mulai hari kedua sesudah berakhir; yang lebih lama lewat **Buat insight**. Di **Pilihan**, pengguna memilih tanggal awal dan akhir sendiri, paling lama 366 hari dan paling lambat hari ini. Yang diminta sendiri dibatasi 3 per hari. Di bawah setiap temuan ada angka ARTA yang dibahasnya. Bila catatannya berubah, layar mengatakannya dan menawarkan **Buat ulang insight**; isi lamanya tetap terlihat. Tanpa persetujuan, insight lama tetap bisa dibaca. Semuanya butuh koneksi, dan pindah layar tidak menghentikan pembuatan.
 
 ## Keluar
 

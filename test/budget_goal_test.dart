@@ -502,7 +502,13 @@ void main() {
     );
     Future<void> check(String what) async {
       expect(tester.takeException(), isNull, reason: what);
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      // Seven days across 360 px cannot be 48 each; 44 is the least of iOS.
+      await expectLater(
+        tester,
+        meetsGuideline(
+          what == 'list' ? iOSTapTargetGuideline : androidTapTargetGuideline,
+        ),
+      );
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     }
 

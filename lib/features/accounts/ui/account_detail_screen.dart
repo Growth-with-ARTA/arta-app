@@ -69,99 +69,110 @@ class AccountDetailScreen extends ConsumerWidget {
               row: account.row,
               facts: (row) => Account(row).facts,
             ),
-          Panel(
-            child: Column(
-              spacing: 6,
-              children: [
-                GroupLabel(account.isDebt ? 'Sisa utang' : 'Saldo'),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    formatRupiah(
-                      account.isDebt ? -account.balance : account.balance,
+          PanelColumns(
+            children: [
+              Panel(
+                child: Column(
+                  spacing: 6,
+                  children: [
+                    GroupLabel(account.isDebt ? 'Sisa utang' : 'Saldo'),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        formatRupiah(
+                          account.isDebt ? -account.balance : account.balance,
+                        ),
+                        style: text.displaySmall,
+                      ),
                     ),
-                    style: text.displaySmall,
-                  ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          InfoChip(icon: account.icon, label: account.about),
+                          if (account.archived)
+                            const InfoChip(
+                              icon: Icons.inventory_2_rounded,
+                              label: 'Diarsipkan',
+                            ),
+                          if (account.row.mark == SyncMark.waiting)
+                            InfoChip(
+                              icon: markIcon(SyncMark.waiting),
+                              label: markLabel(SyncMark.waiting)!,
+                            ),
+                          if (uncounted > 0)
+                            InfoChip(
+                              icon: markIcon(SyncMark.waiting),
+                              label: '$uncounted catatan belum dihitung',
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                Padding(
-                  padding: const EdgeInsets.only(top: 10),
-                  child: Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      InfoChip(icon: account.icon, label: account.about),
-                      if (account.archived)
-                        const InfoChip(
-                          icon: Icons.inventory_2_rounded,
-                          label: 'Diarsipkan',
-                        ),
-                      if (account.row.mark == SyncMark.waiting)
-                        InfoChip(
-                          icon: markIcon(SyncMark.waiting),
-                          label: markLabel(SyncMark.waiting)!,
-                        ),
-                      if (uncounted > 0)
-                        InfoChip(
-                          icon: markIcon(SyncMark.waiting),
-                          label: '$uncounted catatan belum dihitung',
-                        ),
-                    ],
-                  ),
+              ),
+              Panel(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 10,
                 ),
-              ],
-            ),
-          ),
-          Panel(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (label, value) in account.facts)
-                  if (label != 'Nama' && label != 'Diarsipkan')
-                    FactRow(label, value),
-                FactRow(
-                  'Terakhir dicocokkan',
-                  account.reconciledAt == null
-                      ? 'Belum pernah'
-                      : formatDate(account.reconciledAt!),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (label, value) in account.facts)
+                      if (label != 'Nama' && label != 'Diarsipkan')
+                        FactRow(label, value),
+                    FactRow(
+                      'Terakhir dicocokkan',
+                      account.reconciledAt == null
+                          ? 'Belum pernah'
+                          : formatDate(account.reconciledAt!),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-          Pressable(
-            child: FilledButton(
-              // A problem has a white button of its own.
-              style: account.row.hasProblem ? quietButton : null,
-              onPressed: () => showReconcile(context, account),
-              child: const Text('Cocokkan saldo'),
-            ),
-          ),
-          Pressable(
-            child: FilledButton(
-              style: quietButton,
-              onPressed: () {
-                ref
-                    .read(transactionFilterProvider.notifier)
-                    .set(TransactionFilter(accountId: id));
-                context.go('/transaksi');
-              },
-              child: const Text('Lihat transaksi'),
-            ),
-          ),
-          Pressable(
-            child: FilledButton(
-              style: quietButton,
-              onPressed: () => showAccountForm(context, account),
-              child: const Text('Ubah'),
-            ),
-          ),
-          Pressable(
-            child: FilledButton(
-              style: quietButton,
-              onPressed: () => _archive(context, ref, account),
-              child: Text(account.archived ? 'Pakai lagi' : 'Arsipkan'),
-            ),
+          PanelColumns(
+            children: [
+              Pressable(
+                child: FilledButton(
+                  // A problem has a white button of its own.
+                  style: account.row.hasProblem ? quietButton : null,
+                  onPressed: () => showReconcile(context, account),
+                  child: const Text('Cocokkan saldo'),
+                ),
+              ),
+              Pressable(
+                child: FilledButton(
+                  style: quietButton,
+                  onPressed: () {
+                    ref
+                        .read(transactionFilterProvider.notifier)
+                        .set(TransactionFilter(accountId: id));
+                    context.go('/transaksi');
+                  },
+                  child: const Text('Lihat transaksi'),
+                ),
+              ),
+              Pressable(
+                child: FilledButton(
+                  style: quietButton,
+                  onPressed: () => showAccountForm(context, account),
+                  child: const Text('Ubah'),
+                ),
+              ),
+              Pressable(
+                child: FilledButton(
+                  style: quietButton,
+                  onPressed: () => _archive(context, ref, account),
+                  child: Text(account.archived ? 'Pakai lagi' : 'Arsipkan'),
+                ),
+              ),
+            ],
           ),
           if (!account.archived)
             Padding(

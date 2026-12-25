@@ -283,7 +283,7 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
 
     final feeField = MoneyField(
       controller: _fee,
-      label: '${names.feeLabel(_isTransfer ? _toAccountId : null)} (opsional)',
+      label: '${names.feeLabel(_isTransfer ? _toAccountId : null)}, opsional',
       onChanged: (_) => setState(() {}),
       validator: (_) => _draft.feeError,
     );
@@ -460,8 +460,8 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
                   controller: _merchant,
                   decoration: InputDecoration(
                     labelText: _type == TransactionType.income
-                        ? 'Dari siapa (opsional)'
-                        : 'Tempat (opsional)',
+                        ? 'Dari siapa, opsional'
+                        : 'Tempat, opsional',
                   ),
                   textCapitalization: TextCapitalization.words,
                   textInputAction: TextInputAction.next,
@@ -470,7 +470,7 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
               TextFormField(
                 controller: _note,
                 decoration: const InputDecoration(
-                  labelText: 'Catatan (opsional)',
+                  labelText: 'Catatan, opsional',
                 ),
                 textCapitalization: TextCapitalization.sentences,
                 inputFormatters: [LengthLimitingTextInputFormatter(500)],

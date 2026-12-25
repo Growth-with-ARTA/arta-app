@@ -575,7 +575,9 @@ class FakeApi implements HttpClientAdapter {
           if (name == 'ladder') ladderReply(),
           if (name == 'allocation') allocationReply(),
           if (name == 'compounding') compoundingReply(),
-          if (name == 'conversations' || name == 'insights')
+          if (name == 'conversations' ||
+              name == 'insights' ||
+              name == 'calendar')
             (200, {'items': <Object>[]}),
         ];
     final (status, json) = queue.length > 1 ? queue.removeAt(0) : queue.first;

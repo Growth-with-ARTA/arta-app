@@ -13,13 +13,14 @@ import '../../../core/sync/sync_view_model.dart';
 import '../../../shared/display.dart';
 import '../../../shared/mark.dart';
 import '../../../shared/motion.dart';
+import '../../../shared/page.dart';
 import '../../../shared/surfaces.dart';
 import '../../../shared/sync_widgets.dart';
 import '../../../shared/theme.dart';
 import '../../overview/data/overview.dart';
 import '../../overview/state/overview_view_model.dart';
 
-/// Who, when, how much and how current, on one card that can be tilted.
+/// Who, when, how much and how current, on one thick card.
 class HomeCard extends ConsumerWidget {
   const HomeCard({
     super.key,
@@ -42,7 +43,7 @@ class HomeCard extends ConsumerWidget {
     final overview = ref.watch(overviewProvider);
     final sync = ref.watch(syncProvider);
     final phase = ref.watch(listPhaseProvider(RowType.account));
-    return _TiltingCard(
+    return _Card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -98,9 +99,8 @@ class _Money extends StatelessWidget {
   final int uncounted;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 28, bottom: 4),
-    child: Column(
+  Widget build(BuildContext context) {
+    final total = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const GroupLabel('Total uang'),
@@ -115,31 +115,52 @@ class _Money extends StatelessWidget {
                 ?.copyWith(fontSize: 36),
           ),
         ),
-        if (overview.totalDebt > 0)
-          Padding(
-            padding: const EdgeInsets.only(top: 18),
-            child: Row(
+      ],
+    );
+    final rest = [
+      if (overview.totalDebt > 0) ...[
+        _Half('Total utang', overview.totalDebt),
+        _Half('Posisi bersih', overview.net),
+      ],
+    ];
+    return Padding(
+      padding: const EdgeInsets.only(top: 28, bottom: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // All three in one line where the card is wide.
+          if (hasTwoPanes(context))
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
               spacing: gap,
               children: [
-                _Half('Total utang', overview.totalDebt),
-                _Half('Posisi bersih', overview.net),
+                Expanded(child: total),
+                ...rest,
               ],
-            ),
-          ),
-        if (uncounted > 0)
-          Padding(
-            padding: const EdgeInsets.only(top: 14),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: InfoChip(
-                icon: markIcon(SyncMark.waiting),
-                label: '$uncounted perubahan belum dihitung',
+            )
+          else ...[
+            total,
+            if (rest.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 18),
+                child: Row(spacing: gap, children: rest),
+              ),
+          ],
+          if (uncounted > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: 14),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: InfoChip(
+                  icon: markIcon(SyncMark.waiting),
+                  label: '$uncounted perubahan belum dihitung',
+                ),
               ),
             ),
-          ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 /// One of two equal halves below the total.
@@ -203,102 +224,40 @@ class _MoneySkeleton extends StatelessWidget {
   );
 }
 
-/// A thick card of dark glass, pressed with the mountain of the mark. It leans
-/// towards the pointer or the finger and comes back by itself, and it never
-/// takes a tap or a scroll away from what is on it.
-class _TiltingCard extends StatefulWidget {
-  const _TiltingCard({required this.child});
+/// A thick card of dark glass, pressed with the mountain of the mark. It lies
+/// still.
+class _Card extends StatelessWidget {
+  const _Card({required this.child});
 
   final Widget child;
 
-  /// How far it leans at its edges.
-  static const _angle = 7 * pi / 180;
   static const thickness = 8.0;
 
   @override
-  State<_TiltingCard> createState() => _TiltingCardState();
-}
-
-class _TiltingCardState extends State<_TiltingCard> {
-  /// Where it is touched, from -1 to 1 on both axes; null when it is not.
-  Offset? _at;
-  bool _moved = false;
-
-  void _lean(PointerEvent event) {
-    final size = context.size;
-    if (size == null || MediaQuery.disableAnimationsOf(context)) return;
-    final p = event.localPosition;
-    setState(() {
-      _moved = true;
-      _at = Offset(
-        (p.dx / size.width * 2 - 1).clamp(-1, 1),
-        (p.dy / size.height * 2 - 1).clamp(-1, 1),
-      );
-    });
-  }
-
-  void _rest(PointerEvent _) {
-    if (_at != null) setState(() => _at = null);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final face = RepaintBoundary(
-      child: Material(
-        type: MaterialType.transparency,
-        child: Padding(padding: const EdgeInsets.all(22), child: widget.child),
-      ),
-    );
-    return Listener(
-      onPointerDown: _lean,
-      onPointerMove: _lean,
-      onPointerUp: _rest,
-      onPointerCancel: _rest,
-      child: MouseRegion(
-        opaque: false,
-        onHover: _lean,
-        onExit: _rest,
-        child: TweenAnimationBuilder<Offset>(
-          // Lies down from a steep angle when the screen opens.
-          tween: Tween(begin: const Offset(-1.6, 2.6), end: _at ?? Offset.zero),
-          duration: motion(context, _at != null ? 160 : (_moved ? 620 : 1100)),
-          curve: Curves.easeOutCubic,
-          builder: (context, lean, face) => Transform(
-            alignment: Alignment.center,
-            transform: Matrix4.identity()
-              ..setEntry(3, 2, 0.0011)
-              ..rotateX(-lean.dy * _TiltingCard._angle)
-              ..rotateY(lean.dx * _TiltingCard._angle),
-            child: CustomPaint(painter: _CardPainter(lean), child: face),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: _TiltingCard.thickness),
-            child: face,
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => CustomPaint(
+    painter: const _CardPainter(),
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(22, 22, 22, 22 + thickness),
+      child: Material(type: MaterialType.transparency, child: child),
+    ),
+  );
 }
 
 class _CardPainter extends CustomPainter {
-  const _CardPainter(this.lean);
-
-  final Offset lean;
+  const _CardPainter();
 
   static const _corner = BorderRadius.all(Radius.circular(30));
 
   @override
   void paint(Canvas canvas, Size size) {
-    const thickness = _TiltingCard.thickness;
+    const thickness = _Card.thickness;
     final face = Offset.zero & Size(size.width, size.height - thickness);
     final shape = _corner.toRSuperellipse(face);
 
-    // The side of the card, more of it where the card leans away.
-    final side = Offset(-lean.dx * 5, thickness - lean.dy * 3);
+    // The side of the card.
     for (var step = 4; step >= 1; step--) {
       canvas.drawRSuperellipse(
-        shape.shift(side * (step / 4)),
+        shape.shift(Offset(0, thickness * step / 4)),
         Paint()
           ..color = Color.lerp(
             const Color(0xFF4A4A4F),
@@ -321,14 +280,10 @@ class _CardPainter extends CustomPainter {
 
     canvas.save();
     canvas.clipRSuperellipse(shape);
-    // Pressed into the card: a dark edge above, a bright one below. It lies
-    // deeper than the text, so it moves a little less.
+    // Pressed into the card: a dark edge above, a bright one below.
     final width = min(face.width * 0.62, 260.0);
     canvas.save();
-    canvas.translate(
-      face.right - width * 0.82 - lean.dx * 5,
-      face.center.dy - width * 0.52 - lean.dy * 5,
-    );
+    canvas.translate(face.right - width * 0.82, face.center.dy - width * 0.52);
     canvas.scale(width / 100);
     for (final (part, light) in [(markLeft, 0.050), (markRight, 0.026)]) {
       canvas.drawPath(
@@ -342,14 +297,13 @@ class _CardPainter extends CustomPainter {
       );
     }
     canvas.restore();
-    // The light glides over it against the lean.
-    final glide = -lean.dx * 0.5 - lean.dy * 0.25;
+    // The light that falls across it.
     canvas.drawRect(
       face,
       Paint()
         ..shader = LinearGradient(
-          begin: Alignment(-1 + glide, -1),
-          end: Alignment(1 + glide, 1),
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
           colors: [
             for (final light in const [0.0, 0.0, 0.075, 0.0, 0.0])
               Colors.white.withValues(alpha: light),
@@ -365,8 +319,8 @@ class _CardPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1
         ..shader = LinearGradient(
-          begin: Alignment(-1 - lean.dx * 0.4, -1),
-          end: Alignment(1 - lean.dx * 0.4, 1),
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
           colors: [
             for (final light in const [0.55, 0.16, 0.08, 0.26])
               Colors.white.withValues(alpha: light),
@@ -377,5 +331,5 @@ class _CardPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_CardPainter oldDelegate) => oldDelegate.lean != lean;
+  bool shouldRepaint(_CardPainter oldDelegate) => false;
 }

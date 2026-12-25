@@ -78,11 +78,11 @@ void main() {
 
     expect(find.text('Rp2.502.500 · 50%'), findsOneWidget);
     expect(
-      find.text('Sama dengan pembanding 50% (Rp2.500.000)'),
+      find.text('Sama dengan pembanding 50%, Rp2.500.000'),
       findsOneWidget,
     );
-    expect(find.text('Di atas pembanding 30% (Rp1.500.000)'), findsOneWidget);
-    expect(find.text('Di bawah pembanding 20% (Rp1.000.000)'), findsOneWidget);
+    expect(find.text('Di atas pembanding 30%, Rp1.500.000'), findsOneWidget);
+    expect(find.text('Di bawah pembanding 20%, Rp1.000.000'), findsOneWidget);
     expect(find.text('−Rp250.000 · −5%'), findsOneWidget);
     expect(find.textContaining('Simpanan terpakai'), findsOneWidget);
     expect(find.text('Periode lalu Rp2.050.000 · 41%'), findsOneWidget);
@@ -92,7 +92,7 @@ void main() {
     );
 
     for (final read in [
-      'Keinginan, Rp1.900.000 · 38%, Di atas pembanding 30% (Rp1.500.000), '
+      'Keinginan, Rp1.900.000 · 38%, Di atas pembanding 30%, Rp1.500.000, '
           'Periode lalu Rp1.500.000 · 30%',
       'Makan & Minum, Rp900.000, 18% dari pemasukan, Periode lalu Rp550.000',
     ]) {

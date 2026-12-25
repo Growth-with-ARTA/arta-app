@@ -230,6 +230,7 @@ class PanelRow extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.opensPage = true,
+    this.selected = false,
   });
 
   final Widget leading;
@@ -246,10 +247,13 @@ class PanelRow extends StatelessWidget {
   /// False for a row that acts at once, so it promises no next page.
   final bool opensPage;
 
+  /// Open beside the list.
+  final bool selected;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return InkWell(
+    final line = InkWell(
       onTap: onTap,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 64),
@@ -292,6 +296,14 @@ class PanelRow extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+    if (!selected) return line;
+    return Semantics(
+      selected: true,
+      child: ColoredBox(
+        color: Colors.white.withValues(alpha: 0.10),
+        child: line,
       ),
     );
   }

@@ -124,21 +124,26 @@ class _CompoundingScreenState extends ConsumerState<CompoundingScreen> {
         'Simulasi, bukan jaminan',
       ),
       children: [
-        if (shown != null) ...[
-          _fields(context),
-          KeyedSubtree(
-            key: _result,
-            child: shown.rows.last.value == 0
-                ? const EmptyPanel(
-                    icon: Icons.show_chart_rounded,
-                    text:
-                        'Isi setoran awal atau setoran per bulan, lalu hitung '
-                        'untuk melihat pertumbuhannya.',
-                  )
-                : _Result(shown),
-          ),
-          if (shown.rows.last.value > 0) _Years(shown),
-        ] else if (simulation.isLoading)
+        if (shown != null)
+          PanelColumns(
+            two: [0, 1, if (shown.rows.last.value > 0) 0],
+            children: [
+              _fields(context),
+              KeyedSubtree(
+                key: _result,
+                child: shown.rows.last.value == 0
+                    ? const EmptyPanel(
+                        icon: Icons.show_chart_rounded,
+                        text:
+                            'Isi setoran awal atau setoran per bulan, lalu hitung '
+                            'untuk melihat pertumbuhannya.',
+                      )
+                    : _Result(shown),
+              ),
+              if (shown.rows.last.value > 0) _Years(shown),
+            ],
+          )
+        else if (simulation.isLoading)
           const _Skeleton()
         else
           ErrorPanel(
@@ -214,7 +219,7 @@ class _CompoundingScreenState extends ConsumerState<CompoundingScreen> {
               ),
             _NumberField(
               controller: _inflation,
-              label: 'Inflasi (opsional)',
+              label: 'Inflasi, opsional',
               suffix: '%/tahun',
               error: error?.fields['inflation_percent'],
               validator: (text) => text.isNotEmpty && _decimal(text) == null

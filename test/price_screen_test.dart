@@ -82,7 +82,7 @@ void main() {
     for (final line in [
       'Emas',
       'Rp2.100.000',
-      'Naik Rp100.000 (5%) dalam 31 hari',
+      'Naik Rp100.000 atau 5% dalam 31 hari',
       'Rp1.900.000',
     ]) {
       expect(find.text(line), findsWidgets, reason: line);
@@ -109,7 +109,7 @@ void main() {
     expect(find.byType(LineChart), findsOneWidget);
     expect(find.textContaining('dalam 31 hari'), findsOneWidget);
     await tester.pumpAndSettle();
-    expect(find.text('Turun Rp5.000 (0,25%) dalam 24 jam'), findsOneWidget);
+    expect(find.text('Turun Rp5.000 atau 0,25% dalam 24 jam'), findsOneWidget);
 
     await tester.tap(find.text('5 tahun'));
     await tester.pumpAndSettle();

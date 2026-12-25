@@ -31,7 +31,7 @@ const _sections = [
         'periode. Catatan dan ringkasan itu juga dikirim tanpa menunggu Anda '
         'bertanya, untuk dibuatkan indeks pencarian yang disimpan di server '
         'ARTA dan dihapus bila persetujuan dicabut. Setelah satu '
-        'periode berakhir, total serta nama dan angka kategorinya juga dikirim tanpa menunggu Anda, '
+        'minggu, periode, atau tahun berakhir, total serta nama dan angka kategorinya juga dikirim tanpa menunggu Anda, '
         'untuk ditulis menjadi insight. Penerimanya OpenRouter dan penyedia model bahasa yang '
         'dipilihnya, bisa di luar Indonesia. ARTA meminta hanya penyedia yang '
         'tidak menyimpan isinya dan tidak memakainya untuk melatih model. '
@@ -93,22 +93,24 @@ class PrivacyScreen extends StatelessWidget {
         title: 'Kebijakan privasi',
         onBack: () => context.canPop() ? context.pop() : context.go('/'),
         children: [
-          Panel(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 24,
-              children: [
-                for (final (title, body) in _sections) _Section(title, body),
-                const _Section(
+          PanelColumns(
+            children: [
+              for (final (title, body) in [
+                ..._sections,
+                (
                   'Hubungi ARTA',
                   '${AppConfig.contactEmail}\n${AppConfig.contactPlace}',
                 ),
-                Text(
-                  'Terakhir diperbarui 24 Desember 2026',
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: artaColors.onSurfaceVariant),
-                ),
-              ],
+              ])
+                Panel(child: _Section(title, body)),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+            child: Text(
+              'Terakhir diperbarui 25 Desember 2026',
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: artaColors.onSurfaceVariant),
             ),
           ),
         ],

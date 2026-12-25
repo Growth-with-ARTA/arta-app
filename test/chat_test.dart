@@ -239,6 +239,84 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('gives a conversation another name', (tester) async {
+    final api = _api({
+      'GET conversations': [
+        _list,
+        _items([
+          {
+            'id': 'c1',
+            'title': 'Makan Desember',
+            'updated_at': '2026-12-24T03:00:00Z',
+          },
+        ]),
+      ],
+      'GET messages': [
+        _items([_message('q1', 'user', _question), _answer]),
+      ],
+      'PATCH c1': [
+        offline,
+        (200, {'id': 'c1'}),
+      ],
+    });
+    await _open(tester, api, path: '/tanya/c1');
+    await tester.tap(find.byTooltip('Ganti nama percakapan'));
+    await tester.pumpAndSettle();
+    final name = find.widgetWithText(TextField, 'Nama percakapan');
+    await tester.enterText(name, '  ');
+    await tester.tap(find.text('Simpan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tulis nama percakapannya.'), findsOneWidget);
+    await tester.enterText(name, ' Makan Desember ');
+    await tester.tap(find.text('Simpan'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Tidak bisa tersambung'), findsOneWidget);
+    await tester.tap(find.text('Simpan'));
+    await tester.pumpAndSettle();
+    expect(api.to('c1').last.data, {'title': 'Makan Desember'});
+    expect(find.text('Makan Desember'), findsOneWidget);
+    // The question itself stays what it was.
+    expect(find.text(_question), findsOneWidget);
+  });
+
+  testWidgets('a wide screen keeps the conversations beside the open one', (
+    tester,
+  ) async {
+    final api = _api({
+      'GET conversations': [_list],
+      'GET messages': [
+        _items([_message('q1', 'user', _question), _answer]),
+      ],
+    });
+    await _open(tester, api, size: const Size(1917, 950));
+    expect(find.text('Percakapan baru'), findsOneWidget);
+    await tester.tap(find.text(_question));
+    await tester.pumpAndSettle();
+    expect(find.text('Rp18.000 untuk makan ☕.'), findsOneWidget);
+    expect(find.text('Percakapan baru'), findsOneWidget);
+    // The question stands at the right edge of the screen.
+    final bubble = tester.getRect(find.text(_question).last);
+    expect(bubble.right, greaterThan(1850));
+  });
+
+  testWidgets('a new conversation joins the list beside it', (tester) async {
+    final answer = _Answer();
+    final api = _api({
+      'conversations': [_items([]), _list],
+      'POST messages': [answer.reply],
+    });
+    await _open(tester, api, size: const Size(1000, 900));
+    expect(tester.takeException(), isNull);
+    expect(find.text(_question), findsNothing);
+    await _ask(tester, _question);
+    answer.done();
+    await tester.pumpAndSettle();
+    await _wait(tester);
+    expect(tester.takeException(), isNull);
+    // The question itself, the title above it, and the row in the list.
+    expect(find.text(_question), findsNWidgets(3));
+  });
+
   testWidgets('asks again after renewing an expired session', (tester) async {
     final answer = _Answer();
     final api = _api({

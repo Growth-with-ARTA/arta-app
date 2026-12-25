@@ -36,16 +36,8 @@ class CategoriesScreen extends ConsumerWidget {
       children: [
         WhenReady(
           type: RowType.category,
-          builder: (context) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: gap,
-            children: [
-              if (all.isEmpty)
-                const EmptyPanel(
-                  icon: Icons.category_rounded,
-                  text: 'Kategori mengelompokkan pengeluaran dan pemasukan.',
-                ),
-              add,
+          builder: (context) {
+            final groups = [
               for (final (label, items) in [
                 for (final bucket in Bucket.values)
                   (
@@ -59,8 +51,28 @@ class CategoriesScreen extends ConsumerWidget {
                 ('Arsip', where((c) => c.archived)),
               ])
                 if (items.isNotEmpty) _Group(label, items),
-            ],
-          ),
+            ];
+            return PanelColumns(
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: gap,
+                  children: [
+                    if (all.isEmpty)
+                      const EmptyPanel(
+                        icon: Icons.category_rounded,
+                        text:
+                            'Kategori mengelompokkan pengeluaran dan '
+                            'pemasukan.',
+                      ),
+                    add,
+                    ...groups.take(1),
+                  ],
+                ),
+                ...groups.skip(1),
+              ],
+            );
+          },
         ),
       ],
     );

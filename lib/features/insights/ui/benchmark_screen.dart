@@ -78,15 +78,18 @@ class BenchmarkScreen extends ConsumerWidget {
               ),
             ),
           )
-        else ...[
-          _Comparison(benchmark),
-          for (final bucket in Bucket.values)
-            if (benchmark.pieces.any((p) => p.bucket == bucket))
-              _Pieces(bucket, [
-                for (final p in benchmark.pieces)
-                  if (p.bucket == bucket) p,
-              ]),
-        ],
+        else
+          PanelColumns(
+            children: [
+              _Comparison(benchmark),
+              for (final bucket in Bucket.values)
+                if (benchmark.pieces.any((p) => p.bucket == bucket))
+                  _Pieces(bucket, [
+                    for (final p in benchmark.pieces)
+                      if (p.bucket == bucket) p,
+                  ]),
+            ],
+          ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
           child: Text(
@@ -201,7 +204,7 @@ class _Part extends StatelessWidget {
           < 0 => 'Di bawah',
           0 => 'Sama dengan',
           _ => 'Di atas',
-        }} pembanding ${target.percent}% (${formatRupiah(target.amount)})',
+        }} pembanding ${target.percent}%, ${formatRupiah(target.amount)}',
       if (previous case final previous?) 'Periode lalu ${_figures(previous)}',
     ];
     return ReadAs(

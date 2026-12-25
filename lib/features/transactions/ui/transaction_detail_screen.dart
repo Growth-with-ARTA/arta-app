@@ -69,70 +69,82 @@ class TransactionDetailScreen extends ConsumerWidget {
               row: transaction.row,
               facts: (row) => names.facts(Transaction(row)),
             ),
-          Panel(
-            child: Column(
-              spacing: 6,
-              children: [
-                GroupLabel(transaction.type.label),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
+          PanelColumns(
+            children: [
+              Panel(
+                child: Column(
+                  spacing: 6,
+                  children: [
+                    GroupLabel(transaction.type.label),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        transaction.signedAmount,
+                        style: text.displaySmall?.copyWith(
+                          color: transaction.type == TransactionType.income
+                              ? artaColors.tertiary
+                              : null,
+                        ),
+                      ),
+                    ),
+                    if (transaction.row.mark == SyncMark.waiting)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: InfoChip(
+                          icon: markIcon(SyncMark.waiting),
+                          label: markLabel(SyncMark.waiting)!,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Panel(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 10,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // The amount is in the card above.
+                    for (final (label, value)
+                        in names.facts(transaction).skip(1))
+                      FactRow(label, value),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          PanelColumns(
+            children: [
+              if (transaction.type == TransactionType.adjustment)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: Text(
-                    transaction.signedAmount,
-                    style: text.displaySmall?.copyWith(
-                      color: transaction.type == TransactionType.income
-                          ? artaColors.tertiary
-                          : null,
+                    'Selisih saat saldo dicocokkan. Ingat rinciannya? Hapus '
+                    'penyesuaian ini, catat transaksinya, lalu cocokkan lagi.',
+                    style: text.bodySmall?.copyWith(
+                      color: artaColors.onSurfaceVariant,
                     ),
                   ),
-                ),
-                if (transaction.row.mark == SyncMark.waiting)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 10),
-                    child: InfoChip(
-                      icon: markIcon(SyncMark.waiting),
-                      label: markLabel(SyncMark.waiting)!,
-                    ),
+                )
+              else
+                Pressable(
+                  child: FilledButton(
+                    // A problem has a white button of its own.
+                    style: transaction.row.hasProblem ? quietButton : null,
+                    onPressed: () => showRecordForm(context, edit: transaction),
+                    child: const Text('Ubah'),
                   ),
-              ],
-            ),
-          ),
-          Panel(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // The amount is in the card above.
-                for (final (label, value) in names.facts(transaction).skip(1))
-                  FactRow(label, value),
-              ],
-            ),
-          ),
-          if (transaction.type == TransactionType.adjustment)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Text(
-                'Selisih saat saldo dicocokkan. Ingat rinciannya? Hapus '
-                'penyesuaian ini, catat transaksinya, lalu cocokkan lagi.',
-                style: text.bodySmall?.copyWith(
-                  color: artaColors.onSurfaceVariant,
+                ),
+              Pressable(
+                child: FilledButton(
+                  style: quietButton,
+                  onPressed: () => _delete(context, ref, transaction),
+                  child: const Text('Hapus'),
                 ),
               ),
-            )
-          else
-            Pressable(
-              child: FilledButton(
-                // A problem has a white button of its own.
-                style: transaction.row.hasProblem ? quietButton : null,
-                onPressed: () => showRecordForm(context, edit: transaction),
-                child: const Text('Ubah'),
-              ),
-            ),
-          Pressable(
-            child: FilledButton(
-              style: quietButton,
-              onPressed: () => _delete(context, ref, transaction),
-              child: const Text('Hapus'),
-            ),
+            ],
           ),
         ],
       ],

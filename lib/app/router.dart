@@ -172,28 +172,50 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'simulator',
                     builder: (_, _) => const CompoundingScreen(),
                   ),
-                  GoRoute(
-                    path: 'insight',
-                    builder: (_, _) => const PeriodInsightsScreen(),
+                  ShellRoute(
+                    builder: (_, state, child) => PeriodInsightsLayout(
+                      selected: state.pathParameters['range'],
+                      child: child,
+                    ),
                     routes: [
                       GoRoute(
-                        path: ':period',
-                        builder: (_, state) => PeriodInsightScreen(
-                          state.pathParameters['period']!,
-                        ),
+                        path: 'insight',
+                        builder: (_, _) => const PeriodInsightsScreen(),
+                        routes: [
+                          GoRoute(
+                            path: ':range',
+                            builder: (_, state) {
+                              final range = state.pathParameters['range']!;
+                              return PeriodInsightScreen(
+                                range,
+                                key: ValueKey(range),
+                              );
+                            },
+                          ),
+                        ],
                       ),
                     ],
                   ),
                 ],
               ),
-              GoRoute(
-                path: 'tanya',
-                builder: (_, _) => const ChatScreen(),
+              ShellRoute(
+                builder: (_, state, child) => ChatLayout(
+                  selectedId: state.pathParameters['id'],
+                  child: child,
+                ),
                 routes: [
                   GoRoute(
-                    path: ':id',
-                    builder: (_, state) =>
-                        ConversationScreen(state.pathParameters['id']!),
+                    path: 'tanya',
+                    builder: (_, _) => const ChatScreen(),
+                    routes: [
+                      GoRoute(
+                        path: ':id',
+                        builder: (_, state) {
+                          final id = state.pathParameters['id']!;
+                          return ConversationScreen(id, key: ValueKey(id));
+                        },
+                      ),
+                    ],
                   ),
                 ],
               ),

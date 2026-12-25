@@ -31,25 +31,29 @@ class DevicesScreen extends ConsumerWidget {
                 : 'Terjadi kesalahan. Coba lagi.',
             onRetry: () => ref.invalidate(devicesProvider),
           )
-        else if (devices.value case final items?) ...[
-          Panel(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Column(
-              children: [for (final item in items) _DeviceRow(item)],
-            ),
-          ),
-          Panel(
-            child: Text(
-              items.length == 1
-                  ? 'Anda hanya masuk di perangkat ini.'
-                  : 'Ada yang tidak Anda kenali? Keluarkan perangkat itu, lalu '
-                        'ganti password: keluar dari ARTA dan pilih Lupa '
-                        'password di layar masuk.',
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(color: artaColors.onSurfaceVariant),
-            ),
-          ),
-        ] else
+        else if (devices.value case final items?)
+          PanelColumns(
+            children: [
+              Panel(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Column(
+                  children: [for (final item in items) _DeviceRow(item)],
+                ),
+              ),
+              Panel(
+                child: Text(
+                  items.length == 1
+                      ? 'Anda hanya masuk di perangkat ini.'
+                      : 'Ada yang tidak Anda kenali? Keluarkan perangkat itu, lalu '
+                            'ganti password: keluar dari ARTA dan pilih Lupa '
+                            'password di layar masuk.',
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: artaColors.onSurfaceVariant),
+                ),
+              ),
+            ],
+          )
+        else
           const _Loading(),
       ],
     );

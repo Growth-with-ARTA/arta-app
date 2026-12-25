@@ -66,16 +66,19 @@ class LadderScreen extends ConsumerWidget {
                   onRetry: () =>
                       unawaited(ref.read(syncProvider.notifier).sync()),
                 )
-        else ...[
-          _Current(ladder),
-          PanelGroup(
-            'Semua tangga',
+        else
+          PanelColumns(
             children: [
-              for (final step in ladder.steps)
-                _StepRow(step, ladder, key: ValueKey(step.kind)),
+              _Current(ladder),
+              PanelGroup(
+                'Semua tangga',
+                children: [
+                  for (final step in ladder.steps)
+                    _StepRow(step, ladder, key: ValueKey(step.kind)),
+                ],
+              ),
             ],
           ),
-        ],
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
           child: Text(

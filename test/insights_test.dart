@@ -163,7 +163,7 @@ void main() {
     await tester.tap(find.text('Profil dan periode'));
     await tester.pumpAndSettle();
     expect(find.text('28 Feb 1998'), findsOneWidget);
-    await tester.tap(find.text('Pria (Mas)'));
+    await tester.tap(find.text('Pria'));
     await tester.tap(find.byTooltip('Hapus tanggal'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Simpan'));

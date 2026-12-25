@@ -63,7 +63,7 @@ FakeApi _api(Map<String, List<Reply>> replies, {bool agreed = true}) {
 Future<void> _open(
   WidgetTester tester,
   FakeApi api, {
-  String path = '/wawasan/insight/2026-11-01',
+  String path = '/wawasan/insight/month_2026-11-01_2026-11-30',
   double textScale = 1,
 }) async {
   tester.view.devicePixelRatio = 1;
@@ -89,7 +89,7 @@ void main() {
     });
     await _open(tester, api, path: '/wawasan');
     expect(find.text('Segera hadir'), findsNothing);
-    await tester.tap(find.text('Insight periode'));
+    await tester.tap(find.text('Insight'));
     await tester.pumpAndSettle();
     expect(find.text('Belum ada insight'), findsNWidgets(2));
     await tester.tap(find.text('1 Nov 2026 – 30 Nov 2026'));
@@ -98,7 +98,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final sent = api.to('insights').last;
-    expect(sent.data, {'period_start': '2026-11-01'});
+    expect(sent.data, {'kind': 'month', 'period_start': '2026-11-01'});
     expect(sent.receiveTimeout, greaterThan(const Duration(seconds: 90)));
     for (final line in [
       _finding,
@@ -168,7 +168,7 @@ void main() {
     expect(find.textContaining('Tidak bisa tersambung'), findsOneWidget);
     await tester.tap(find.text('Coba lagi'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Belum ada periode'), findsOneWidget);
+    expect(find.textContaining('Belum ada bulan'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
 
     await _open(
@@ -181,8 +181,109 @@ void main() {
     expect(find.textContaining('Tidak ada catatan'), findsOneWidget);
   });
 
+  testWidgets('each kind has its own list', (tester) async {
+    final api = _api({
+      'insights?kind=month': [_list()],
+      'insights?kind=week': [
+        (
+          200,
+          {
+            'items': [
+              {
+                'period': {'start': '2026-11-02', 'end': '2026-11-08'},
+                'insight': _insight(text: 'Minggu ini tenang.'),
+              },
+            ],
+          },
+        ),
+      ],
+    });
+    await _open(tester, api, path: '/wawasan/insight');
+    await tester.tap(find.text('Minggu'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 Nov 2026 – 30 Nov 2026'), findsNothing);
+    await tester.tap(find.text('2 Nov 2026 – 8 Nov 2026'));
+    await tester.pumpAndSettle();
+    expect(find.text('Minggu ini tenang.'), findsOneWidget);
+  });
+
+  testWidgets('chosen days get an insight, which joins the list', (
+    tester,
+  ) async {
+    final api = _api({
+      'POST insights': [
+        (
+          422,
+          {
+            'error': {
+              'code': 'invalid_fields',
+              'message': 'Periksa lagi isiannya.',
+              'fields': {'period_start': 'Belum ada catatan di rentang ini.'},
+            },
+          },
+        ),
+        (201, _insight()),
+      ],
+    });
+    await _open(tester, api, path: '/wawasan/insight');
+    await tester.tap(find.text('Pilihan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pilih rentang tanggal'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lanjut'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pilih tanggal awal dan akhir.'), findsOneWidget);
+    await tester.tapAt(const Offset(4, 4));
+    await tester.pumpAndSettle();
+
+    ProviderScope.containerOf(tester.element(find.byType(Scaffold).first))
+        .read(routerProvider)
+        .go('/wawasan/insight/custom_2026-11-05_2026-11-12');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Buat insight'));
+    await tester.pumpAndSettle();
+    expect(find.text('Belum ada catatan di rentang ini.'), findsOneWidget);
+    await tester.tap(find.text('Buat insight'));
+    await tester.pumpAndSettle();
+    expect(api.to('insights').last.data, {
+      'kind': 'custom',
+      'period_start': '2026-11-05',
+      'period_end': '2026-11-12',
+    });
+    expect(find.text(_finding), findsOneWidget);
+    await tester.tap(find.byTooltip('Kembali'));
+    await tester.pumpAndSettle();
+    expect(find.text('5 Nov 2026 – 12 Nov 2026'), findsOneWidget);
+  });
+
+  testWidgets('list and detail share the smallest wide screen', (tester) async {
+    final api = _api({
+      'insights?kind=month': [_list(_insight())],
+      'insights?kind=week': [
+        (200, {'items': <Object>[]}),
+      ],
+    });
+    await _open(tester, api, path: '/wawasan/insight');
+    tester.view.physicalSize = const Size(1000, 900);
+    await tester.pumpAndSettle();
+    ProviderScope.containerOf(tester.element(find.byType(Scaffold).first))
+        .read(routerProvider)
+        .go('/wawasan/insight/month_2026-11-01_2026-11-30');
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.byType(ListView).last).width, greaterThan(420));
+    // Another kind does not leave this one open beside its list.
+    await tester.tap(find.text('Minggu'));
+    await tester.pumpAndSettle();
+    expect(find.text('Penafsiran'), findsNothing);
+    expect(find.text('Pilih insight'), findsOneWidget);
+  });
+
   testWidgets('fits a narrow phone with large text', (tester) async {
-    for (final path in ['/wawasan/insight', '/wawasan/insight/2026-11-01']) {
+    for (final path in [
+      '/wawasan/insight',
+      '/wawasan/insight/month_2026-11-01_2026-11-30',
+    ]) {
       await _open(
         tester,
         _api({

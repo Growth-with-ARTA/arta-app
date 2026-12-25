@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -17,21 +19,83 @@ bool hasTwoPanes(BuildContext context) =>
 
 /// Keeps [list] in view beside [child] on a wide screen.
 class TwoPanes extends StatelessWidget {
-  const TwoPanes({super.key, required this.list, required this.child});
+  const TwoPanes({
+    super.key,
+    required this.list,
+    this.listWidth,
+    required this.child,
+  });
 
   final Widget list;
+
+  /// Half of the room when null, and never more than two fifths of it.
+  final double? listWidth;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => hasTwoPanes(context)
-      ? Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(child: PrimaryScrollController.none(child: list)),
-            Expanded(child: child),
-          ],
+      ? LayoutBuilder(
+          builder: (context, constraints) => Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (listWidth case final width?)
+                SizedBox(
+                  width: min(width, constraints.maxWidth * 0.4),
+                  child: PrimaryScrollController.none(child: list),
+                )
+              else
+                Expanded(child: PrimaryScrollController.none(child: list)),
+              Expanded(child: child),
+            ],
+          ),
         )
       : child;
+}
+
+/// Cards side by side, as many as there is room for, so that a wide screen is
+/// used in full. On a phone they lie one below the other in the same order.
+class PanelColumns extends StatelessWidget {
+  const PanelColumns({super.key, this.two, required this.children});
+
+  /// The column of each child when there are two, for cards of very different
+  /// heights. They take turns when null.
+  final List<int>? two;
+  final List<Widget> children;
+
+  /// The least a card needs for a name beside an amount.
+  static const _least = 380.0;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final columns = min(
+        ((constraints.maxWidth + gap) / (_least + gap)).floor().clamp(1, 3),
+        max(children.length, 1),
+      );
+      Widget column(int number) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: gap,
+        children: [
+          for (final (index, child) in children.indexed)
+            if (number ==
+                switch (two) {
+                  final two? when columns == 2 => two[index],
+                  _ => index % columns,
+                })
+              child,
+        ],
+      );
+      if (columns == 1) return column(0);
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: gap,
+        children: [
+          for (var number = 0; number < columns; number++)
+            Expanded(child: column(number)),
+        ],
+      );
+    },
+  );
 }
 
 /// The round back button of a page.
@@ -163,25 +227,18 @@ class ArtaPage extends StatelessWidget {
           ),
       ],
     );
-    return Align(
-      alignment: Alignment.topCenter,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 640),
-        child: onRefresh == null
-            ? list
-            : RefreshIndicator(
-                onRefresh: () async {
-                  try {
-                    await onRefresh!();
-                  } on ApiException {
-                    // The page itself shows what went wrong.
-                  }
-                },
-                color: artaColors.onPrimary,
-                backgroundColor: artaColors.primary,
-                child: list,
-              ),
-      ),
+    if (onRefresh == null) return list;
+    return RefreshIndicator(
+      onRefresh: () async {
+        try {
+          await onRefresh!();
+        } on ApiException {
+          // The page itself shows what went wrong.
+        }
+      },
+      color: artaColors.onPrimary,
+      backgroundColor: artaColors.primary,
+      child: list,
     );
   }
 }

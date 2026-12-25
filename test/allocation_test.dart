@@ -72,7 +72,7 @@ void main() {
       'Rp2.730.000 · 30%',
       'Rp2.024.000 · 22%',
       'Rata-rata 3 periode terakhir, karena lebih besar dari yang tercatat '
-          'sejauh ini (Rp8.500.000).',
+          'sejauh ini, Rp8.500.000.',
       'Rata-rata 3 periode terakhir.',
       'Paling banyak 30% dari pemasukan.',
       'Yang tersisa setelah kebutuhan dan keinginan.',
@@ -121,7 +121,7 @@ void main() {
     for (final line in [
       'Yang sudah tercatat di periode ini. Rata-rata periode lalu Rp9.000.000.',
       'Dari transaksi berulang, karena lebih besar dari rata-rata periode '
-          'lalu (Rp5.000.000).',
+          'lalu, Rp5.000.000.',
       'Yang tersisa setelah kebutuhan dan 20% untuk tabungan.',
       '20% dari pemasukan, yaitu Rp2.000.000.',
       'Investasi tambahan',

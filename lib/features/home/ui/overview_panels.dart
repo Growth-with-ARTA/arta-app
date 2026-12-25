@@ -180,7 +180,7 @@ class _OverBudget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PanelGroup(
-    'Melebihi anggaran${budgets.length > _shown ? ' (${budgets.length})' : ''}',
+    'Melebihi anggaran${budgets.length > _shown ? ' · ${budgets.length}' : ''}',
     children: [for (final b in budgets.take(_shown)) BudgetRow(b)],
   );
 }
@@ -203,7 +203,7 @@ class _ToReconcile extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
           child: GroupLabel(
             'Belum dicocokkan periode ini'
-            '${accounts.length > _shown ? ' (${accounts.length})' : ''}',
+            '${accounts.length > _shown ? ' · ${accounts.length}' : ''}',
           ),
         ),
         for (final account in accounts.take(_shown))

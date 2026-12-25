@@ -27,6 +27,39 @@ final recurringProvider = Provider<AsyncValue<List<Recurring>>>(
       ),
 );
 
+typedef DueDay = ({String recurringId, DateTime day});
+
+/// When the rules come round in the month that starts on the given day. The
+/// server works out the dates. Fetched anew when a rule changes.
+final dueDaysProvider = FutureProvider.autoDispose
+    .family<List<DueDay>, DateTime>((ref, month) {
+      ref.watch(
+        recurringProvider.select(
+          (rules) => [
+            for (final r in rules.value ?? const <Recurring>[])
+              '${r.id} ${r.unit} ${r.every} ${r.nextDue} ${r.row.mark}',
+          ].join('\n'),
+        ),
+      );
+      final dio = ref.watch(authorizedDioProvider);
+      return guarded(() async {
+        final response = await dio.get<Map<String, dynamic>>(
+          '/recurring/calendar',
+          queryParameters: {
+            'from': apiDate(month),
+            'to': apiDate(DateTime(month.year, month.month + 1, 0)),
+          },
+        );
+        return [
+          for (final item in response.data!['items'] as List)
+            (
+              recurringId: item['recurring_id'] as String,
+              day: DateTime.parse(item['date'] as String),
+            ),
+        ];
+      });
+    });
+
 final occurrencesProvider = Provider<Occurrences>(Occurrences.new);
 
 /// Settles what is due. This needs a connection: the server works out the next

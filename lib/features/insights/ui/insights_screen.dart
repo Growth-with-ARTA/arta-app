@@ -23,18 +23,22 @@ class InsightsScreen extends ConsumerWidget {
     status: const SyncStatus(),
     onRefresh: ref.read(syncProvider.notifier).sync,
     children: [
-      const HealthPanels(),
-      const Panel(
-        padding: EdgeInsets.symmetric(vertical: 6),
-        child: Column(
-          children: [
-            BenchmarkEntry(),
-            LadderEntry(),
-            AllocationEntry(),
-            CompoundingEntry(),
-            PeriodInsightEntry(),
-          ],
-        ),
+      const PanelColumns(
+        children: [
+          HealthPanels(),
+          Panel(
+            padding: EdgeInsets.symmetric(vertical: 6),
+            child: Column(
+              children: [
+                BenchmarkEntry(),
+                LadderEntry(),
+                AllocationEntry(),
+                CompoundingEntry(),
+                PeriodInsightEntry(),
+              ],
+            ),
+          ),
+        ],
       ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
