@@ -4,8 +4,8 @@ Terakhir diperbarui: 2026-12-25.
 
 ## Ringkas
 
-- Rilis terbaru `v0.8.0` (F1.0 sampai F5.4): web dan [APK](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.8.0). Butuh API `v0.8.0`. Di Samsung A35 terakhir tercatat `v0.6.0`; pembaruannya lewat Akun, Cek pembaruan.
-- `v0.8.1` selesai dibuat (2026-12-25), belum dirilis: pembaruan Android diunduh di dalam ARTA, bisa dijeda dan dilanjutkan, dan dipasang kapan saja. Versi sebelum itu masih mengunduh lewat browser, jadi unduhan di dalam aplikasi baru terasa pada pembaruan setelah `v0.8.1`.
+- Rilis terbaru `v0.8.1` (F1.0 sampai F5.4): web dan [APK](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.8.1). Butuh API `v0.8.0`. Di Samsung A35 terakhir tercatat `v0.6.0`; pembaruannya lewat Akun, Cek pembaruan.
+- `v0.8.1` dirilis 2026-12-25: pembaruan Android diunduh di dalam ARTA, bisa dijeda dan dilanjutkan, dan dipasang kapan saja. Versi sebelum itu masih mengunduh lewat browser, jadi unduhan di dalam aplikasi baru terasa pada pembaruan setelah `v0.8.1`.
 - Persetujuan AI dari `v0.6.0` tetap berlaku, atas keputusan pengelola. Teks persetujuannya sekarang menyebut insight.
 
 ## Posisi sekarang
