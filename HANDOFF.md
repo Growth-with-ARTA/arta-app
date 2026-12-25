@@ -4,7 +4,7 @@ Terakhir diperbarui: 2026-12-25.
 
 ## Ringkas
 
-- Rilis terbaru `v0.7.0` (F1.0 sampai F5.3): web dan [APK](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.7.0). Di Samsung A35 masih `v0.6.0`.
+- Rilis terbaru `v0.8.0` (F1.0 sampai F5.4): web dan [APK](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.8.0). Butuh API `v0.8.0`. Di Samsung A35 terakhir tercatat `v0.6.0`; pembaruannya lewat Akun, Cek pembaruan.
 - Persetujuan AI dari `v0.6.0` tetap berlaku, atas keputusan pengelola. Teks persetujuannya sekarang menyebut insight.
 
 ## Posisi sekarang
@@ -53,7 +53,7 @@ Terakhir diperbarui: 2026-12-25.
 
 Fase dan tugas lengkap ada di [roadmap](https://github.com/Growth-with-ARTA/arta-api/blob/main/docs/10-roadmap.md). Di tiap fase, API dikerjakan lebih dulu.
 
-1. Rilis F5.4 setelah pengelola menyetujui. Roadmap MVP selesai. Isi "Setelah MVP" belum disepakati.
+1. Roadmap MVP selesai. Urutan berikutnya ada di "Setelah MVP".
 2. Sisa pemeriksaan F1.4 dan butir untuk pengelola ada di [HANDOFF API](https://github.com/Growth-with-ARTA/arta-api/blob/main/HANDOFF.md#langkah-berikutnya).
 
 Setiap rilis: naikkan versi di `pubspec.yaml` dan `AppConfig.version` bersama, pasang API lebih dulu, lalu ikuti [docs/05-release.md](docs/05-release.md). APK untuk HP pengelola diambil dari rilis GitHub, jadi kunci di laptop tidak perlu dipakai.
