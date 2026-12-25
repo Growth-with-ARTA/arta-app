@@ -53,12 +53,10 @@ Future<void> showPreparedForm(
   (_) => _RecordForm(
     edit: null,
     prepared: prepared,
-    types: only == null
-        ? const [TransactionType.expense, TransactionType.income]
-        : [only],
+    types: only == null ? TransactionType.recordable : [only],
     type: only ?? prepared.type,
     accountId: prepared.accountId,
-    toAccountId: null,
+    toAccountId: prepared.toAccountId,
     amount: prepared.amount ?? 0,
   ),
 );
@@ -144,7 +142,7 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
     text: MoneyField.textOf(widget.amount),
   );
   late final _fee = TextEditingController(
-    text: MoneyField.textOf(_before?.fee ?? 0),
+    text: MoneyField.textOf(_before?.fee ?? widget.prepared?.fee ?? 0),
   );
   late final _merchant = TextEditingController(
     text: _before?.merchant ?? widget.prepared?.merchant,

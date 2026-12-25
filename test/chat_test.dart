@@ -23,14 +23,14 @@ Map<String, Object?> _message(
   List<String> tools = const [],
   bool cut = false,
   List<Object> citations = const [],
-  Object? draft,
+  List<Object> drafts = const [],
 }) => {
   'id': id,
   'role': role,
   'content': content,
   'tools': tools,
   'citations': citations,
-  'draft': draft,
+  'drafts': drafts,
   'cut': cut,
   'created_at': '2026-12-24T03:00:00Z',
 };
@@ -195,16 +195,18 @@ void main() {
       'assistant',
       'Pakai dompet yang mana?',
       tools: ['draft_transaction'],
-      draft: {
-        'id': 't1',
-        'type': 'expense',
-        'amount': 18000,
-        'account_id': null,
-        'category_id': 'm',
-        'occurred_on': '2026-12-20',
-        'merchant': '',
-        'note': 'kopi',
-      },
+      drafts: [
+        {
+          'id': 't1',
+          'type': 'expense',
+          'amount': 18000,
+          'account_id': null,
+          'category_id': 'm',
+          'occurred_on': '2026-12-20',
+          'merchant': '',
+          'note': 'kopi',
+        },
+      ],
     );
     final answer = _Answer();
     final api = _api({
@@ -240,7 +242,9 @@ void main() {
     corrected.done({
       ...prepared,
       'id': 'd2',
-      'draft': {...prepared['draft']! as Map, 'note': 'kopi susu'},
+      'drafts': [
+        {...(prepared['drafts']! as List).single as Map, 'note': 'kopi susu'},
+      ],
     });
     await _wait(tester);
     await tester.pumpAndSettle();
@@ -278,6 +282,78 @@ void main() {
     await tap('Buka transaksi');
     expect(find.text('−Rp18.000'), findsWidgets);
     // The time limit of dio for the first answer, which has arrived already.
+    await tester.pump(const Duration(seconds: 101));
+  });
+
+  testWidgets('saves several drafts with one tap, and undoes them', (
+    tester,
+  ) async {
+    Map<String, Object?> draft(String id, Map<String, Object?> more) => {
+      'id': id,
+      'type': 'expense',
+      'amount': 18000,
+      'fee': 0,
+      'account_id': 'g',
+      'to_account_id': null,
+      'category_id': 'm',
+      'occurred_on': '2026-12-24',
+      'merchant': '',
+      'note': '',
+      'suggested': <String>[],
+      ...more,
+    };
+    final api = _api({
+      'GET messages': [
+        _items([
+          _message('q1', 'user', 'kopi 18rb, isi gopay 50rb, parkir'),
+          _message(
+            'a1',
+            'assistant',
+            'Periksa ketiganya.',
+            drafts: [
+              draft('t1', {
+                'note': 'kopi',
+                'suggested': ['account'],
+              }),
+              draft('t2', {
+                'type': 'transfer',
+                'amount': 50000,
+                'fee': 1500,
+                'account_id': 'a',
+                'to_account_id': 'g',
+                'category_id': null,
+              }),
+              draft('t3', {'amount': null, 'note': 'parkir'}),
+            ],
+          ),
+        ]),
+      ],
+      'transactions': [offline],
+    });
+    await _open(tester, api, path: '/tanya/c1', size: const Size(390, 2400));
+    await tester.pumpAndSettle();
+    expect(find.text('GoPay (biasanya)'), findsOneWidget);
+    expect(find.text('Rp1.500'), findsOneWidget);
+    expect(find.text('Periksa dan simpan'), findsOneWidget);
+    expect(find.text('Simpan'), findsNWidgets(2));
+
+    await tester.tap(find.text('Simpan 2 yang lengkap'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tersimpan di Transaksi'), findsNWidgets(2));
+    expect(find.text('Draf, belum tersimpan'), findsOneWidget);
+    final sent = api.to('transactions').first.data as Map;
+    expect(
+      [sent['id'], sent['account_id'], sent['amount']],
+      ['t1', 'g', 18000],
+    );
+
+    await tester.tap(find.text('Urungkan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tersimpan di Transaksi'), findsNothing);
+    // One by one works as well.
+    await tester.tap(find.text('Simpan').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Tersimpan di Transaksi'), findsOneWidget);
     await tester.pump(const Duration(seconds: 101));
   });
 

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../core/format.dart';
 import '../../accounts/data/account.dart';
+import '../../categories/data/category.dart';
+import '../data/prepared_transaction.dart';
 import '../data/transaction.dart';
 
 /// What is filled in on the form so far: what is still missing, what it comes
@@ -21,6 +23,19 @@ class TransactionDraft {
     this.note = '',
     this.skipBalance = false,
   });
+
+  TransactionDraft.of(PreparedTransaction prepared, DateTime now)
+    : this(
+        type: prepared.type,
+        amount: prepared.amount ?? 0,
+        fee: prepared.fee,
+        accountId: prepared.accountId,
+        toAccountId: prepared.toAccountId,
+        categoryId: prepared.categoryId,
+        at: prepared.at(now),
+        merchant: prepared.merchant,
+        note: prepared.note,
+      );
 
   final TransactionType type;
 
@@ -87,6 +102,18 @@ class TransactionDraft {
     walletError,
     dateError(accounts),
   ].every((error) => error == null);
+
+  /// Whether it can be saved without the form, which offers nothing archived.
+  bool isReady(List<Account> accounts, List<Category> categories) =>
+      isComplete(accounts) &&
+      [
+        accountId,
+        if (isTransfer) toAccountId,
+      ].every((id) => accounts.any((a) => a.id == id && !a.archived)) &&
+      (isTransfer ||
+          categories.any(
+            (c) => c.id == categoryId && !c.archived && c.type == type.category,
+          ));
 
   /// The type cannot change any more once it [isNew] no longer.
   Map<String, Object?> fields({required bool isNew}) => {

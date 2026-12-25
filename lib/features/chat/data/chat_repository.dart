@@ -52,7 +52,7 @@ class ChatMessage {
     : isQuestion = true,
       tools = const [],
       citations = const [],
-      draft = null,
+      drafts = const [],
       isCut = false;
 
   ChatMessage.fromJson(Map<String, dynamic> json)
@@ -64,10 +64,10 @@ class ChatMessage {
         for (final item in json['citations'] as List? ?? const [])
           Citation.fromJson(item as Map<String, dynamic>),
       ],
-      draft = switch (json['draft']) {
-        final Map<String, dynamic> draft => PreparedTransaction.fromJson(draft),
-        _ => null,
-      },
+      drafts = [
+        for (final item in json['drafts'] as List? ?? const [])
+          PreparedTransaction.fromJson(item as Map<String, dynamic>),
+      ],
       isCut = json['cut'] as bool;
 
   final String id;
@@ -80,8 +80,8 @@ class ChatMessage {
   /// The sources that [content] points to.
   final List<Citation> citations;
 
-  /// A transaction to look at and save.
-  final PreparedTransaction? draft;
+  /// Transactions to look at and save.
+  final List<PreparedTransaction> drafts;
 
   /// Whether the answer stopped at its longest length.
   final bool isCut;
@@ -172,7 +172,7 @@ class ChatRepository {
         data: {
           'id': question.id,
           'content': question.content,
-          // This app can show a draft.
+          // This app can show drafts.
           'drafts': true,
         },
         cancelToken: cancel,

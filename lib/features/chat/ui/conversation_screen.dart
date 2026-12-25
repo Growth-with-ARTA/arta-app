@@ -6,9 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/api/api_exception.dart';
-import '../../../core/format.dart';
-import '../../../core/row_type.dart';
-import '../../../core/sync/local_store.dart';
 import '../../../shared/display.dart';
 import '../../../shared/inputs.dart';
 import '../../../shared/motion.dart';
@@ -17,14 +14,11 @@ import '../../../shared/surfaces.dart';
 import '../../../shared/sync_widgets.dart';
 import '../../../shared/theme.dart';
 import '../../profile/state/me_view_model.dart';
-import '../../transactions/data/prepared_transaction.dart';
-import '../../transactions/data/transaction.dart';
-import '../../transactions/state/transactions_view_model.dart';
-import '../../transactions/ui/record_form.dart';
 import '../data/chat_repository.dart';
 import '../state/chat_view_model.dart';
 import 'chat_screen.dart';
 import 'composer.dart';
+import 'draft_cards.dart';
 
 /// What ARTA reads, by the names that the API gives.
 const _sources = {
@@ -119,13 +113,12 @@ class ConversationScreen extends ConsumerWidget {
                         message,
                         announced: message.id == arrived,
                         // A correction is a later draft of the same thing.
-                        corrected:
-                            messages
-                                .lastWhere(
-                                  (m) => m.draft?.id == message.draft?.id,
-                                )
-                                .id !=
-                            message.id,
+                        replaced: {
+                          for (final later in messages.skip(
+                            messages.indexOf(message) + 1,
+                          ))
+                            for (final draft in later.drafts) draft.id,
+                        },
                       ),
               ),
           ],
@@ -249,7 +242,7 @@ class _Answer extends StatelessWidget {
   const _Answer(
     this.message, {
     required this.announced,
-    required this.corrected,
+    required this.replaced,
   });
 
   final ChatMessage message;
@@ -257,8 +250,8 @@ class _Answer extends StatelessWidget {
   /// Read aloud once it is complete, not word by word while it comes in.
   final bool announced;
 
-  /// Whether a later answer has the same draft, but better.
-  final bool corrected;
+  /// The drafts that a later answer has too, but better.
+  final Set<String> replaced;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -273,14 +266,8 @@ class _Answer extends StatelessWidget {
           spacing: 10,
           children: [
             Text(message.content),
-            if (message.draft case final draft?)
-              if (corrected)
-                const IconLine(
-                  Icons.edit_note_rounded,
-                  'Draf ini diganti yang di bawah.',
-                )
-              else
-                _Draft(draft),
+            if (message.drafts.isNotEmpty)
+              DraftCards(message.drafts, replaced: replaced),
             if (message.citations.isNotEmpty)
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -306,82 +293,6 @@ class _Answer extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// A transaction that only counts once the user saves it, or what became of it.
-class _Draft extends ConsumerWidget {
-  const _Draft(this.draft);
-
-  final PreparedTransaction draft;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final names = ref.watch(namesProvider);
-    // With what was undone, which transactionsProvider leaves out.
-    final rows = ref.watch(localRowsProvider(RowType.transaction)).value;
-    final row = rows?.where((r) => r.id == draft.id).firstOrNull;
-    final recorded = row == null ? null : Transaction(row);
-    final saved = recorded?.deleted ?? true ? null : recorded;
-    const missing = 'Belum diisi';
-    final facts = saved != null
-        ? names.facts(saved)
-        : [
-            (
-              draft.type.label,
-              draft.amount == null ? missing : formatRupiah(draft.amount!),
-            ),
-            (
-              'Kategori',
-              draft.categoryId == null
-                  ? missing
-                  : names.category(draft.categoryId),
-            ),
-            (
-              'Dompet',
-              draft.accountId == null
-                  ? missing
-                  : names.account(draft.accountId),
-            ),
-            ('Tanggal', formatDate(draft.day)),
-            if (draft.merchant.isNotEmpty) ('Tempat', draft.merchant),
-            if (draft.note.isNotEmpty) ('Catatan', draft.note),
-          ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const Divider(height: 17),
-        IconLine(
-          saved == null
-              ? Icons.edit_note_rounded
-              : Icons.check_circle_outline_rounded,
-          saved == null ? 'Draf, belum tersimpan' : 'Tersimpan di Transaksi',
-        ),
-        for (final (label, value) in facts) FactRow(label, value),
-        const SizedBox(height: 8),
-        Pressable(
-          child: saved == null
-              ? FilledButton(
-                  // Until the rows are here it may have been saved already.
-                  onPressed: rows == null
-                      ? null
-                      : () => unawaited(
-                          showPreparedForm(
-                            context,
-                            draft,
-                            only: recorded?.type,
-                          ),
-                        ),
-                  child: const Text('Periksa dan simpan'),
-                )
-              : FilledButton(
-                  style: quietButton,
-                  onPressed: () => context.go('/transaksi/${saved.id}'),
-                  child: const Text('Buka transaksi'),
-                ),
-        ),
-      ],
-    );
-  }
 }
 
 /// One source under an answer; the whole line opens it.
