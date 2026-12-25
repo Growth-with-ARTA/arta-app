@@ -112,7 +112,7 @@ class _Money extends StatelessWidget {
             overview.totalMoney,
             format: formatRupiah,
             style: Theme.of(context).textTheme.displaySmall
-                ?.copyWith(fontSize: 36),
+                ?.copyWith(fontSize: 31),
           ),
         ),
       ],
@@ -215,7 +215,7 @@ class _MoneySkeleton extends StatelessWidget {
               'Rp1.000.000',
               maxLines: 1,
               style: Theme.of(context).textTheme.displaySmall
-                  ?.copyWith(fontSize: 36),
+                  ?.copyWith(fontSize: 31),
             ),
           ],
         ),

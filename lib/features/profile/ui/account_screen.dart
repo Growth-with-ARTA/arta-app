@@ -264,7 +264,7 @@ class _QueueBadge extends ConsumerWidget {
           '$waiting',
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
             color: artaColors.onSecondary,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),

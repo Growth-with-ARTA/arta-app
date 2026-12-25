@@ -24,9 +24,10 @@ Future<void> _open(
   FakeApi api, {
   MemoryDevice? device,
   double textScale = 1,
+  double width = 375,
 }) async {
   tester.view.devicePixelRatio = 1;
-  tester.view.physicalSize = const Size(375, 1800);
+  tester.view.physicalSize = Size(width, 1800);
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -49,6 +50,13 @@ final _full = overviewReply(
 );
 
 void main() {
+  // An overflow fails the test by itself.
+  testWidgets('fits the smallest phone', (tester) async {
+    await _open(tester, _api([_full]), width: 320);
+    expect(find.text('GoPay'), findsWidgets);
+    expect(find.textContaining('Rp7.000\n'), findsOneWidget);
+  });
+
   testWidgets('says what there is and where it went', (tester) async {
     await _open(tester, _api([_full]));
     expect(find.text('Rp5.808.500'), findsOneWidget);

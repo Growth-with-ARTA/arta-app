@@ -356,7 +356,7 @@ class Avatar extends StatelessWidget {
         textScaler: TextScaler.noScaling,
         style: TextStyle(
           fontSize: size * 0.42,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w500,
           color: artaColors.onSurface,
         ),
       ),

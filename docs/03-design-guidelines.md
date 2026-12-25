@@ -116,7 +116,7 @@ Diperiksa 2026-12-24. Kesan premium datang dari token dan gerak di atas, bukan d
 
 **[Figtree](https://github.com/erikdkennedy/figtree)** karya Erik Kennedy dan para pembuat Figtree, lisensi SIL Open Font License 1.1 (gratis dipakai dan dibundel). Bobot 400, 500, 600, 700 ada di `assets/fonts/` beserta `OFL.txt`, sehingga web tidak mengambil font dari pihak ketiga. Kredit tampil di lembar "Tentang & kredit" dan di halaman lisensi aplikasi.
 
-Angka dan judul besar: bobot 700 dengan jarak huruf sedikit rapat. Judul halaman ikut membesar sampai 150%; lebih dari itu katanya terpotong di lebar HP.
+Ukurannya sengaja kecil dan ringan (pengelola, 2026-12-25: huruf yang lama terasa gendut): isi 14, judul baris 15, judul halaman 28, total uang 31. Angka dan judul besar berbobot 600 dengan jarak huruf sedikit rapat; judul baris dan tombol 500. Bobot 700 tidak dipakai. Judul halaman ikut membesar sampai 150%; lebih dari itu katanya terpotong di lebar HP.
 
 ## Ikon
 

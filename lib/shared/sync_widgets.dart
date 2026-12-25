@@ -228,8 +228,11 @@ class AmountRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Beside a long name there is no room for a large amount.
-    final large = MediaQuery.textScalerOf(context).scale(10) > 14;
+    // Beside a long name there is no room for a large amount, nor for any on
+    // the smallest phones.
+    final large =
+        MediaQuery.sizeOf(context).width < 340 ||
+        MediaQuery.textScalerOf(context).scale(10) > 14;
     final lines = [if (large) amount, if (about.isNotEmpty) about];
     return PanelRow(
       leading: leading,
