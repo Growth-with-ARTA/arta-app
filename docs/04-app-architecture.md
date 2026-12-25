@@ -92,7 +92,9 @@ Tes memakai SQLite di memori (`MemoryDevice` di `test/fakes.dart`).
 ## Pengingat dan pembaruan
 
 - Pengingat (`lib/features/plan/state/reminders.dart`) hanya di Android, mati sampai pengguna menyalakannya di Rencana. `reminderPlanProvider` menyusun ulang notifikasi pukul 08.00 setiap aturan berubah, dan menghapus semuanya saat keluar atau hapus akun. Isinya tidak menyebut nominal. Waktunya boleh meleset beberapa menit, jadi tidak butuh izin alarm tepat waktu.
-- Cek pembaruan: Android membaca rilis terbaru di GitHub dan membuka APK-nya di browser; web membaca `version.json` dari alamatnya sendiri lalu menawarkan muat ulang. Memakai Dio tersendiri, supaya token tidak pernah terkirim ke GitHub.
+- Cek pembaruan: Android membaca rilis terbaru di GitHub dan mengunduh APK-nya di dalam aplikasi; web membaca `version.json` dari alamatnya sendiri lalu menawarkan muat ulang. Memakai Dio tersendiri, supaya token tidak pernah terkirim ke GitHub.
+- Unduhan pembaruan (`lib/features/profile/state/update_download.dart`) bisa dijeda dan dilanjutkan, juga setelah koneksi putus atau ARTA ditutup: bagian yang sudah ada disimpan sebagai `arta-<versi>.part`, lalu sisanya diminta dengan `Range`. Setelah utuh, SHA-256-nya dicocokkan dengan `digest` dari GitHub dan berkasnya menjadi `.apk`. Pemasang tidak pernah terbuka sendiri; berkasnya menunggu sampai pengguna memilih Pasang sekarang, juga tanpa koneksi. `MainActivity.kt` membuka pemasang Android dan menghapus berkas lama setelah versi baru terpasang.
+- Unduhan berjalan selama proses ARTA hidup. Kalau Android menghentikannya di latar belakang, unduhan dilanjutkan dari bagian yang tersimpan.
 - Versi yang terpasang ditulis di `AppConfig.version`. Saat merilis, ubah bersama `pubspec.yaml`; tes menolak bila berbeda.
 
 ## Uang

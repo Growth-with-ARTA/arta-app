@@ -5,6 +5,7 @@ Terakhir diperbarui: 2026-12-25.
 ## Ringkas
 
 - Rilis terbaru `v0.8.0` (F1.0 sampai F5.4): web dan [APK](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.8.0). Butuh API `v0.8.0`. Di Samsung A35 terakhir tercatat `v0.6.0`; pembaruannya lewat Akun, Cek pembaruan.
+- `v0.8.1` selesai dibuat (2026-12-25), belum dirilis: pembaruan Android diunduh di dalam ARTA, bisa dijeda dan dilanjutkan, dan dipasang kapan saja. Versi sebelum itu masih mengunduh lewat browser, jadi unduhan di dalam aplikasi baru terasa pada pembaruan setelah `v0.8.1`.
 - Persetujuan AI dari `v0.6.0` tetap berlaku, atas keputusan pengelola. Teks persetujuannya sekarang menyebut insight.
 
 ## Posisi sekarang
@@ -64,7 +65,7 @@ Setiap rilis: naikkan versi di `pubspec.yaml` dan `AppConfig.version` bersama, p
 - Tampilan dan PWA di perangkat iOS sungguhan.
 - Mencatat transaksi dan menyimpan file unduhan di HP Android sungguhan.
 - Unduh data di Safari iOS.
-- Unduhan pembaruan di HP Android sungguhan.
+- Unduhan pembaruan di dalam aplikasi (`v0.8.1`) di HP Android sungguhan: jeda, lanjut setelah ARTA ditutup, dan pemasang yang terbuka. Yang sudah diuji: jeda dan lanjut dengan APK `v0.8.0` asli dari GitHub (dijalankan di laptop), APK-nya bisa dibangun, dan web tetap jalan.
 - `v0.6.0` di Samsung A35: terpasang sebagai pembaruan langsung dari `v0.5.0` (2026-12-24), tetapi belum dibuka. Yang perlu dilihat: sesi tetap masuk, grafik harga, sumber jawaban, dan lembar Traktir kopi (tampil, bisa digulir, kolom isian tidak tertutup keyboard).
 - Di lebar 320 dp, baris dompet di Beranda (`PanelRow`) meluap 24 px pada tes widget. Sudah begitu sebelum grafik harga, belum diperbaiki.
 - SQLite di Safari iOS.

@@ -48,7 +48,7 @@ Endpoint ditulis tanpa awalan `/api/v1`. Tabel ada di [model data](https://githu
 | Akun | Kategori | `/categories` | `categories` | F2.0 |
 | Akun | Perangkat (sesi) | `/auth/sessions` | `refresh_tokens` | F2.4 |
 | Akun | Unduh data; Hapus akun (tidak untuk admin) | `GET /me/export`, `DELETE /me` | semua | F2.4 |
-| Akun | Cek pembaruan | rilis GitHub (Android), `version.json` (web) | | F3.0 |
+| Akun | Cek pembaruan, dengan unduhan yang bisa dijeda di Android | rilis GitHub (Android), `version.json` (web) | | F3.0 |
 | Akun | Traktir kopi: halaman Saweria di dalam lembar (Android) atau jendela kecil (web) | `AppConfig.support` | | diminta 2026-12-24 |
 | Akun | Kebijakan privasi, juga dari Daftar dan tanpa masuk | statis | | F2.4 |
 | Akun | Tentang & kredit (lembar): disclaimer, atribusi 7 Tangga, kredit Figtree, lisensi | statis | | F4.2 |

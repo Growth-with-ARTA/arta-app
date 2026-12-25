@@ -1,4 +1,5 @@
 import 'package:arta/core/config.dart';
+import 'package:arta/features/profile/state/update_download.dart';
 import 'package:arta/features/profile/state/update_view_model.dart';
 import 'package:arta/features/profile/ui/update_sheet.dart';
 import 'package:dio/dio.dart';
@@ -14,7 +15,12 @@ Reply _release(String version) => (
     'tag_name': 'v$version',
     'assets': [
       {'name': 'arta.apk.sha256', 'browser_download_url': 'https://x.test/s'},
-      {'name': 'arta.apk', 'browser_download_url': 'https://x.test/apk'},
+      {
+        'name': 'arta.apk',
+        'browser_download_url': 'https://x.test/apk',
+        'size': 45147554,
+        'digest': 'sha256:0',
+      },
     ],
   },
 );
@@ -50,10 +56,69 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Versi 99.0.0 tersedia'), findsOneWidget);
     expect(find.text('Unduh pembaruan'), findsOneWidget);
+    expect(find.textContaining('45,1 MB'), findsOneWidget);
     // GitHub never sees who is asking.
     for (final request in api.requests) {
       expect(request.headers.keys, isNot(contains('Authorization')));
       expect(request.uri.host, 'api.github.com');
     }
   });
+
+  testWidgets('shows how far it is, and lets it wait', (tester) async {
+    final downloader = _Downloader();
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        overrides: [
+          updateDioProvider.overrideWithValue(
+            Dio()
+              ..httpClientAdapter = FakeApi({
+                'latest': [_release('99.0.0')],
+              }),
+          ),
+          updateDownloadProvider.overrideWith(() => downloader),
+        ],
+        child: const MaterialApp(home: Scaffold(body: UpdateSheet())),
+      ),
+    );
+    await tester.pumpAndSettle();
+    downloader.show(
+      const UpdateDownload(
+        DownloadStage.running,
+        received: 19500000,
+        size: 45147554,
+      ),
+    );
+    await tester.pump();
+    expect(find.text('43% · 19,5 dari 45,1 MB'), findsOneWidget);
+    await tester.tap(find.text('Jeda'));
+    await tester.pump();
+    expect(find.text('Dijeda di 43% · 19,5 dari 45,1 MB'), findsOneWidget);
+    expect(find.text('Lanjutkan'), findsOneWidget);
+
+    downloader.show(
+      const UpdateDownload(DownloadStage.ready, version: '99.0.0'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Versi 99.0.0 siap dipasang'), findsOneWidget);
+    expect(find.text('Pasang sekarang'), findsOneWidget);
+    expect(find.text('Nanti saja'), findsOneWidget);
+  });
+}
+
+class _Downloader extends UpdateDownloader {
+  @override
+  UpdateDownload build() => const UpdateDownload(DownloadStage.none);
+
+  void show(UpdateDownload download) => state = download;
+
+  @override
+  Future<void> find([AppUpdate? update]) async {}
+
+  @override
+  void pause() => state = UpdateDownload(
+    DownloadStage.paused,
+    received: state.received,
+    size: state.size,
+  );
 }

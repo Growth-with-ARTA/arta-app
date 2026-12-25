@@ -18,6 +18,7 @@ import '../../../shared/sync_widgets.dart';
 import '../../../shared/theme.dart';
 import '../../admin/state/registrations_view_model.dart';
 import '../state/me_view_model.dart';
+import '../state/update_download.dart';
 import 'my_data_sheets.dart';
 import 'profile_sheet.dart';
 import 'support_sheet.dart';
@@ -163,7 +164,21 @@ class AccountScreen extends ConsumerWidget {
                       PanelRow(
                         leading: const IconTile(Icons.system_update_rounded),
                         title: 'Cek pembaruan',
-                        subtitle: 'Versi ${AppConfig.version}',
+                        subtitle: switch (ref.watch(updateDownloadProvider)) {
+                          UpdateDownload(
+                            stage: DownloadStage.running,
+                            :final percent,
+                          ) =>
+                            'Mengunduh $percent%',
+                          UpdateDownload(
+                            stage: DownloadStage.paused,
+                            :final percent,
+                          ) =>
+                            'Unduhan dijeda di $percent%',
+                          UpdateDownload(stage: DownloadStage.ready) =>
+                            'Pembaruan siap dipasang',
+                          _ => 'Versi ${AppConfig.version}',
+                        },
                         onTap: () => showArtaSheet<void>(
                           context,
                           (_) => const UpdateSheet(),

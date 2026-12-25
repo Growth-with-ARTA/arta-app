@@ -170,7 +170,10 @@ ThemeData artaTheme() {
         textStyle: _button(null),
       ),
     ),
-    progressIndicatorTheme: ProgressIndicatorThemeData(color: c.onSurface),
+    progressIndicatorTheme: ProgressIndicatorThemeData(
+      color: c.onSurface,
+      linearTrackColor: c.surfaceContainerHighest,
+    ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: c.surfaceContainerHighest,

@@ -20,12 +20,18 @@ final updateDioProvider = Provider<Dio>((ref) {
 
 /// A version that is newer than this one.
 class AppUpdate {
-  const AppUpdate(this.version, [this.download]);
+  const AppUpdate(this.version, {this.download, this.size = 0, this.digest});
 
   final String version;
 
   /// The APK; null on the web, where loading the page again is enough.
   final Uri? download;
+
+  /// Of the APK, in bytes.
+  final int size;
+
+  /// "sha256:" and the hash of the APK, as GitHub worked it out.
+  final String? digest;
 }
 
 /// Looks for a newer version, once each time it is opened. Null when this is
@@ -50,7 +56,9 @@ final updateProvider = FutureProvider.autoDispose<AppUpdate?>((ref) async {
     );
     latest = AppUpdate(
       (json['tag_name'] as String).replaceFirst('v', ''),
-      Uri.parse(apk['browser_download_url'] as String),
+      download: Uri.parse(apk['browser_download_url'] as String),
+      size: apk['size'] as int,
+      digest: apk['digest'] as String?,
     );
   }
   return isNewer(latest.version, AppConfig.version) ? latest : null;

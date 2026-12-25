@@ -1,14 +1,15 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/config.dart';
+import '../../../core/format.dart';
+import '../../../shared/inputs.dart';
 import '../../../shared/motion.dart';
 import '../../../shared/reload.dart'
     if (dart.library.js_interop) '../../../shared/reload_web.dart';
 import '../../../shared/surfaces.dart';
 import '../../../shared/theme.dart';
+import '../state/update_download.dart';
 import '../state/update_view_model.dart';
 
 /// Says whether there is a newer ARTA, and how to get it.
@@ -19,6 +20,12 @@ class UpdateSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
     final found = ref.watch(updateProvider);
+    final waiting = ref.watch(updateDownloadProvider).version;
+    // Unless there is one that is newer still.
+    if (waiting != null &&
+        (found.value == null || found.value!.version == waiting)) {
+      return _Ready(waiting);
+    }
     final (title, about) = switch (found) {
       AsyncValue(isLoading: true) => (
         'Memeriksa pembaruan…',
@@ -31,8 +38,7 @@ class UpdateSheet extends ConsumerWidget {
       ),
       AsyncValue(value: final update?) => (
         'Versi ${update.version} tersedia',
-        'Yang terpasang versi ${AppConfig.version}. ${update.download == null ? 'Muat ulang halaman untuk memakainya.' : 'APK diunduh lewat browser. Buka filenya setelah selesai untuk '
-                  'memasangnya.'} Data Anda tetap ada.',
+        'Yang terpasang versi ${AppConfig.version}. ${update.download == null ? 'Muat ulang halaman untuk memakainya.' : 'Unduhannya ${_megabytes(update.size)} MB, bisa dijeda, dan tetap berjalan saat lembar ini ditutup.'} Data Anda tetap ada.',
       ),
       _ => (
         'Sudah yang terbaru',
@@ -56,15 +62,15 @@ class UpdateSheet extends ConsumerWidget {
         const SizedBox(height: 4),
         if (found.isLoading)
           const LinearProgressIndicator(semanticsLabel: 'Memeriksa')
-        else if (update != null)
+        else if (update != null && update.download == null)
           Pressable(
             child: FilledButton(
-              onPressed: () => _get(context, update),
-              child: Text(
-                update.download == null ? 'Muat ulang' : 'Unduh pembaruan',
-              ),
+              onPressed: reloadPage,
+              child: const Text('Muat ulang'),
             ),
           )
+        else if (update != null)
+          _Download(update)
         else
           Pressable(
             child: FilledButton(
@@ -76,20 +82,122 @@ class UpdateSheet extends ConsumerWidget {
       ],
     );
   }
+}
 
-  Future<void> _get(BuildContext context, AppUpdate update) async {
-    if (kIsWeb) return reloadPage();
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      if (await launchUrl(
-        update.download!,
-        mode: LaunchMode.externalApplication,
-      )) {
-        return;
+/// 45147554 becomes "45,1".
+String _megabytes(int bytes) => formatDecimal((bytes / 100000).round() / 10);
+
+/// An APK that waits on the device until the user wants it.
+class _Ready extends ConsumerWidget {
+  const _Ready(this.version);
+
+  final String version;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: gap,
+      children: [
+        Semantics(
+          liveRegion: true,
+          header: true,
+          child: Text(
+            'Versi $version siap dipasang',
+            style: text.headlineSmall,
+          ),
+        ),
+        Text(
+          'Pasang kapan saja, juga tanpa koneksi. Android akan meminta izin '
+          'lebih dulu. Data Anda tetap ada.',
+          style: text.bodyMedium?.copyWith(color: artaColors.onSurfaceVariant),
+        ),
+        const SizedBox(height: 4),
+        Pressable(
+          child: FilledButton(
+            onPressed: ref.read(updateDownloadProvider.notifier).install,
+            child: const Text('Pasang sekarang'),
+          ),
+        ),
+        Pressable(
+          child: FilledButton(
+            style: quietButton,
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Nanti saja'),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Fetches the APK, with a pause whenever the user likes.
+class _Download extends ConsumerStatefulWidget {
+  const _Download(this.update);
+
+  final AppUpdate update;
+
+  @override
+  ConsumerState<_Download> createState() => _DownloadState();
+}
+
+class _DownloadState extends ConsumerState<_Download> {
+  @override
+  void initState() {
+    super.initState();
+    // Not while the sheet is being built.
+    Future.microtask(() {
+      if (mounted) {
+        ref.read(updateDownloadProvider.notifier).find(widget.update);
       }
-    } on Exception {
-      // Said below.
-    }
-    showMessage(messenger, 'Browser tidak bisa dibuka. Coba lagi.');
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final download = ref.watch(updateDownloadProvider);
+    final downloader = ref.read(updateDownloadProvider.notifier);
+    final (label, onPressed) = switch (download.stage) {
+      DownloadStage.none => (
+        'Unduh pembaruan',
+        () => downloader.start(widget.update),
+      ),
+      DownloadStage.running => ('Jeda', downloader.pause),
+      DownloadStage.paused => (
+        'Lanjutkan',
+        () => downloader.start(widget.update),
+      ),
+      DownloadStage.checking => ('Memeriksa berkas…', null),
+      // Shown by _Ready.
+      DownloadStage.ready => ('Pasang sekarang', downloader.install),
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: gap,
+      children: [
+        if (download.stage != DownloadStage.none) ...[
+          LinearProgressIndicator(
+            value: download.percent / 100,
+            semanticsLabel: 'Unduhan',
+          ),
+          Text(
+            '${download.stage == DownloadStage.paused ? 'Dijeda di ' : ''}'
+            '${download.percent}% · ${_megabytes(download.received)} '
+            'dari ${_megabytes(download.size)} MB',
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: artaColors.onSurfaceVariant),
+          ),
+        ],
+        if (download.error case final error?) ErrorLine(error),
+        Pressable(
+          child: FilledButton(
+            style: download.stage == DownloadStage.running ? quietButton : null,
+            onPressed: onPressed,
+            child: Text(label),
+          ),
+        ),
+      ],
+    );
   }
 }

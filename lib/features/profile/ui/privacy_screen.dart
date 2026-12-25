@@ -52,8 +52,8 @@ const _sections = [
   (
     'Layanan pihak lain',
     'Brevo mengirim email ARTA, jadi alamat email Anda melewati layanannya. '
-        'Cloudflare menyajikan versi web. Cek pembaruan di Android bertanya ke '
-        'GitHub, yang melihat alamat IP Anda tetapi tidak menerima data akun. '
+        'Cloudflare menyajikan versi web. Cek pembaruan di Android bertanya dan '
+        'mengunduh dari GitHub, yang melihat alamat IP Anda tetapi tidak menerima data akun. '
         'Traktir kopi membuka halaman Saweria. Yang Anda isi di sana diterima '
         'Saweria, dan ARTA tidak mengirim data apa pun ke sana. '
         'Data Anda sendiri berada di server '
