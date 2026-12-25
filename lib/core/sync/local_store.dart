@@ -136,9 +136,21 @@ class LocalStore {
 
   // What the user does.
 
-  /// Keeps a new row, and returns its id.
-  Future<String> add(RowType type, Map<String, Object?> fields) async {
-    final id = const Uuid().v4();
+  /// Keeps a new row, and returns its id. With an [id] that is here already,
+  /// such as after undoing, that row comes back instead.
+  Future<String> add(
+    RowType type,
+    Map<String, Object?> fields, {
+    String? id,
+  }) async {
+    if (id != null) {
+      final before = (await read(type)).where((r) => r.id == id).firstOrNull;
+      if (before != null) {
+        await change(type, before, {...fields, 'deleted': false});
+        return id;
+      }
+    }
+    id ??= const Uuid().v4();
     await _db
         .into(_db.outbox)
         .insert(

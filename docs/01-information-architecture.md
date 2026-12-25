@@ -43,7 +43,7 @@ Endpoint ditulis tanpa awalan `/api/v1`. Tabel ada di [model data](https://githu
 | Wawasan | Insight per minggu, bulan, tahun, dan tanggal pilihan: daftar dan detail (ditulis AI) | `/insights` | `insights` | F5.3 |
 | Tanya | Persetujuan AI, sebelum pertama dipakai | `PUT /me/ai-consent` | `users` | F5.0 |
 | Tanya (`/tanya`) | Tulis pertanyaan, contoh pertanyaan, daftar percakapan | `GET /conversations` | `conversations` | F5.1 |
-| Tanya | Percakapan (`/tanya/:id`): jawaban mengalir, berhenti, coba lagi, ganti nama, hapus, dan sumber jawaban yang bisa diketuk (F5.2) | `/conversations/{id}/messages`, `PATCH`, `DELETE /conversations/{id}` | `messages` | F5.1 |
+| Tanya | Percakapan (`/tanya/:id`): jawaban mengalir, berhenti, coba lagi, ganti nama, hapus, sumber jawaban yang bisa diketuk (F5.2), dan draf transaksi (F7.0) | `/conversations/{id}/messages`, `PATCH`, `DELETE /conversations/{id}` | `messages` | F5.1 |
 | Akun | Profil (nama, jenis kelamin, tempat dan tanggal lahir) dan periode | `GET`, `PATCH /me` | `users` | F2.0 |
 | Akun | Kategori | `/categories` | `categories` | F2.0 |
 | Akun | Perangkat (sesi) | `/auth/sessions` | `refresh_tokens` | F2.4 |

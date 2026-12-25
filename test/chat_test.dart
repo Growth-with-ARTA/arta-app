@@ -23,12 +23,14 @@ Map<String, Object?> _message(
   List<String> tools = const [],
   bool cut = false,
   List<Object> citations = const [],
+  Object? draft,
 }) => {
   'id': id,
   'role': role,
   'content': content,
   'tools': tools,
   'citations': citations,
+  'draft': draft,
   'cut': cut,
   'created_at': '2026-12-24T03:00:00Z',
 };
@@ -63,7 +65,13 @@ class _Answer {
 }
 
 FakeApi _api(Map<String, List<Reply>> replies, {bool agreed = true}) {
-  final (status, json) = page(accounts: [walletJson('a', 'BCA')]);
+  final (status, json) = page(
+    accounts: [walletJson('a', 'BCA'), walletJson('g', 'GoPay')],
+    categories: [
+      categoryJson('m', 'Makan & Minum'),
+      categoryJson('i', 'Gaji', type: 'income', bucket: null),
+    ],
+  );
   return FakeApi({
     'refresh': [session(1)],
     'sync': [
@@ -176,6 +184,101 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Percakapan'), findsOneWidget);
     expect(find.text(_question), findsOneWidget);
+  });
+
+  testWidgets('records a sentence only once the user has filled in the rest', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 1400);
+    final prepared = _message(
+      'd1',
+      'assistant',
+      'Pakai dompet yang mana?',
+      tools: ['draft_transaction'],
+      draft: {
+        'id': 't1',
+        'type': 'expense',
+        'amount': 18000,
+        'account_id': null,
+        'category_id': 'm',
+        'occurred_on': '2026-12-20',
+        'merchant': '',
+        'note': 'kopi',
+      },
+    );
+    final answer = _Answer();
+    final api = _api({
+      'POST messages': [answer.reply],
+      'transactions': [offline],
+    });
+    await _open(tester, api, size: const Size(390, 1400));
+    await _ask(tester, 'kopi 18rb');
+    expect((_asked(api).single.data as Map)['drafts'], isTrue);
+    answer.event('tool', {'name': 'draft_transaction'});
+    await _wait(tester);
+    expect(find.text('Menyiapkan draf'), findsOneWidget);
+    answer.done(prepared);
+    await _wait(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Draf, belum tersimpan'), findsOneWidget);
+    expect(find.text('Rp18.000'), findsOneWidget);
+    expect(find.text('Belum diisi'), findsOneWidget);
+    expect(find.textContaining('Dari data ARTA'), findsNothing);
+
+    Future<void> tap(String text) async {
+      final target = find.text(text).last;
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    // Corrected, the older card is about the same transaction.
+    final corrected = _Answer();
+    api.replies['POST messages'] = [corrected.reply];
+    await _ask(tester, 'eh, 18rb itu kopi susu');
+    corrected.done({
+      ...prepared,
+      'id': 'd2',
+      'draft': {...prepared['draft']! as Map, 'note': 'kopi susu'},
+    });
+    await _wait(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Draf, belum tersimpan'), findsOneWidget);
+    expect(find.text('Draf ini diganti yang di bawah.'), findsOneWidget);
+
+    await tap('Periksa dan simpan');
+    await tap('Simpan');
+    expect(find.text('Pilih dompetnya.'), findsOneWidget);
+    expect(api.to('transactions'), isEmpty);
+
+    await tap('GoPay');
+    await tap('Simpan');
+    final sent = api.to('transactions').first.data as Map;
+    expect(sent['id'], 't1', reason: 'so a draft is recorded only once');
+    expect(
+      [
+        for (final k in ['account_id', 'category_id', 'amount', 'note'])
+          sent[k],
+      ],
+      ['g', 'm', 18000, 'kopi susu'],
+    );
+    expect(DateTime.parse(sent['occurred_at'] as String).toLocal().day, 20);
+    expect(find.text('Tersimpan di Transaksi'), findsOneWidget);
+    expect(find.text('Periksa dan simpan'), findsNothing);
+
+    // Undone it is a draft again, and then the same row comes back.
+    await tap('Urungkan');
+    expect(find.text('Draf, belum tersimpan'), findsOneWidget);
+    await tap('Periksa dan simpan');
+    expect(find.text('Pemasukan'), findsNothing);
+    await tap('GoPay');
+    await tap('Simpan');
+    expect(find.text('Tersimpan di Transaksi'), findsOneWidget);
+    await tap('Buka transaksi');
+    expect(find.text('−Rp18.000'), findsWidgets);
+    // The time limit of dio for the first answer, which has arrived already.
+    await tester.pump(const Duration(seconds: 101));
   });
 
   testWidgets('shows where an answer comes from, and opens it', (tester) async {

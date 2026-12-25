@@ -55,7 +55,9 @@ class _ComposerState extends State<Composer> {
           textInputAction: TextInputAction.send,
           textCapitalization: TextCapitalization.sentences,
           onEditingComplete: _ask,
-          decoration: const InputDecoration(labelText: 'Tulis pertanyaan'),
+          decoration: const InputDecoration(
+            labelText: 'Tanya, atau catat "kopi 18rb"',
+          ),
           buildCounter:
               (
                 context, {

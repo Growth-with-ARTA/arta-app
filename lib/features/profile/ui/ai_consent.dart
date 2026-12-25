@@ -101,7 +101,8 @@ class _Choice extends ConsumerWidget {
                   leading: IconTile(Icons.upload_rounded),
                   title: 'Yang dikirim',
                   subtitle:
-                      'Pertanyaan dan percakapan Anda, angka yang dihitung ARTA '
+                      'Pertanyaan dan percakapan Anda, nama dompet dan kategori, '
+                      'angka yang dihitung ARTA '
                       'seperti saldo dan total per kategori, serta semua catatan '
                       'transaksi, nama merchant, dan ringkasan periode. Catatan '
                       'dan ringkasan itu juga dikirim sebelum Anda bertanya, untuk '

@@ -27,8 +27,8 @@ const _sections = [
   (
     'Bila Anda menyetujui AI',
     'Tanpa persetujuan Anda, tidak ada data yang dikirim ke layanan AI. Bila '
-        'Anda setuju, ARTA mengirim pertanyaan dan percakapan Anda, angka yang '
-        'dihitungnya, serta catatan transaksi, nama merchant, dan ringkasan '
+        'Anda setuju, ARTA mengirim pertanyaan dan percakapan Anda, nama dompet '
+        'dan kategori, angka yang dihitungnya, serta catatan transaksi, nama merchant, dan ringkasan '
         'periode. Catatan dan ringkasan itu juga dikirim tanpa menunggu Anda '
         'bertanya, untuk dibuatkan indeks pencarian yang disimpan di server '
         'ARTA dan dihapus bila persetujuan dicabut. Setelah satu '

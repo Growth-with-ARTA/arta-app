@@ -14,6 +14,7 @@ import '../../accounts/state/accounts_view_model.dart';
 import '../../accounts/ui/no_wallet.dart';
 import '../../categories/data/category.dart';
 import '../../categories/state/categories_view_model.dart';
+import '../data/prepared_transaction.dart';
 import '../data/recurring.dart';
 import '../data/transaction.dart';
 import '../state/transaction_draft.dart';
@@ -40,6 +41,27 @@ Future<bool> showRecordForm(
       ),
     ) ??
     false;
+
+/// Lets the user look at [prepared], fill in the rest, and save it. [only] is
+/// the type it was recorded with before that was undone: a type stays.
+Future<void> showPreparedForm(
+  BuildContext context,
+  PreparedTransaction prepared, {
+  TransactionType? only,
+}) => showArtaSheet<bool>(
+  context,
+  (_) => _RecordForm(
+    edit: null,
+    prepared: prepared,
+    types: only == null
+        ? const [TransactionType.expense, TransactionType.income]
+        : [only],
+    type: only ?? prepared.type,
+    accountId: prepared.accountId,
+    toAccountId: null,
+    amount: prepared.amount ?? 0,
+  ),
+);
 
 /// The goal that a transaction is for.
 typedef GoalRef = ({String id, String name});
@@ -86,6 +108,7 @@ enum _Picker { category, from, to, rhythm }
 class _RecordForm extends ConsumerStatefulWidget {
   const _RecordForm({
     required this.edit,
+    this.prepared,
     this.repeats = false,
     this.goal,
     this.types = TransactionType.recordable,
@@ -96,6 +119,7 @@ class _RecordForm extends ConsumerStatefulWidget {
   });
 
   final Transaction? edit;
+  final PreparedTransaction? prepared;
 
   /// Whether this is about a [Recurring].
   final bool repeats;
@@ -122,20 +146,42 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
   late final _fee = TextEditingController(
     text: MoneyField.textOf(_before?.fee ?? 0),
   );
-  late final _merchant = TextEditingController(text: _before?.merchant);
-  late final _note = TextEditingController(text: _before?.note);
+  late final _merchant = TextEditingController(
+    text: _before?.merchant ?? widget.prepared?.merchant,
+  );
+  late final _note = TextEditingController(
+    text: _before?.note ?? widget.prepared?.note,
+  );
 
   late TransactionType _type = widget.type;
-  late String? _accountId =
-      widget.accountId ??
-      usualAccount(
-        _accounts,
-        ref.read(transactionsProvider).value ?? const [],
-        except: widget.toAccountId,
-      );
+  late String? _accountId = widget.prepared != null
+      // Not the usual one: which wallet it was is for the user to say.
+      ? _accounts
+            .where((a) => !a.archived && a.id == widget.accountId)
+            .firstOrNull
+            ?.id
+      : widget.accountId ??
+            usualAccount(
+              _accounts,
+              ref.read(transactionsProvider).value ?? const [],
+              except: widget.toAccountId,
+            );
   late String? _toAccountId = widget.toAccountId;
-  late String? _categoryId = _before?.categoryId;
-  late DateTime _at = _before?.occurredAt ?? DateTime.now();
+  late String? _categoryId =
+      _before?.categoryId ??
+      (ref.read(categoriesProvider).value ?? const <Category>[])
+          .where(
+            (c) =>
+                !c.archived &&
+                c.type == widget.type.category &&
+                c.id == widget.prepared?.categoryId,
+          )
+          .firstOrNull
+          ?.id;
+  late DateTime _at =
+      _before?.occurredAt ??
+      widget.prepared?.at(DateTime.now()) ??
+      DateTime.now();
   late (String, int) _rhythm = switch (_before) {
     Recurring(:final unit, :final every) => (unit, every),
     _ => (Rhythm.month.unit, Rhythm.month.every),
@@ -227,7 +273,11 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
       if (_before case final before?) {
         await actions.change(_rowType, before.row, fields);
       } else {
-        final id = _added ??= await actions.add(_rowType, fields);
+        final id = _added ??= await actions.add(
+          _rowType,
+          fields,
+          id: widget.prepared?.id,
+        );
         if (widget.goal case final goal?) {
           await actions.add(RowType.goalEntry, {
             'goal_id': goal.id,

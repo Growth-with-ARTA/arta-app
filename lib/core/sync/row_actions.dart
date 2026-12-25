@@ -16,9 +16,9 @@ class RowActions {
 
   final Ref _ref;
 
-  /// Returns the id of the new row.
-  Future<String> add(RowType type, Map<String, Object?> fields) =>
-      _do((store) => store.add(type, fields));
+  /// Returns the id of the new row, which is [id] when that is given.
+  Future<String> add(RowType type, Map<String, Object?> fields, {String? id}) =>
+      _do((store) => store.add(type, fields, id: id));
 
   /// [seen] is the row that the user was looking at.
   Future<void> change(

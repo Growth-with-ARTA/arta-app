@@ -6,6 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/api/api_exception.dart';
+import '../../../core/format.dart';
+import '../../../core/row_type.dart';
+import '../../../core/sync/local_store.dart';
 import '../../../shared/display.dart';
 import '../../../shared/inputs.dart';
 import '../../../shared/motion.dart';
@@ -14,6 +17,10 @@ import '../../../shared/surfaces.dart';
 import '../../../shared/sync_widgets.dart';
 import '../../../shared/theme.dart';
 import '../../profile/state/me_view_model.dart';
+import '../../transactions/data/prepared_transaction.dart';
+import '../../transactions/data/transaction.dart';
+import '../../transactions/state/transactions_view_model.dart';
+import '../../transactions/ui/record_form.dart';
 import '../data/chat_repository.dart';
 import '../state/chat_view_model.dart';
 import 'chat_screen.dart';
@@ -34,6 +41,9 @@ const _sources = {
   'search_knowledge': 'materi ARTA',
   'search_my_notes': 'catatan Anda',
 };
+
+/// Prepares something instead of reading it.
+const _drafting = 'draft_transaction';
 
 String _source(String tool) => _sources[tool] ?? 'data Anda';
 
@@ -105,7 +115,18 @@ class ConversationScreen extends ConsumerWidget {
                 padding: const EdgeInsets.only(bottom: gap),
                 child: message.isQuestion
                     ? _Question(message.content)
-                    : _Answer(message, announced: message.id == arrived),
+                    : _Answer(
+                        message,
+                        announced: message.id == arrived,
+                        // A correction is a later draft of the same thing.
+                        corrected:
+                            messages
+                                .lastWhere(
+                                  (m) => m.draft?.id == message.draft?.id,
+                                )
+                                .id !=
+                            message.id,
+                      ),
               ),
           ],
         ),
@@ -225,12 +246,19 @@ class _Question extends StatelessWidget {
 }
 
 class _Answer extends StatelessWidget {
-  const _Answer(this.message, {required this.announced});
+  const _Answer(
+    this.message, {
+    required this.announced,
+    required this.corrected,
+  });
 
   final ChatMessage message;
 
   /// Read aloud once it is complete, not word by word while it comes in.
   final bool announced;
+
+  /// Whether a later answer has the same draft, but better.
+  final bool corrected;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -245,6 +273,14 @@ class _Answer extends StatelessWidget {
           spacing: 10,
           children: [
             Text(message.content),
+            if (message.draft case final draft?)
+              if (corrected)
+                const IconLine(
+                  Icons.edit_note_rounded,
+                  'Draf ini diganti yang di bawah.',
+                )
+              else
+                _Draft(draft),
             if (message.citations.isNotEmpty)
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -259,16 +295,93 @@ class _Answer extends StatelessWidget {
                 'Jawabannya terlalu panjang dan terpotong di sini.',
                 color: artaColors.secondary,
               ),
-            if (message.tools.isNotEmpty)
+            if (message.tools.where((t) => t != _drafting).toList()
+                case final read when read.isNotEmpty)
               IconLine(
                 Icons.dataset_rounded,
-                'Dari data ARTA: ${message.tools.map(_source).toSet().join(', ')}',
+                'Dari data ARTA: ${read.map(_source).toSet().join(', ')}',
               ),
           ],
         ),
       ),
     ),
   );
+}
+
+/// A transaction that only counts once the user saves it, or what became of it.
+class _Draft extends ConsumerWidget {
+  const _Draft(this.draft);
+
+  final PreparedTransaction draft;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final names = ref.watch(namesProvider);
+    // With what was undone, which transactionsProvider leaves out.
+    final rows = ref.watch(localRowsProvider(RowType.transaction)).value;
+    final row = rows?.where((r) => r.id == draft.id).firstOrNull;
+    final recorded = row == null ? null : Transaction(row);
+    final saved = recorded?.deleted ?? true ? null : recorded;
+    const missing = 'Belum diisi';
+    final facts = saved != null
+        ? names.facts(saved)
+        : [
+            (
+              draft.type.label,
+              draft.amount == null ? missing : formatRupiah(draft.amount!),
+            ),
+            (
+              'Kategori',
+              draft.categoryId == null
+                  ? missing
+                  : names.category(draft.categoryId),
+            ),
+            (
+              'Dompet',
+              draft.accountId == null
+                  ? missing
+                  : names.account(draft.accountId),
+            ),
+            ('Tanggal', formatDate(draft.day)),
+            if (draft.merchant.isNotEmpty) ('Tempat', draft.merchant),
+            if (draft.note.isNotEmpty) ('Catatan', draft.note),
+          ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Divider(height: 17),
+        IconLine(
+          saved == null
+              ? Icons.edit_note_rounded
+              : Icons.check_circle_outline_rounded,
+          saved == null ? 'Draf, belum tersimpan' : 'Tersimpan di Transaksi',
+        ),
+        for (final (label, value) in facts) FactRow(label, value),
+        const SizedBox(height: 8),
+        Pressable(
+          child: saved == null
+              ? FilledButton(
+                  // Until the rows are here it may have been saved already.
+                  onPressed: rows == null
+                      ? null
+                      : () => unawaited(
+                          showPreparedForm(
+                            context,
+                            draft,
+                            only: recorded?.type,
+                          ),
+                        ),
+                  child: const Text('Periksa dan simpan'),
+                )
+              : FilledButton(
+                  style: quietButton,
+                  onPressed: () => context.go('/transaksi/${saved.id}'),
+                  child: const Text('Buka transaksi'),
+                ),
+        ),
+      ],
+    );
+  }
 }
 
 /// One source under an answer; the whole line opens it.
@@ -401,6 +514,8 @@ class _Answering extends ConsumerWidget {
                               ? 'Menyusun jawaban'
                               : tool == 'check_figures'
                               ? 'Memeriksa angkanya'
+                              : tool == _drafting
+                              ? 'Menyiapkan draf'
                               : 'Membaca ${_source(tool)}',
                           style: TextStyle(color: artaColors.onSurfaceVariant),
                         ),

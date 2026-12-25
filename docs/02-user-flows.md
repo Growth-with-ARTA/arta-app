@@ -97,7 +97,12 @@ Tanya → tulis atau pilih contoh pertanyaan, atau lanjutkan percakapan lama
 → "Membaca saldo dompet" → jawaban mengalir → "Dari data ARTA: saldo dompet"
 ```
 
-Sitasi yang bisa diketuk menyusul di F5.2.
+```text
+Tanya → "kopi 18rb pakai GoPay" → jawaban dengan draf, "belum tersimpan"
+→ Periksa dan simpan → lembar Catat yang sudah terisi → Simpan (Urungkan tersedia)
+```
+
+Isian yang tidak jelas tertulis "Belum diisi" di draf dan harus dipilih di lembar Catat; dompet yang biasa dipakai tidak diisikan. Sesudah disimpan, kartu yang sama berubah menjadi "Tersimpan di Transaksi" dengan tombol Buka transaksi. Ralat ("eh salah, 21rb") mengganti kartu sebelumnya untuk transaksi yang sama, jadi hanya satu yang tercatat, juga dari dua perangkat. Membuat draf butuh koneksi; menyimpannya tidak.
 
 Sebelum pertama kali: persetujuan di tab yang sama, dengan apa yang dikirim, kepada siapa, dan batas jawabannya. Dicabut di Akun, Privasi dan AI. Keduanya butuh koneksi. Tombol kirim berubah menjadi berhenti selama menjawab. Saat gagal, terputus, atau dihentikan: alasannya dan tombol coba lagi di bawah pertanyaannya. Saat kuota habis: jelaskan kapan bisa lagi. Pindah layar tidak menghentikan jawaban; keluar dari akun menghentikannya.
 

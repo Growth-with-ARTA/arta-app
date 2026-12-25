@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/api/auth_interceptor.dart';
 import '../../../core/session/session_view_model.dart';
+import '../../transactions/data/prepared_transaction.dart';
 
 final chatRepositoryProvider = Provider<ChatRepository>(
   (ref) => ChatRepository(
@@ -51,6 +52,7 @@ class ChatMessage {
     : isQuestion = true,
       tools = const [],
       citations = const [],
+      draft = null,
       isCut = false;
 
   ChatMessage.fromJson(Map<String, dynamic> json)
@@ -62,6 +64,10 @@ class ChatMessage {
         for (final item in json['citations'] as List? ?? const [])
           Citation.fromJson(item as Map<String, dynamic>),
       ],
+      draft = switch (json['draft']) {
+        final Map<String, dynamic> draft => PreparedTransaction.fromJson(draft),
+        _ => null,
+      },
       isCut = json['cut'] as bool;
 
   final String id;
@@ -73,6 +79,9 @@ class ChatMessage {
 
   /// The sources that [content] points to.
   final List<Citation> citations;
+
+  /// A transaction to look at and save.
+  final PreparedTransaction? draft;
 
   /// Whether the answer stopped at its longest length.
   final bool isCut;
@@ -160,7 +169,12 @@ class ChatRepository {
     try {
       final response = await _streaming.post<ResponseBody>(
         '/conversations/$conversation/messages',
-        data: {'id': question.id, 'content': question.content},
+        data: {
+          'id': question.id,
+          'content': question.content,
+          // This app can show a draft.
+          'drafts': true,
+        },
         cancelToken: cancel,
         options: Options(
           responseType: ResponseType.stream,
