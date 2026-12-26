@@ -148,3 +148,29 @@ String? usualAccount(
           active.firstOrNull)
       ?.id;
 }
+
+/// Puts the four [categories] that were used most in the last 90 days first.
+/// The others keep their places, so they stay where one looks for them.
+List<Category> frequentFirst(
+  List<Category> categories,
+  List<Transaction> transactions,
+  DateTime now,
+) {
+  final since = now.subtract(const Duration(days: 90));
+  final used = <String?, int>{};
+  for (final t in transactions) {
+    if (t.occurredAt.isAfter(since)) {
+      used.update(t.categoryId, (n) => n + 1, ifAbsent: () => 1);
+    }
+  }
+  final front =
+      (categories.indexed.where((c) => used[c.$2.id] != null).toList()
+            ..sort((a, b) {
+              final byUse = used[b.$2.id]!.compareTo(used[a.$2.id]!);
+              return byUse != 0 ? byUse : a.$1.compareTo(b.$1);
+            }))
+          .take(4)
+          .map((c) => c.$2)
+          .toList();
+  return [...front, ...categories.where((c) => !front.contains(c))];
+}

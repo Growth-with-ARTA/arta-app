@@ -257,6 +257,7 @@ void main() {
       '/menunggu',
       '/lupa-password',
       '/atur-ulang?token=abc',
+      '/kenalan',
     ]) {
       await _open(tester, FakeApi({}), path: path);
       expect(tester.takeException(), isNull, reason: path);

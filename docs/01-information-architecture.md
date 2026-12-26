@@ -20,11 +20,14 @@ Endpoint ditulis tanpa awalan `/api/v1`. Tabel ada di [model data](https://githu
 | Area | Layar | Endpoint | Tabel utama | Fase |
 |---|---|---|---|---|
 | Auth | Masuk, Daftar, Verifikasi email, Menunggu persetujuan, Lupa password, Atur ulang password | `/auth/*` | `users`, `email_tokens` | F1.2 |
+| Pengenalan (`/kenalan`) | Enam halaman cara memakai ARTA dengan angka contoh. Muncul sekali per perangkat sebelum Masuk, bisa dilewati, dan bisa dibuka lagi dari Masuk serta Akun, "Cara memakai ARTA" | statis | | F9.0a |
 | Akun | Setujui pengguna baru (hanya akun admin) | `/admin/registrations` | `users` | F1.3 |
 | Onboarding (`/mulai`) | Sambutan; Tentang Anda (jenis kelamin, tempat dan tanggal lahir, semuanya opsional); Periode (tanggal gajian) | `PATCH /me` | `users` | F2.0 |
 | Onboarding | Dompet dan saldo awal | `POST /accounts` | `accounts` | F2.0 |
-| Rencana | Dana darurat: status keluarga, basis, dan pengali, saat pertama dibuat | `PATCH /me`, `/goals` | `users`, `goals` | F3.2 |
+| Rencana | Dana darurat: keluarga, tanggungan, pekerjaan, basis, dan pengali, saat pertama dibuat | `PATCH /me`, `/goals` | `users`, `goals` | F3.2 |
 | Beranda | Total uang, ke mana uang pergi, belum tercatat, perhatian, harga pasar, saldo per dompet | `GET /overview`, `/sync` | `accounts`, `transactions` | F2.3 |
+| Beranda | Ke mana uang Anda (`/ke-mana`): per kategori, kecil tetapi sering, belum tercatat, dan tawaran memecah Belanja | `GET /analysis/spending` | `transactions` | F9.0 |
+| Beranda | Isi satu kategori (`/ke-mana/:id`), dan memindahkan beberapa sekaligus | `PATCH /transactions/{id}` | `transactions` | F9.0 |
 | Beranda | Grafik harga (`/harga/dolar`, `/harga/emas`, `/harga/bitcoin`): hari, minggu, bulan, 1 tahun, 5 tahun. Hanya saat online | `GET /market/history` | tidak disimpan | setelah F5.1 |
 | Catat | Lembar Pemasukan, Pengeluaran, Transfer | `POST /transactions` | `transactions` | F2.1 |
 | Transaksi | Daftar dan filter; Detail dan ubah | `/transactions` | `transactions` | F2.1 |
@@ -45,6 +48,7 @@ Endpoint ditulis tanpa awalan `/api/v1`. Tabel ada di [model data](https://githu
 | Tanya (`/tanya`) | Tulis pertanyaan, contoh pertanyaan, daftar percakapan | `GET /conversations` | `conversations` | F5.1 |
 | Tanya | Percakapan (`/tanya/:id`): jawaban mengalir, berhenti, coba lagi, ganti nama, hapus, sumber jawaban yang bisa diketuk (F5.2), dan draf transaksi (F7.0) | `/conversations/{id}/messages`, `PATCH`, `DELETE /conversations/{id}` | `messages` | F5.1 |
 | Akun | Profil (nama, jenis kelamin, tempat dan tanggal lahir) dan periode | `GET`, `PATCH /me` | `users` | F2.0 |
+| Akun | ARTA Maxxing (`/akun/maxxing`): data yang sudah dan belum terisi, alasan mengisinya, dan jalan ke formulirnya | `/sync`, `PATCH /me` | `users`, `accounts`, `recurring`, `goals` | F9.0a |
 | Akun | Kategori | `/categories` | `categories` | F2.0 |
 | Akun | Perangkat (sesi) | `/auth/sessions` | `refresh_tokens` | F2.4 |
 | Akun | Unduh data; Hapus akun (tidak untuk admin) | `GET /me/export`, `DELETE /me` | semua | F2.4 |

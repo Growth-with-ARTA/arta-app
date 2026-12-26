@@ -206,6 +206,7 @@ class SyncViewModel extends Notifier<SyncState> {
       FactName.benchmark,
       FactName.ladder,
       FactName.allocation,
+      FactName.spending,
     ]) {
       try {
         final answer = await _request(store, 'GET', '/analysis/${fact.name}');

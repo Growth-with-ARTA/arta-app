@@ -163,13 +163,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         if (accounts.isEmpty)
           TextButton(onPressed: _leave, child: const Text('Nanti saja')),
       ],
-      children: [if (_step > 1) _Progress(_step, _steps), ...children],
+      children: [if (_step > 1) StepProgress(_step, _steps), ...children],
     );
   }
 }
 
-class _Progress extends StatelessWidget {
-  const _Progress(this.step, this.steps);
+class StepProgress extends StatelessWidget {
+  const StepProgress(this.step, this.steps, {super.key});
 
   final int step;
   final int steps;

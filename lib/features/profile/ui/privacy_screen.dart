@@ -12,7 +12,7 @@ const _sections = [
     'Yang disimpan',
     'Nama, email, dan password Anda, serta semua yang Anda catat: dompet, '
         'utang, kategori, transaksi, anggaran, tujuan, dan pencocokan saldo. '
-        'Status keluarga, jenis kelamin, serta tempat dan tanggal lahir hanya '
+        'Status keluarga, tanggungan, pekerjaan, jenis kelamin, serta tempat dan tanggal lahir hanya '
         'disimpan bila Anda mengisinya. Password disimpan dalam bentuk acak yang tidak bisa dibaca '
         'kembali. Untuk setiap perangkat yang masuk, ARTA menyimpan jenis aplikasi atau browser dan '
         'waktu terakhir aktif.',
@@ -20,7 +20,7 @@ const _sections = [
   (
     'Dipakai untuk apa',
     'Hanya untuk menjalankan ARTA: menghitung saldo dan ringkasan Anda, '
-        'menyapa Anda dan menampilkan umur Anda di Akun, '
+        'menyarankan besar dana darurat, menyapa Anda, menampilkan umur Anda, '
         'menyamakan data di perangkat Anda, dan mengirim email tentang akun. '
         'Tidak ada iklan atau pelacak di aplikasi, dan data Anda tidak dijual.',
   ),

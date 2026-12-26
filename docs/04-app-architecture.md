@@ -142,4 +142,4 @@ Pembatalan sampai ke server dalam satu potongan, `401` tetap menjadi `DioExcepti
 - Harian: dev server web di lebar HP, tablet, dan desktop.
 - Manual tiap rilis: HP Android sungguhan, Chrome desktop, Safari iOS.
 
-Paket grafik: `fl_chart`. Simulator compounding menghitung di server dan tidak disimpan, jadi butuh koneksi. Indikator kesehatan, 50/30/20, 7 Tangga, dan rencana alokasi disimpan di perangkat saat sinkron, jadi tetap terbaca tanpa koneksi; API yang belum punya `/analysis/health`, `/analysis/benchmark`, `/analysis/ladder`, atau `/analysis/allocation` tidak menggagalkan sinkron. Notifikasi memakai `flutter_local_notifications`.
+Paket grafik: `fl_chart`. Simulator compounding menghitung di server dan tidak disimpan, jadi butuh koneksi. Indikator kesehatan, 50/30/20, 7 Tangga, rencana alokasi, dan ke mana uang pergi disimpan di perangkat saat sinkron, jadi tetap terbaca tanpa koneksi; API yang belum punya `/analysis/health`, `/analysis/benchmark`, `/analysis/ladder`, `/analysis/allocation`, atau `/analysis/spending` tidak menggagalkan sinkron. Notifikasi memakai `flutter_local_notifications`.

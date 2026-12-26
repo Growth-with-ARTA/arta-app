@@ -37,6 +37,8 @@ enum FactName {
   benchmark,
   ladder,
   allocation,
+  spending,
+  splitDeclined,
   sidebar,
   reminders,
   dailyReminder,

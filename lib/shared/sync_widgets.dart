@@ -216,6 +216,7 @@ class AmountRow extends StatelessWidget {
     this.amountColor,
     this.below,
     this.onTap,
+    this.opensPage = true,
   });
 
   final Widget leading;
@@ -225,6 +226,7 @@ class AmountRow extends StatelessWidget {
   final Color? amountColor;
   final Widget? below;
   final VoidCallback? onTap;
+  final bool opensPage;
 
   @override
   Widget build(BuildContext context) {
@@ -255,6 +257,7 @@ class AmountRow extends StatelessWidget {
             ),
       below: below,
       onTap: onTap,
+      opensPage: opensPage,
     );
   }
 }

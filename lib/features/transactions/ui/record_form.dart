@@ -87,18 +87,21 @@ Future<void> showGoalTransaction(
 );
 
 /// Plans a transaction that comes back, or changes [edit].
-Future<void> showRecurringForm(BuildContext context, {Recurring? edit}) =>
-    showArtaSheet<bool>(
-      context,
-      (_) => _RecordForm(
-        edit: edit,
-        repeats: true,
-        type: edit?.type ?? TransactionType.expense,
-        accountId: edit?.accountId,
-        toAccountId: edit?.toAccountId,
-        amount: edit?.amount ?? 0,
-      ),
-    );
+Future<void> showRecurringForm(
+  BuildContext context, {
+  Recurring? edit,
+  TransactionType type = TransactionType.expense,
+}) => showArtaSheet<bool>(
+  context,
+  (_) => _RecordForm(
+    edit: edit,
+    repeats: true,
+    type: edit?.type ?? type,
+    accountId: edit?.accountId,
+    toAccountId: edit?.toAccountId,
+    amount: edit?.amount ?? 0,
+  ),
+);
 
 /// The rows that open in place to choose from.
 enum _Picker { category, from, to, rhythm }
@@ -193,6 +196,11 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
   bool _feeInside = false;
   late bool _skipBalance = _before?.skipBalance ?? false;
   _Picker? _open;
+
+  /// As they were on opening, so that no category moves under a finger.
+  late final _recorded =
+      ref.read(transactionsProvider).value ?? const <Transaction>[];
+  final _opened = DateTime.now();
   bool _tried = false;
   bool _busy = false;
 
@@ -314,12 +322,17 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
           a,
     ];
     if (accounts.isEmpty) return const NoWallet();
-    final categories = [
-      for (final c in ref.watch(categoriesProvider).value ?? const <Category>[])
-        if (c.type == _type.category &&
-            (!c.archived || c.id == _before?.categoryId))
-          c,
-    ];
+    final categories = frequentFirst(
+      [
+        for (final c
+            in ref.watch(categoriesProvider).value ?? const <Category>[])
+          if (c.type == _type.category &&
+              (!c.archived || c.id == _before?.categoryId))
+            c,
+      ],
+      _recorded,
+      _opened,
+    );
     final categoryOptions = [
       for (final c in categories) (c.id, c.name, c.icon),
     ];

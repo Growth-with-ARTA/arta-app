@@ -25,6 +25,20 @@ enum Gender {
   final String title;
 }
 
+/// The names are those of the API.
+enum Employment {
+  employee('Karyawan tetap'),
+  contract('Karyawan kontrak'),
+  freelance('Pekerja lepas'),
+  business('Punya usaha'),
+  student('Pelajar'),
+  none('Tidak bekerja');
+
+  const Employment(this.label);
+
+  final String label;
+}
+
 class Me {
   Me.fromJson(Map<String, dynamic> json)
     : email = json['email'] as String,
@@ -36,6 +50,8 @@ class Me {
       maritalStatus = json['marital_status'] as String?,
       hasChildren = json['has_children'] as bool?,
       plansChildren = json['plans_children'] as bool?,
+      supportsOthers = json['supports_others'] as bool?,
+      employment = Employment.values.asNameMap()[json['employment']],
       emergencyBasis = json['emergency_basis'] as String? ?? 'expense',
       emergencyMultiplier = json['emergency_multiplier'] as int?,
       gender = Gender.values.asNameMap()[json['gender']],
@@ -56,10 +72,14 @@ class Me {
   final DateTime periodStart;
   final DateTime periodEnd;
 
-  /// "single" or "married"; null until the user says so, like the next two.
+  /// "single" or "married"; null until the user says so, like all until [employment].
   final String? maritalStatus;
   final bool? hasChildren;
   final bool? plansChildren;
+
+  /// Someone besides a partner and children, such as parents.
+  final bool? supportsOthers;
+  final Employment? employment;
 
   /// "expense" or "income".
   final String emergencyBasis;

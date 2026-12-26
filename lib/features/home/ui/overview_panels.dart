@@ -17,6 +17,7 @@ import '../../overview/state/overview_view_model.dart';
 import '../../plan/data/budget.dart';
 import '../../plan/state/budgets_view_model.dart';
 import '../../plan/ui/budget_section.dart';
+import '../../spending/ui/spending_screen.dart';
 
 /// Where the money went, or why that is not there yet.
 class OverviewPanels extends ConsumerWidget {
@@ -66,7 +67,8 @@ class _Period extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final quiet = text.bodySmall?.copyWith(color: artaColors.onSurfaceVariant);
     final o = overview;
-    return Panel(
+    final figures = Padding(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -117,6 +119,13 @@ class _Period extends StatelessWidget {
           if (o.unrecordedIn > 0)
             FactRow('Masuk, belum tercatat', formatRupiah(o.unrecordedIn)),
         ],
+      ),
+    );
+    return Panel(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [figures, const SpendingEntry()],
       ),
     );
   }

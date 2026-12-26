@@ -17,6 +17,7 @@ import '../../../shared/page.dart';
 import '../../../shared/surfaces.dart';
 import '../../../shared/sync_widgets.dart';
 import '../../../shared/theme.dart';
+import '../../profile/state/me_view_model.dart';
 import '../state/compounding_view_model.dart';
 
 /// The way in, on Wawasan.
@@ -290,13 +291,13 @@ class _NumberField extends StatelessWidget {
 }
 
 /// The end of the simulation, what it is made of, and how it got there.
-class _Result extends StatelessWidget {
+class _Result extends ConsumerWidget {
   const _Result(this.simulation);
 
   final CompoundingResult simulation;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
     final quiet = text.bodySmall?.copyWith(color: artaColors.onSurfaceVariant);
     final used = simulation.scenario;
@@ -312,6 +313,8 @@ class _Result extends StatelessWidget {
               style: text.titleMedium,
             ),
           ),
+          if (ref.watch(meProvider)?.age case final age?)
+            Text('Saat Anda berumur ${age + last.year} tahun.', style: quiet),
           // Again, as the header is scrolled away when the result arrives.
           Text(
             'Simulasi, bukan jaminan. Hasil nyata bisa berbeda.',

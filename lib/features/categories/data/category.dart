@@ -50,6 +50,19 @@ class Category {
   ];
 }
 
+/// What the needs and the wants consist of; the names are those of the API.
+enum PieceKind { category, fee, debt }
+
+/// The category that hides the most, and what it can be split into. New
+/// accounts get all of them from the server.
+const shopping = 'Belanja';
+const shoppingParts = [
+  'Pakaian & Aksesori',
+  'Gadget & Elektronik',
+  'Perawatan Diri',
+  'Rumah & Perabot',
+];
+
 /// For the categories that every account starts with.
 const _icons = {
   'Makan & Minum': Icons.restaurant_rounded,
@@ -60,7 +73,11 @@ const _icons = {
   'Pendidikan': Icons.school_rounded,
   'Keluarga': Icons.family_restroom_rounded,
   'Sedekah & Donasi': Icons.volunteer_activism_rounded,
-  'Belanja': Icons.shopping_bag_rounded,
+  'Pakaian & Aksesori': Icons.checkroom_rounded,
+  'Gadget & Elektronik': Icons.devices_rounded,
+  'Perawatan Diri': Icons.spa_rounded,
+  'Rumah & Perabot': Icons.chair_rounded,
+  shopping: Icons.shopping_bag_rounded,
   'Hiburan': Icons.movie_rounded,
   'Hobi': Icons.palette_rounded,
   'Gaji': Icons.work_rounded,

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/session/session_view_model.dart';
 import '../core/sync/sync_view_model.dart';
+import '../features/onboarding/state/intro_view_model.dart';
 import '../features/plan/state/reminders.dart';
 import '../shared/surfaces.dart';
 import '../shared/theme.dart';
@@ -50,9 +51,11 @@ class _ArtaAppState extends ConsumerState<ArtaApp> {
     debugShowCheckedModeBanner: false,
     builder: (context, child) => Ambient(
       child: Splash(
-        ready: ref.watch(
-          sessionProvider.select((s) => s.status != SessionStatus.loading),
-        ),
+        ready:
+            ref.watch(introSeenProvider) != null &&
+            ref.watch(
+              sessionProvider.select((s) => s.status != SessionStatus.loading),
+            ),
         child: child!,
       ),
     ),

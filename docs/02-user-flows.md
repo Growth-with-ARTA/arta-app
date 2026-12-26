@@ -10,7 +10,7 @@ Daftar (nama, email, password) → email verifikasi → isi password untuk konfi
 
 Layar "Menunggu persetujuan" menjelaskan bahwa akun akan diperiksa dan kabarnya dikirim lewat email.
 
-Onboarding pendek, muncul selama akun belum punya dompet, dan bisa dilewati dengan "Nanti saja". Status keluarga, dana darurat, dan persetujuan AI diminta saat fiturnya pertama dibuka, dengan penjelasan kenapa dibutuhkan.
+Onboarding pendek, muncul selama akun belum punya dompet, dan bisa dilewati dengan "Nanti saja". Pengenalan sebelum masuk ada di [bagian P](#p-pengenalan-dan-arta-maxxing). Status keluarga, dana darurat, dan persetujuan AI diminta saat fiturnya pertama dibuka, dengan penjelasan kenapa dibutuhkan.
 
 ## B. Catat pengeluaran (jalur tercepat)
 
@@ -18,7 +18,7 @@ Onboarding pendek, muncul selama akun belum punya dompet, dan bisa dilewati deng
 Transaksi → Catat → nominal (keypad langsung terbuka) → kategori → Simpan
 ```
 
-Di layar lebar tombol Catat selalu ada di sidebar. Setelah kategori dipilih, daftarnya menciut menjadi satu baris sehingga Simpan langsung terlihat. Dompet terakhir dipakai sebagai default. Tanggal default sekarang. Bila tanggalnya sebelum hari ini, muncul sakelar **Saldo tetap** untuk transaksi lama yang sudah termasuk di saldo. Catatan dan merchant opsional. Setelah simpan muncul "Tersimpan" dengan tombol **Urungkan**; tidak ada layar review. Tanpa koneksi alurnya sama: transaksi tersimpan di perangkat bertanda "menunggu sinkron" dan terkirim sendiri nanti.
+Di layar lebar tombol Catat selalu ada di sidebar. Empat kategori yang paling sering dipakai dalam 90 hari terakhir ada di depan; sisanya tetap di urutannya. Setelah kategori dipilih, daftarnya menciut menjadi satu baris sehingga Simpan langsung terlihat. Dompet terakhir dipakai sebagai default. Tanggal default sekarang. Bila tanggalnya sebelum hari ini, muncul sakelar **Saldo tetap** untuk transaksi lama yang sudah termasuk di saldo. Catatan dan merchant opsional. Setelah simpan muncul "Tersimpan" dengan tombol **Urungkan**; tidak ada layar review. Tanpa koneksi alurnya sama: transaksi tersimpan di perangkat bertanda "menunggu sinkron" dan terkirim sendiri nanti.
 
 ## C. Transfer dengan admin
 
@@ -140,6 +140,42 @@ Email "ada pendaftaran baru" → Akun → Setujui pengguna baru
 → Setujui atau Tolak (nama, email, tanggal daftar)
 Akun aktif → Cabut akses (dengan konfirmasi)
 ```
+
+## O. Ke mana uang Anda
+
+```text
+Beranda → Lihat rinciannya → total, per kategori, kecil tetapi sering, belum tercatat
+→ ketuk kategori → pilih beberapa → Pindahkan → kategori tujuan
+```
+
+Kartu di Beranda sudah menyebut tiga yang terbesar. Bila periode berjalan masih kosong, yang tampil lebih dulu periode lalu. Pindah kategori bisa diurungkan dan bisa dilakukan tanpa koneksi; angkanya menyusul setelah tersinkron.
+
+Akun yang punya Belanja tetapi belum punya pecahannya mendapat tawaran "Pecah Belanja?". "Pecah" menambahkan empat kategori di kelompok yang sama dengan Belanja, lalu membuka isi Belanja. "Tidak perlu" menutupnya di perangkat itu.
+
+## P. Pengenalan dan ARTA Maxxing
+
+**Pengenalan** menjawab dua hal: ARTA untuk apa, dan bagian mana dipakai untuk apa.
+
+1. Pertama kali ARTA dibuka di sebuah perangkat, `/kenalan` muncul sebelum Masuk: ke mana uang pergi, dompet, mencatat, yang kecil tetapi sering, rencana, dan milik siapa datanya. Tiap halaman menyebut tempatnya di aplikasi.
+2. Lanjut, Kembali, atau geser. "Lewati" selalu ada.
+3. Halaman terakhir menawarkan "Buat akun" dan "Saya sudah punya akun". Untuk yang sudah masuk, tombolnya "Lengkapi data saya".
+
+Penandanya disimpan di perangkat, bukan di akun, karena saat itu belum ada akun. Orang yang sesinya berakhir langsung ke Masuk, supaya alasannya terbaca. Semua angkanya contoh dan ditulis begitu.
+
+**ARTA Maxxing** (`/akun/maxxing`) menunjukkan apa yang belum diketahui ARTA. Setiap baris yang kosong menyebut kegunaannya, dan ketukan membuka formulir yang sudah ada:
+
+| Data | Dipakai untuk | Dibuka |
+|---|---|---|
+| Dompet dan utang | semua saldo dan ringkasan | formulir dompet |
+| Gaji atau pemasukan | pembanding pengeluaran, rencana alokasi, pengingat | transaksi berulang, langsung Pemasukan |
+| Status dan anak | pengali dana darurat, tangga 5 | Keluarga dan pekerjaan |
+| Tanggungan lain | pengali dana darurat | Keluarga dan pekerjaan |
+| Pekerjaan | pengali dana darurat | Keluarga dan pekerjaan |
+| Dana darurat | target dan kemajuannya | formulir dana darurat |
+| Keinginan | rencana alokasi | formulir tujuan |
+| Tanggal lahir | umur saat hasil Simulator tercapai | Profil dan periode |
+
+Aturannya: jangan menambah baris yang belum dipakai ARTA. Alasan yang ditulis harus benar. Tidak ada pertanyaan ganda: gaji dibaca dari transaksi berulang, keinginan dari tujuan. Semuanya opsional, dan tidak ada baris yang memblokir fitur.
 
 ## Uji kegunaan
 

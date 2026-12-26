@@ -21,6 +21,7 @@ import '../../../shared/theme.dart';
 import '../../admin/state/registrations_view_model.dart';
 import '../../plan/state/reminders.dart';
 import '../../plan/ui/reminder_switch.dart';
+import '../../readiness/ui/readiness_screen.dart';
 import '../state/me_view_model.dart';
 import '../state/update_download.dart';
 import 'my_data_sheets.dart';
@@ -102,6 +103,7 @@ class AccountScreen extends ConsumerWidget {
                             (_) => ProfileSheet(me),
                           ),
                         ),
+                      const ReadinessEntry(),
                       PanelRow(
                         leading: const IconTile(Icons.category_rounded),
                         title: 'Kategori',
@@ -173,6 +175,11 @@ class AccountScreen extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Column(
                     children: [
+                      PanelRow(
+                        leading: const IconTile(Icons.menu_book_rounded),
+                        title: 'Cara memakai ARTA',
+                        onTap: () => context.go('/kenalan'),
+                      ),
                       PanelRow(
                         leading: const IconTile(Icons.system_update_rounded),
                         title: 'Cek pembaruan',

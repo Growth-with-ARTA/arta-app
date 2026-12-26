@@ -82,8 +82,6 @@ class Division {
 
 typedef Target = ({int amount, int percent});
 
-enum PieceKind { category, fee, debt }
-
 typedef Piece = ({
   PieceKind kind,
   String? categoryId,

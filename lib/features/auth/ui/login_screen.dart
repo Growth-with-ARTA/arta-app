@@ -58,6 +58,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           onPressed: () => context.go('/daftar'),
           child: const Text('Belum punya akun? Daftar'),
         ),
+        TextButton(
+          onPressed: () => context.go('/kenalan'),
+          style: TextButton.styleFrom(
+            foregroundColor: artaColors.onSurfaceVariant,
+          ),
+          child: const Text('Kenalan dengan ARTA'),
+        ),
       ],
       children: [
         if (notice != null && state.error == null) AuthNotice(notice),

@@ -6,6 +6,7 @@ import 'package:arta/core/api/api_client.dart';
 import 'package:arta/core/db/local_database.dart';
 import 'package:arta/core/session/token_store.dart';
 import 'package:arta/core/sync/local_store.dart';
+import 'package:arta/features/onboarding/data/intro_store.dart';
 import 'package:arta/features/plan/state/reminders.dart';
 import 'package:arta/main.dart';
 import 'package:dio/dio.dart';
@@ -206,6 +207,60 @@ Reply benchmarkReply({
     },
   );
 }
+
+/// December and, when given, November. See [spendingPeriod].
+Reply spendingReply([List<Map<String, Object?>>? periods]) => (
+  200,
+  {
+    'periods': periods ?? [spendingPeriod()],
+  },
+);
+
+/// Each piece is kind, category, amount, percent, count, previous; each habit
+/// is merchant, category, amount, count.
+Map<String, Object?> spendingPeriod({
+  int month = 12,
+  int total = 0,
+  int? previous,
+  List<(String, String?, int, int?, int, int?)> pieces = const [],
+  (int, int, int) small = (50000, 0, 0),
+  List<(String, String, int, int)> often = const [],
+  int unrecorded = 0,
+}) => {
+  'period': {
+    'start': '2026-$month-01',
+    'end': '2026-$month-${month == 12 ? 31 : 30}',
+  },
+  'total': total,
+  'previous': previous,
+  'pieces': [
+    for (final (kind, category, amount, percent, count, before) in pieces)
+      {
+        'kind': kind,
+        'category_id': category,
+        'bucket': 'wants',
+        'amount': amount,
+        'percent': percent,
+        'count': count,
+        'previous': before,
+      },
+  ],
+  'small': {
+    'limit': small.$1,
+    'total': small.$2,
+    'count': small.$3,
+    'often': [
+      for (final (merchant, category, amount, count) in often)
+        {
+          'merchant': merchant,
+          'category_id': category,
+          'amount': amount,
+          'count': count,
+        },
+    ],
+  },
+  'unrecorded': {'out': unrecorded, 'in': 0},
+};
 
 /// Each step is applicable, met, and progress as value, target, percent. The
 /// default is that of someone who has just begun.
@@ -574,6 +629,7 @@ class FakeApi implements HttpClientAdapter {
           if (name == 'overview') overviewReply(),
           if (name == 'health') healthReply(),
           if (name == 'benchmark') benchmarkReply(),
+          if (name == 'spending') spendingReply(),
           if (name == 'ladder') ladderReply(),
           if (name == 'allocation') allocationReply(),
           if (name == 'compounding') compoundingReply(),
@@ -601,6 +657,18 @@ class FakeApi implements HttpClientAdapter {
 
   @override
   void close({bool force = false}) {}
+}
+
+class MemoryIntroStore implements IntroStore {
+  MemoryIntroStore({this.seen = true});
+
+  bool seen;
+
+  @override
+  Future<bool> isSeen() async => seen;
+
+  @override
+  Future<void> markSeen() async => seen = true;
 }
 
 class MemoryTokenStore implements TokenStore {
@@ -651,12 +719,19 @@ List<Override> fakeOverrides(
   FakeApi api,
   TokenStore store, [
   MemoryDevice? device,
+  IntroStore? intro,
 ]) => [
   dioProvider.overrideWithValue(fakeDio(api)),
   tokenStoreProvider.overrideWithValue(store),
   databaseOpenerProvider.overrideWithValue((device ?? MemoryDevice()).open),
+  introStoreProvider.overrideWithValue(intro ?? MemoryIntroStore()),
+  // Last: plan_test.dart puts its own in this place.
   remindersProvider.overrideWithValue(null),
 ];
 
-Widget artaWith(FakeApi api, TokenStore store, [MemoryDevice? device]) =>
-    ArtaRoot(overrides: fakeOverrides(api, store, device));
+Widget artaWith(
+  FakeApi api,
+  TokenStore store, [
+  MemoryDevice? device,
+  IntroStore? intro,
+]) => ArtaRoot(overrides: fakeOverrides(api, store, device, intro));

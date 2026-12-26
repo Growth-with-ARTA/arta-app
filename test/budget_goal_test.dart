@@ -424,6 +424,7 @@ void main() {
       'marital_status': 'married',
       'has_children': false,
       'plans_children': true,
+      'employment': '',
       'emergency_basis': 'expense',
       'emergency_multiplier': 0,
     });

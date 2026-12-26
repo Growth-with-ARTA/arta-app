@@ -23,13 +23,18 @@ import '../features/insights/ui/ladder_screen.dart';
 import '../features/insights/ui/period_insight_screen.dart';
 import '../features/market/data/price_history.dart';
 import '../features/market/ui/price_screen.dart';
+import '../features/onboarding/state/intro_view_model.dart';
 import '../features/onboarding/state/onboarding_view_model.dart';
+import '../features/onboarding/ui/intro_screen.dart';
 import '../features/onboarding/ui/onboarding_screen.dart';
 import '../features/plan/ui/plan_screen.dart';
 import '../features/profile/ui/account_screen.dart';
 import '../features/profile/ui/ai_consent.dart';
 import '../features/profile/ui/devices_screen.dart';
 import '../features/profile/ui/privacy_screen.dart';
+import '../features/readiness/ui/readiness_screen.dart';
+import '../features/spending/ui/move_screen.dart';
+import '../features/spending/ui/spending_screen.dart';
 import '../features/transactions/ui/transaction_detail_screen.dart';
 import '../features/transactions/ui/transactions_screen.dart';
 import 'adaptive_shell.dart';
@@ -37,9 +42,9 @@ import 'adaptive_shell.dart';
 /// Only for people who are not signed in.
 const _signedOutPaths = {'/masuk', '/daftar', '/lupa-password', '/menunggu'};
 
-/// Work whether or not someone is signed in: the links in emails, and the
-/// privacy policy.
-const _openPaths = {'/verifikasi', '/atur-ulang', '/privasi'};
+/// Work whether or not someone is signed in: the links in emails, the privacy
+/// policy and the introduction.
+const _openPaths = {'/verifikasi', '/atur-ulang', '/privasi', '/kenalan'};
 
 final routerProvider = Provider<GoRouter>((ref) {
   // The router must live on when the session changes; it only looks again at
@@ -58,7 +63,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       final signedOutPath = _signedOutPaths.contains(path);
       return switch (ref.read(sessionProvider).status) {
         SessionStatus.loading => null, // ArtaApp shows no page yet.
-        SessionStatus.signedOut => signedOutPath ? null : '/masuk',
+        SessionStatus.signedOut when signedOutPath => null,
+        // Someone new; a session that ended has something else to say.
+        SessionStatus.signedOut
+            when path == '/' &&
+                ref.read(introSeenProvider) == false &&
+                ref.read(sessionProvider).notice == null =>
+          '/kenalan',
+        SessionStatus.signedOut => '/masuk',
         // Akun stays open, so a new user can sign out too.
         SessionStatus.signedIn
             when ref.read(needsOnboardingProvider) &&
@@ -92,6 +104,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             ResetPasswordScreen(token: state.uri.queryParameters['token']!),
       ),
       GoRoute(path: '/privasi', builder: (_, _) => const PrivacyScreen()),
+      GoRoute(path: '/kenalan', builder: (_, _) => const IntroScreen()),
       GoRoute(path: '/mulai', builder: (_, _) => const OnboardingScreen()),
       ShellRoute(
         builder: (context, state, child) => AdaptiveShell(child: child),
@@ -150,6 +163,19 @@ final routerProvider = Provider<GoRouter>((ref) {
                   // Of another price, nothing of this one may stay.
                   return PriceScreen(asset, key: ValueKey(asset));
                 },
+              ),
+              GoRoute(
+                path: 'ke-mana',
+                builder: (_, _) => const SpendingScreen(),
+                routes: [
+                  GoRoute(
+                    path: ':id',
+                    builder: (_, state) {
+                      final id = state.pathParameters['id']!;
+                      return MoveScreen(id, key: ValueKey(id));
+                    },
+                  ),
+                ],
               ),
               GoRoute(path: 'rencana', builder: (_, _) => const PlanScreen()),
               GoRoute(
@@ -226,6 +252,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'kategori',
                     builder: (_, _) => const CategoriesScreen(),
+                  ),
+                  GoRoute(
+                    path: 'maxxing',
+                    builder: (_, _) => const ReadinessScreen(),
                   ),
                   GoRoute(
                     path: 'ai',
