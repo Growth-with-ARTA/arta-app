@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -193,6 +194,8 @@ class _AmountsTabState extends ConsumerState<AmountsTab> {
                           goBack,
                   },
                   child: GestureDetector(
+                    // Else it lags behind the finger, and cannot reach the edge.
+                    dragStartBehavior: DragStartBehavior.down,
                     onPanStart: (_) => setState(() {
                       _held = rest;
                       _heldFloats = place.x != null;

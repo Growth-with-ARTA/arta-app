@@ -677,6 +677,38 @@ void main() {
     });
   }
 
+  testWidgets('a slow push that ends at the side of the screen docks it', (
+    tester,
+  ) async {
+    await _open(tester);
+    await tester.tap(eye);
+    await tester.pumpAndSettle();
+    final room = 389 - tester.getCenter(eye).dx;
+    await tester.timedDrag(eye, Offset(room, 0), const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(saying('Keluarkan tombol mata'), findsOneWidget);
+  });
+
+  // As the browser sent it: two moves, 1 and 17 ms after the finger came down.
+  testWidgets('a throw of two moves docks it', (tester) async {
+    await _open(tester);
+    await tester.tap(eye);
+    await tester.pumpAndSettle();
+    await pull(tester, const Offset(-85, 0));
+    final from = tester.getCenter(eye);
+    final room = 384 - from.dx;
+    final finger = await tester.startGesture(from);
+    for (final (i, time) in [1, 17].indexed) {
+      await finger.moveTo(
+        from + Offset(room / 2 * (i + 1), 0),
+        timeStamp: Duration(milliseconds: time),
+      );
+    }
+    await finger.up(timeStamp: const Duration(milliseconds: 55));
+    await tester.pumpAndSettle();
+    expect(saying('Keluarkan tombol mata'), findsOneWidget);
+  });
+
   testWidgets('Android does not go back on a pull at the eye', (tester) async {
     final rects = <Object?>[];
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
