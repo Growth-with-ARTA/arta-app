@@ -1,10 +1,10 @@
 # Handoff ARTA App
 
-Terakhir diperbarui: 2026-12-26.
+Terakhir diperbarui: 2026-12-27.
 
 ## Ringkas
 
-- Rilis terbaru `v0.10.2` (F1.0 sampai F9.3, 2026-12-26): web dan [APK](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.10.2). Butuh API `v0.10.0`. Di Samsung A35 terakhir tercatat `v0.6.0`; pembaruannya lewat Akun, Cek pembaruan.
+- Rilis terbaru `v0.10.2` (F1.0 sampai F9.3, 2026-12-26): web dan [APK](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.10.2). Butuh API `v0.10.0`. Terpasang di Samsung A35 sejak 2026-12-27.
 - `v0.10.1` dan `v0.10.2` menyusul `v0.10.0` di hari yang sama: mata di tepi layar bisa dikeluarkan menjadi tombol melayang (permintaan pengelola), dan di `v0.10.2` lemparannya kembali ke tepi diperbaiki.
 - `v0.8.1` dirilis 2026-12-25: pembaruan Android diunduh di dalam ARTA, bisa dijeda dan dilanjutkan, dan dipasang kapan saja. Versi sebelum itu masih mengunduh lewat browser, jadi unduhan di dalam aplikasi baru terasa pada pembaruan setelah `v0.8.1`.
 - `v0.8.2` dirilis 2026-12-25: huruf lebih kecil dan ringan, paragraf panjang rata kiri-kanan (keduanya permintaan pengelola), dan di layar selebar 320 nominal pindah ke bawah nama. Ini pembaruan pertama yang bisa dipakai menguji unduhan di dalam aplikasi dari `v0.8.1`.
@@ -64,7 +64,7 @@ Terakhir diperbarui: 2026-12-26.
 
 Fase dan tugas lengkap ada di [roadmap](https://github.com/Growth-with-ARTA/arta-api/blob/main/docs/10-roadmap.md). Di tiap fase, API dikerjakan lebih dulu.
 
-1. M1 sampai M9 sudah dirilis; belum ada milestone berikutnya yang disepakati. Yang perlu dicoba di HP: pembaruan ke `v0.10.2` lewat Akun, semua layar M9, tombol mata yang ditarik dari tepi, draf di Tanya ARTA, dan pengingat 20.15.
+1. M1 sampai M9 sudah dirilis; belum ada milestone berikutnya yang disepakati. Diperiksa di Samsung A35 (Android 17) 2026-12-27 lewat `adb`: Cek pembaruan, Ke mana uang Anda, lembar Jeda beli, ARTA Maxxing, draf di Tanya ARTA sampai lembar Catat, dan tombol mata (tarik pelan dan cepat dari tepi, geser, lempar, naik turun) tanpa memicu gestur kembali Android. Notifikasi 20.15 tercatat muncul 2026-12-26. Tidak ada yang disimpan, jadi Simpan draf, Jeda beli sampai diputuskan, lembar "Sisihkan dulu?", dan pengenalan sebelum masuk belum dicoba di HP.
 2. Sisa pemeriksaan F1.4 dan butir untuk pengelola ada di [HANDOFF API](https://github.com/Growth-with-ARTA/arta-api/blob/main/HANDOFF.md#langkah-berikutnya).
 
 Setiap rilis: naikkan versi di `pubspec.yaml` dan `AppConfig.version` bersama, pasang API lebih dulu, lalu ikuti [docs/05-release.md](docs/05-release.md). APK untuk HP pengelola diambil dari rilis GitHub, jadi kunci di laptop tidak perlu dipakai.
@@ -78,7 +78,8 @@ Setiap rilis: naikkan versi di `pubspec.yaml` dan `AppConfig.version` bersama, p
 - Unduhan pembaruan di dalam aplikasi (`v0.8.1`) di HP Android sungguhan: jeda, lanjut setelah ARTA ditutup, dan pemasang yang terbuka. Yang sudah diuji: jeda dan lanjut dengan APK `v0.8.0` asli dari GitHub (dijalankan di laptop), APK-nya bisa dibangun, dan web tetap jalan.
 - `v0.6.0` di Samsung A35: terpasang sebagai pembaruan langsung dari `v0.5.0` (2026-12-24), tetapi belum dibuka. Yang perlu dilihat: sesi tetap masuk, grafik harga, sumber jawaban, dan lembar Traktir kopi (tampil, bisa digulir, kolom isian tidak tertutup keyboard).
 - SQLite di Safari iOS.
-- Pengingat pukul 20.15 di HP Android sungguhan: pertanyaan izinnya, muncul setiap malam, dan tetap ada setelah HP dimulai ulang.
+- Pengingat pukul 20.15 yang tetap ada setelah HP dimulai ulang tanpa membuka ARTA.
+- TalkBack dengan suara. Dari label yang dibaca Android di layar yang diperiksa, semua tombol bernama dan nominal tersamar. Di Rencana, kalimat dari beberapa kartu yang masih kosong menyatu menjadi satu bacaan panjang; belum diperbaiki.
 
 ## Rahasia (tidak pernah ada di repo)
 
