@@ -108,7 +108,8 @@ Tombol mata menyamarkan nominal di satu tempat, `core/format.dart`:
 - Nominal pengguna ditulis lewat `formatRupiah` atau `formatCompact`, harga pasar lewat `formatPrice`. Teks bebas dari AI atau pengguna lewat `maskText`.
 - Teks yang bisa berisi nominal memakai `AmountText`, bukan `Text`, supaya pembaca layar menyebut "nominal disembunyikan". Label `Semantics` memakai `spoken`.
 - Pilihannya ada di `HiddenAmounts` (`core/hidden_amounts.dart`), disimpan di luar SQLite karena harus diketahui sebelum layar pertama tampil. Saat berubah, seluruh pohon widget dibangun ulang tanpa mengganti layar yang terbuka. Provider yang menulis nominal ke dalam teks harus ikut memantaunya.
-- Layar baru didaftarkan di `test/hidden_amounts_test.dart`; tesnya gagal bila belum.
+- Tombolnya `AmountsEye`, dipasang lewat `amounts` di `ArtaPage`.
+- Layar baru didaftarkan di `test/hidden_amounts_test.dart`; tesnya gagal bila belum, atau bila layarnya tidak punya tepat satu tombol mata.
 
 ## Chat streaming
 

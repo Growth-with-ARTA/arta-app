@@ -7,7 +7,6 @@ import 'package:intl/intl.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../core/format.dart';
-import '../../../core/hidden_amounts.dart';
 import '../../../core/row_type.dart';
 import '../../../core/sync/local_row.dart';
 import '../../../core/sync/sync_view_model.dart';
@@ -108,7 +107,7 @@ class _Money extends StatelessWidget {
         const Row(
           children: [
             Flexible(child: GroupLabel('Total uang')),
-            _Eye(),
+            AmountsEye(),
           ],
         ),
         FittedBox(
@@ -165,25 +164,6 @@ class _Money extends StatelessWidget {
               ),
             ),
         ],
-      ),
-    );
-  }
-}
-
-/// Hides every amount in ARTA, or shows them again.
-class _Eye extends ConsumerWidget {
-  const _Eye();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final hidden = ref.watch(hiddenAmountsProvider) ?? false;
-    return IconButton(
-      tooltip: hidden ? 'Tampilkan nominal' : 'Sembunyikan nominal',
-      color: artaColors.onSurfaceVariant,
-      iconSize: 20,
-      onPressed: ref.read(hiddenAmountsProvider.notifier).toggle,
-      icon: Icon(
-        hidden ? Icons.visibility_off_rounded : Icons.visibility_rounded,
       ),
     );
   }

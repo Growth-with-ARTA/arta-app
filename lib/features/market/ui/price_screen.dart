@@ -35,10 +35,7 @@ class PriceScreen extends ConsumerWidget {
     return ArtaPage(
       title: asset.title,
       backTo: '/',
-      status: const IconLine(
-        Icons.info_outline_rounded,
-        'Hanya informasi, bukan saran jual beli',
-      ),
+      note: 'Hanya informasi, bukan saran jual beli',
       onRefresh: () => ref.refresh(priceHistoryProvider(asset).future),
       children: [
         Panel(

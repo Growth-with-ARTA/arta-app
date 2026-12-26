@@ -52,6 +52,7 @@ class AccountDetailScreen extends ConsumerWidget {
     final uncounted = ref.watch(uncountedProvider(id));
     return ArtaPage(
       title: account?.name ?? 'Dompet',
+      amounts: !hasTwoPanes(context),
       backTo: hasTwoPanes(context) ? null : '/dompet',
       onRefresh: ref.read(syncProvider.notifier).sync,
       children: [

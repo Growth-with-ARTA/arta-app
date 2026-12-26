@@ -73,6 +73,11 @@ void main() {
       expect(find.text(line), findsOneWidget, reason: line);
     }
     expect(find.text('Rp36.235.000'), findsNWidgets(2));
+    // The note starts where the title does, not under the back button.
+    expect(
+      tester.getTopLeft(find.byIcon(Icons.info_outline_rounded).first).dx,
+      tester.getTopLeft(find.text('Simulator')).dx,
+    );
     expect(find.byType(BarChart), findsOneWidget);
   });
 

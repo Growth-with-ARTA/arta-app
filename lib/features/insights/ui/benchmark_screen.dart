@@ -52,6 +52,7 @@ class BenchmarkScreen extends ConsumerWidget {
     final sync = ref.watch(syncProvider);
     return ArtaPage(
       title: '50/30/20',
+      amounts: true,
       backTo: '/wawasan',
       status: const SyncStatus(),
       onRefresh: ref.read(syncProvider.notifier).sync,

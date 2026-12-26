@@ -20,6 +20,7 @@ class InsightsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => ArtaPage(
     title: 'Wawasan',
+    amounts: true,
     status: const SyncStatus(),
     onRefresh: ref.read(syncProvider.notifier).sync,
     children: [

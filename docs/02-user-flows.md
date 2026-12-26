@@ -210,9 +210,10 @@ Gaji tercatat (Catat, gaji berulang, atau draf Tanya ARTA) → "Sisihkan dulu?" 
 ## S. Tombol mata
 
 ```text
-Beranda → mata di samping Total uang → semua nominal menjadi Rp•••••• → ketuk lagi untuk menampilkannya
+Mata di samping Total uang atau di kartu judul → semua nominal menjadi Rp•••••• → ketuk lagi untuk menampilkannya
 ```
 
+- Satu tombol di tiap layar yang memuat nominal. Di layar lebar dengan dua panel, tombolnya ada di panel pertama.
 - Berlaku di semua layar dan tetap berlaku setelah aplikasi ditutup. Harga pasar tetap terlihat.
 - Isian yang sudah terisi baru menampilkan nominalnya saat disentuh.
 - Pembaca layar menyebut "nominal disembunyikan".

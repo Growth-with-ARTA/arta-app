@@ -523,6 +523,25 @@ void main() {
     semantics.dispose();
   });
 
+  for (final width in [320.0, 390.0, 950.0, 1280.0]) {
+    testWidgets('every screen has one button to hide them, $width wide', (
+      tester,
+    ) async {
+      final router = await _open(tester, api: _api(), width: width);
+      final eye = find.byTooltip('Sembunyikan nominal').hitTestable();
+      for (final path in _screens.values) {
+        router.go(path);
+        await tester.pumpAndSettle();
+        expect(eye, findsOneWidget, reason: path);
+      }
+      for (final path in ['/akun', '/akun/kategori', '/harga/emas']) {
+        router.go(path);
+        await tester.pumpAndSettle();
+        expect(eye, findsNothing, reason: path);
+      }
+    });
+  }
+
   testWidgets('comes back hidden, and shows them again', (tester) async {
     final amounts = MemoryHiddenAmountsStore();
     await _open(tester, amounts: amounts);

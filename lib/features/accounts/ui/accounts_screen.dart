@@ -88,6 +88,7 @@ class _AccountListState extends ConsumerState<_AccountList> {
     );
     return ArtaPage(
       title: 'Dompet',
+      amounts: true,
       onRefresh: ref.read(syncProvider.notifier).sync,
       status: const SyncStatus(),
       children: [

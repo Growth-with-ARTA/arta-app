@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/api/api_exception.dart';
+import 'amount_text.dart';
+import 'display.dart';
 import 'motion.dart';
 import 'surfaces.dart';
 import 'theme.dart';
@@ -104,12 +106,14 @@ class BackTo extends StatelessWidget {
 
   final VoidCallback onPressed;
 
+  static const size = 48.0;
+
   @override
   Widget build(BuildContext context) => IconButton.filled(
     tooltip: 'Kembali',
     onPressed: onPressed,
     style: IconButton.styleFrom(
-      fixedSize: const Size.square(48),
+      fixedSize: const Size.square(size),
       backgroundColor: Colors.white.withValues(alpha: 0.10),
       foregroundColor: artaColors.onSurface,
       side: BorderSide(color: Colors.white.withValues(alpha: 0.16)),
@@ -128,7 +132,9 @@ class ArtaPage extends StatelessWidget {
     this.header,
     this.backTo,
     this.onBack,
+    this.amounts = false,
     this.action,
+    this.note,
     this.status,
     this.onRefresh,
     required this.children,
@@ -145,7 +151,14 @@ class ArtaPage extends StatelessWidget {
 
   /// Instead of [backTo], for a page that opens from more than one place.
   final VoidCallback? onBack;
+
+  /// Whether amounts of the user are on this page, so that it gets the button
+  /// that hides them. Next to a list that has it, a detail goes without.
+  final bool amounts;
   final Widget? action;
+
+  /// What to know about this page, right under its title.
+  final String? note;
 
   /// Closes the header, over its full width: how current this page is.
   final Widget? status;
@@ -156,6 +169,8 @@ class ArtaPage extends StatelessWidget {
 
   /// How many arrive one after the other; what is further down is just there.
   static const _entering = 8;
+
+  static const _besideBack = 14.0;
 
   @override
   Widget build(BuildContext context) {
@@ -182,7 +197,7 @@ class ArtaPage extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Row(
-                      spacing: 14,
+                      spacing: _besideBack,
                       children: [
                         if (back != null) BackTo(back),
                         Expanded(
@@ -210,9 +225,18 @@ class ArtaPage extends StatelessWidget {
                             ],
                           ),
                         ),
+                        if (amounts) const AmountsEye(),
                         ?action,
                       ],
                     ),
+                    if (note case final note?)
+                      Padding(
+                        // Starts where the title does.
+                        padding: EdgeInsets.only(
+                          left: back == null ? 0 : BackTo.size + _besideBack,
+                        ),
+                        child: IconLine(Icons.info_outline_rounded, note),
+                      ),
                     ?status,
                   ],
                 ),

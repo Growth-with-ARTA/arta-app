@@ -42,6 +42,7 @@ class _ConversationList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => ArtaPage(
     title: 'Percakapan',
+    amounts: true,
     onRefresh: () => ref.refresh(conversationsProvider.future),
     children: [
       Panel(
@@ -117,9 +118,8 @@ class ChatScreen extends ConsumerWidget {
       // Starts at the top again: this page is much shorter than the question.
       key: ValueKey(agreed),
       title: 'Tanya ARTA',
-      status: agreed
-          ? const IconLine(Icons.info_outline_rounded, aiCaveat)
-          : null,
+      amounts: !hasTwoPanes(context),
+      note: agreed ? aiCaveat : null,
       onRefresh: () => ref.refresh(conversationsProvider.future),
       children: [
         if (agreed) ...[
