@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/format.dart';
+import '../../../shared/amount_text.dart';
 import '../../../shared/display.dart';
 import '../../../shared/inputs.dart';
 import '../../../shared/motion.dart';
@@ -255,7 +256,7 @@ class _PeriodRow extends StatelessWidget {
     subtitle: switch (item.insight) {
       null => 'Belum ada insight',
       Insight(outdated: true) => 'Catatannya berubah sejak insight dibuat',
-      Insight(:final findings) => findings.first.text,
+      Insight(:final findings) => maskText(findings.first.text),
     },
     selected: selected,
     onTap: () => context.go('$_path/${item.range.key}'),
@@ -323,9 +324,9 @@ class PeriodInsightScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: 4,
                   children: [
-                    Text(finding.text, style: text.bodyLarge),
-                    Text(
-                      'Data ARTA: ${finding.name}, ${finding.figure}',
+                    AmountText(maskText(finding.text), style: text.bodyLarge),
+                    AmountText(
+                      maskText('Data ARTA: ${finding.name}, ${finding.figure}'),
                       style: quiet,
                     ),
                   ],
@@ -333,10 +334,17 @@ class PeriodInsightScreen extends ConsumerWidget {
               ),
           ]),
           _Part('Penafsiran', [
-            Text(insight.interpretation, textAlign: prose(context)),
+            AmountText(
+              maskText(insight.interpretation),
+              textAlign: prose(context),
+            ),
           ]),
-          _Part('Saran', [for (final line in insight.suggestions) Text(line)]),
-          _Part('Batasan', [for (final line in insight.limits) Text(line)]),
+          _Part('Saran', [
+            for (final line in insight.suggestions) AmountText(maskText(line)),
+          ]),
+          _Part('Batasan', [
+            for (final line in insight.limits) AmountText(maskText(line)),
+          ]),
         ],
       ),
       Padding(

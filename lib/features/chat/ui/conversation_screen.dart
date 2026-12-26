@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/api/api_exception.dart';
+import '../../../core/format.dart';
+import '../../../shared/amount_text.dart';
 import '../../../shared/display.dart';
 import '../../../shared/inputs.dart';
 import '../../../shared/motion.dart';
@@ -145,8 +147,8 @@ class ConversationScreen extends ConsumerWidget {
               Expanded(
                 child: Semantics(
                   header: true,
-                  child: Text(
-                    title,
+                  child: AmountText(
+                    maskText(title),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleLarge,
@@ -231,7 +233,7 @@ class _Question extends StatelessWidget {
           radius: 22,
           selected: true,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Text(content),
+          child: AmountText(maskText(content)),
         ),
       ),
     ),
@@ -265,7 +267,7 @@ class _Answer extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 10,
           children: [
-            Text(message.content),
+            AmountText(maskText(message.content)),
             if (message.drafts.isNotEmpty)
               DraftCards(message.drafts, replaced: replaced),
             if (message.citations.isNotEmpty)
@@ -306,7 +308,7 @@ class _CitationRow extends StatelessWidget {
     final small = Theme.of(context).textTheme.bodySmall;
     return Semantics(
       button: true,
-      label: 'Sumber ${citation.number}: ${citation.title}',
+      label: spoken(maskText('Sumber ${citation.number}: ${citation.title}')),
       excludeSemantics: true,
       onTap: () => _open(context),
       child: InkWell(
@@ -324,8 +326,8 @@ class _CitationRow extends StatelessWidget {
                   style: small?.copyWith(color: artaColors.onSurfaceVariant),
                 ),
                 Expanded(
-                  child: Text(
-                    citation.title,
+                  child: AmountText(
+                    maskText(citation.title),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: small,
@@ -369,9 +371,13 @@ class _Source extends StatelessWidget {
       children: [
         Semantics(
           header: true,
-          child: Text(citation.title, style: text.titleLarge),
+          child: AmountText(maskText(citation.title), style: text.titleLarge),
         ),
-        SelectableText(citation.text, textAlign: prose(context)),
+        SelectableText(
+          maskText(citation.text),
+          semanticsLabel: spoken(maskText(citation.text)),
+          textAlign: prose(context),
+        ),
         Text(
           'Isinya seperti saat jawaban ini dibuat.',
           style: text.bodySmall?.copyWith(color: artaColors.onSurfaceVariant),
@@ -434,7 +440,9 @@ class _Answering extends ConsumerWidget {
                     ],
                   ),
                 )
-              : ExcludeSemantics(child: Text(partial)),
+              : ExcludeSemantics(
+                  child: AmountText(maskText(partial, isComing: true)),
+                ),
         ),
       ),
     );

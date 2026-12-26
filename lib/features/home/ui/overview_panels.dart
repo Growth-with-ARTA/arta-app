@@ -7,6 +7,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../core/format.dart';
 import '../../../core/sync/sync_view_model.dart';
+import '../../../shared/amount_text.dart';
 import '../../../shared/display.dart';
 import '../../../shared/surfaces.dart';
 import '../../../shared/sync_widgets.dart';
@@ -167,7 +168,7 @@ class _Part extends StatelessWidget {
           if (note case final note?)
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
-              child: Text(
+              child: AmountText(
                 note,
                 style: Theme.of(context).textTheme.bodySmall
                     ?.copyWith(color: artaColors.onSurfaceVariant),

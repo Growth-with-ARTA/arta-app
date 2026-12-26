@@ -7,6 +7,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../core/format.dart';
 import '../../../core/sync/sync_view_model.dart';
+import '../../../shared/amount_text.dart';
 import '../../../shared/credits.dart';
 import '../../../shared/display.dart';
 import '../../../shared/motion.dart';
@@ -137,7 +138,7 @@ class _Current extends ConsumerWidget {
             ),
             if (progress.percent case final percent?) ShareBar(percent),
           ],
-          Text(_criterion(step.kind, ladder.emergency), style: quiet),
+          AmountText(_criterion(step.kind, ladder.emergency), style: quiet),
           if (_missing(step, ladder.emergency) case final missing?)
             IconLine(Icons.hourglass_empty_rounded, missing),
           if (action case (final label, final onPressed)?)

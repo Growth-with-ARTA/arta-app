@@ -8,9 +8,56 @@ final _rupiah = NumberFormat.currency(
   decimalDigits: 0,
 );
 
-/// 1250000 becomes "Rp1.250.000", and -5000 "−Rp5.000".
+/// Whether the user has covered their amounts. Only HiddenAmounts sets it, and
+/// everything that is on screen is built anew then.
+bool amountsHidden = false;
+
+/// Always as long, so it does not tell how large the amount is.
+const _dots = '••••••';
+const amountMask = 'Rp$_dots';
+
+/// An amount of the user: 1250000 becomes "Rp1.250.000", -5000 "−Rp5.000", and
+/// either of them "Rp••••••" while amounts are hidden.
 String formatRupiah(int amount) =>
+    amountsHidden ? amountMask : formatPrice(amount);
+
+/// What something costs on the market, which is no secret.
+String formatPrice(int amount) =>
     '${amount < 0 ? '−' : ''}${_rupiah.format(amount.abs())}';
+
+const _scale = 'ribu|rb|juta|jt|miliar|milyar|triliun';
+
+/// shortcut: finds digits, not amounts in words such as "dua juta"; let the
+/// server mark the amounts when that starts to matter.
+final _amounts = RegExp(
+  // "Rp25.000", "Rp 1,5 juta"
+  r'\brp\.?\s?\d(?:[\d.,]*\d)?(?:\s?(?:'
+  '$_scale'
+  r'|k|m)\b)?'
+  // "25rb", "1,5 jt"
+  r'|\b\d(?:[\d.,]*\d)?\s?(?:'
+  '$_scale'
+  r'|k)\b'
+  // "1.500.000"
+  r'|\b\d{1,3}(?:\.\d{3})+\b'
+  // "25000", but not the year 2026
+  r'|\b(?!(?:19\d\d|20(?!00)\d\d)\b)\d{4,}\b',
+  caseSensitive: false,
+);
+final _unfinished = RegExp(r'\d[\d.,]*\s?$');
+
+/// Hides the amounts in a text that somebody wrote. The last number of one that
+/// [isComing] in may turn out to be an amount.
+String maskText(String text, {bool isComing = false}) {
+  if (!amountsHidden) return text;
+  final masked = text.replaceAll(_amounts, amountMask);
+  return isComing ? masked.replaceFirst(_unfinished, '') : masked;
+}
+
+/// How a screen reader says [text], which would read out the dots.
+String spoken(String text) => amountsHidden
+    ? text.replaceAll(RegExp('(?:Rp)?$_dots'), 'nominal disembunyikan')
+    : text;
 
 /// 38 becomes "38%", and -5 "−5%".
 String formatPercent(int percent) =>
@@ -20,11 +67,12 @@ String formatPercent(int percent) =>
 String formatDecimal(num number) =>
     NumberFormat.decimalPattern('id_ID').format(number);
 
-/// 150000000 becomes "150 jt", for an axis.
-String formatCompact(num amount) =>
-    NumberFormat.compact(locale: 'id_ID').format(amount);
+/// An amount of the user on an axis: 150000000 becomes "150 jt".
+String formatCompact(num amount) => amountsHidden
+    ? _dots
+    : NumberFormat.compact(locale: 'id_ID').format(amount);
 
-/// A value on an axis whose lines are [step] apart, with as many decimals as
+/// A price on an axis whose lines are [step] apart, with as many decimals as
 /// it takes to tell them apart: "18,4 rb", "2,14 jt", "880 jt".
 String formatAxis(num value, num step) {
   final (unit, word) = switch (value.abs()) {

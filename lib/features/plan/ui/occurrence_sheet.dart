@@ -5,12 +5,16 @@ import 'package:uuid/uuid.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/format.dart';
+import '../../../shared/amount_text.dart';
 import '../../../shared/display.dart';
 import '../../../shared/inputs.dart';
 import '../../../shared/motion.dart';
 import '../../../shared/surfaces.dart';
 import '../../../shared/theme.dart';
+import '../../payday/state/payday_view_model.dart';
+import '../../payday/ui/payday_sheet.dart';
 import '../../transactions/data/recurring.dart';
+import '../../transactions/data/transaction.dart';
 import '../../transactions/state/transactions_view_model.dart';
 import '../state/recurring_view_model.dart';
 
@@ -46,18 +50,32 @@ class _OccurrenceSheetState extends ConsumerState<_OccurrenceSheet> {
     super.dispose();
   }
 
-  Future<void> _end(Future<DateTime> Function() work, String done) async {
+  Future<void> _end(
+    Future<DateTime> Function() work,
+    String done, {
+    bool records = false,
+  }) async {
     if (_busy) return;
     setState(() {
       _busy = true;
       _error = null;
     });
     final messenger = ScaffoldMessenger.of(context);
+    final paydays = ref.read(paydaysProvider);
     try {
       final next = await work();
+      final seen = widget.seen;
+      final asks =
+          records &&
+          seen.type == TransactionType.income &&
+          await paydays.claim(categoryId: seen.categoryId, day: seen.nextDue);
       HapticFeedback.mediumImpact();
-      if (mounted) Navigator.of(context).pop();
+      final navigator = mounted ? Navigator.of(context) : null;
+      navigator?.pop();
       showMessage(messenger, '$done Berikutnya ${formatDate(next)}.');
+      if (asks && navigator != null && navigator.mounted) {
+        await showPayday(navigator.context, seen.accountId);
+      }
     } on ApiException catch (error) {
       if (!mounted) return;
       setState(() {
@@ -81,6 +99,7 @@ class _OccurrenceSheetState extends ConsumerState<_OccurrenceSheet> {
     _end(
       () => ref.read(occurrencesProvider).confirm(widget.seen, _id, amount),
       'Tercatat: ${formatRupiah(amount)}.',
+      records: true,
     );
   }
 
@@ -101,7 +120,7 @@ class _OccurrenceSheetState extends ConsumerState<_OccurrenceSheet> {
             header: true,
             child: Text(names.title(seen), style: text.headlineSmall),
           ),
-          Text(
+          AmountText(
             '${seen.type.label} yang jatuh tempo ${formatDate(seen.nextDue)}. '
             '${seen.type.category == null ? '' : '${names.about(seen)}. '}'
             '${seen.fee == 0 ? '' : '${names.feeLabel(seen.toAccountId)} '

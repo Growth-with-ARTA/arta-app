@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../core/format.dart';
+import 'amount_text.dart';
 import 'mark.dart';
 import 'motion.dart';
 import 'theme.dart';
@@ -272,9 +274,9 @@ class PanelRow extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: 2,
                       children: [
-                        Text(title, style: theme.textTheme.titleMedium),
+                        AmountText(title, style: theme.textTheme.titleMedium),
                         if (subtitle case final subtitle?)
-                          Text(
+                          AmountText(
                             subtitle,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: artaColors.onSurfaceVariant,
@@ -510,7 +512,8 @@ void showMessage(
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
-        content: Text(text),
+        // Its amount may be hidden while it shows.
+        content: Builder(builder: (_) => AmountText(maskText(text))),
         width: min(width - 2 * pagePadding, 480),
         // Flutter keeps a message with an action until someone closes it.
         persist: false,

@@ -10,6 +10,7 @@ import '../core/row_type.dart';
 import '../core/sync/local_row.dart';
 import '../core/sync/row_actions.dart';
 import '../core/sync/sync_view_model.dart';
+import 'amount_text.dart';
 import 'display.dart';
 import 'motion.dart';
 import 'surfaces.dart';
@@ -247,7 +248,7 @@ class AmountRow extends StatelessWidget {
               constraints: const BoxConstraints(maxWidth: 170),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(
+                child: AmountText(
                   amount,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     color: amountColor,

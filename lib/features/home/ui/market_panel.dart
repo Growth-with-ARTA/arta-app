@@ -77,7 +77,7 @@ class _Price extends StatelessWidget {
           child: Row(
             spacing: 6,
             children: [
-              Expanded(child: FactRow(asset.unit, formatRupiah(price))),
+              Expanded(child: FactRow(asset.unit, formatPrice(price))),
               Icon(
                 Icons.chevron_right_rounded,
                 size: 20,

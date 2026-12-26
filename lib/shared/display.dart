@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../core/format.dart';
+import 'amount_text.dart';
 import 'motion.dart';
 import 'surfaces.dart';
 import 'theme.dart';
@@ -123,7 +125,7 @@ class IconLine extends StatelessWidget {
       children: [
         Icon(icon, size: 16, color: shown),
         Expanded(
-          child: Text(
+          child: AmountText(
             text,
             style: Theme.of(context).textTheme.bodySmall
                 ?.copyWith(color: shown),
@@ -145,7 +147,7 @@ class ReadAs extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     container: true,
     excludeSemantics: true,
-    label: parts.join(', '),
+    label: spoken(parts.join(', ')),
     child: child,
   );
 }
@@ -175,7 +177,7 @@ class FactRow extends StatelessWidget {
                 color: artaColors.onSurfaceVariant,
               ),
             ),
-            Text(value, style: text.titleMedium),
+            AmountText(value, style: text.titleMedium),
           ],
         ),
       ),

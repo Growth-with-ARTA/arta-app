@@ -101,7 +101,7 @@ class _History extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ReadAs(
-          [asset.unit, formatRupiah(last.price)],
+          [asset.unit, formatPrice(last.price)],
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -109,7 +109,7 @@ class _History extends StatelessWidget {
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: Text(formatRupiah(last.price), style: text.displaySmall),
+                child: Text(formatPrice(last.price), style: text.displaySmall),
               ),
             ],
           ),
@@ -121,7 +121,7 @@ class _History extends StatelessWidget {
           icon,
           history.change == 0
               ? '$moved dalam ${history.range.span}'
-              : '$moved ${formatRupiah(history.change.abs())} atau '
+              : '$moved ${formatPrice(history.change.abs())} atau '
                     '${formatDecimal(history.changePercent.abs())}% dalam '
                     '${history.range.span}',
           color: artaColors.onSurface,
@@ -129,8 +129,8 @@ class _History extends StatelessWidget {
         const SizedBox(height: 16),
         _Chart(asset, history),
         const SizedBox(height: 8),
-        FactRow('Terendah', formatRupiah(history.low)),
-        FactRow('Tertinggi', formatRupiah(history.high)),
+        FactRow('Terendah', formatPrice(history.low)),
+        FactRow('Tertinggi', formatPrice(history.high)),
         const SizedBox(height: 4),
         Text(
           'Data grafik dari Yahoo Finance, per ${_when(last.at, history.range)}. '
@@ -179,8 +179,8 @@ class _Chart extends StatelessWidget {
       excludeSemantics: true,
       label:
           'Grafik harga ${asset.unit} selama ${range.span}, dari '
-          '${formatRupiah(points.first.price)} ke '
-          '${formatRupiah(points.last.price)}.',
+          '${formatPrice(points.first.price)} ke '
+          '${formatPrice(points.last.price)}.',
       child: SizedBox(
         // Fills a wide screen, next to what stands above and below it.
         height: hasTwoPanes(context)
@@ -291,7 +291,7 @@ class _Chart extends StatelessWidget {
   ) {
     final text = Theme.of(context).textTheme;
     return LineTooltipItem(
-      '${formatRupiah(point.price)}\n',
+      '${formatPrice(point.price)}\n',
       text.titleSmall!.copyWith(color: artaColors.onSurface),
       children: [
         TextSpan(

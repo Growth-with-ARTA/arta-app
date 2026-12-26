@@ -7,6 +7,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../core/format.dart';
 import '../../../core/sync/sync_view_model.dart';
+import '../../../shared/amount_text.dart';
 import '../../../shared/display.dart';
 import '../../../shared/inputs.dart';
 import '../../../shared/motion.dart';
@@ -166,13 +167,13 @@ class _Total extends ConsumerWidget {
                 Text(formatRange(spending.start, spending.end), style: quiet),
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(
+                  child: AmountText(
                     formatRupiah(spending.total),
                     style: text.displaySmall,
                   ),
                 ),
                 if (spending.previous case final previous?)
-                  Text(
+                  AmountText(
                     'Periode sebelumnya ${formatRupiah(previous)}'
                     '${isRunning ? ', dihitung penuh' : ''}',
                     style: quiet,
@@ -264,7 +265,7 @@ class _Small extends ConsumerWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 10),
-          child: Text(
+          child: AmountText(
             '${spending.smallCount} pengeluaran, masing-masing paling besar '
             '${formatRupiah(spending.smallLimit)}. Jumlahnya '
             '${formatRupiah(spending.smallTotal)}.'

@@ -194,3 +194,25 @@ Waktunya habis → Beranda atau notifikasi bertanya → Beli, Tabung dulu, Tungg
 - Sebelum waktunya habis, "Putuskan sekarang" membuka pilihan yang sama.
 - "Sudah diputuskan" menyimpan riwayatnya. "Batal beli" selalu disebut perkiraan.
 - Semuanya bisa dilakukan tanpa koneksi. Persentase dan jumlah batal beli menunggu hitungan server.
+
+## R. Hari gajian
+
+```text
+Gaji tercatat (Catat, gaji berulang, atau draf Tanya ARTA) → "Sisihkan dulu?" → Sisihkan
+                                                                             → Lewati
+```
+
+- Nominal dan tujuannya sudah terisi dari rencana alokasi, jadi cukup satu ketukan. Tanpa rencana, nominalnya sama dengan transfer terakhir ke dompet itu, atau kosong untuk diisi sendiri.
+- Tujuannya bisa diganti. Bila dompetnya belum ada, tombolnya menjadi "Buat dompet dan sisihkan".
+- Lembarnya mengingatkan bahwa ARTA hanya mencatat; uangnya dipindahkan di aplikasi bank.
+- Muncul sekali per periode di tiap perangkat, juga setelah dilewati. Bisa dipakai tanpa koneksi.
+
+## S. Tombol mata
+
+```text
+Beranda → mata di samping Total uang → semua nominal menjadi Rp•••••• → ketuk lagi untuk menampilkannya
+```
+
+- Berlaku di semua layar dan tetap berlaku setelah aplikasi ditutup. Harga pasar tetap terlihat.
+- Isian yang sudah terisi baru menampilkan nominalnya saat disentuh.
+- Pembaca layar menyebut "nominal disembunyikan".

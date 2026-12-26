@@ -6,6 +6,7 @@ import '../../../core/format.dart';
 import '../../../core/row_type.dart';
 import '../../../core/sync/local_row.dart';
 import '../../../core/sync/row_actions.dart';
+import '../../../shared/amount_text.dart';
 import '../../../shared/display.dart';
 import '../../../shared/inputs.dart';
 import '../../../shared/motion.dart';
@@ -194,7 +195,7 @@ class _EmergencyBasis extends ConsumerWidget {
           'Yang terkumpul dibaca dari saldo dompet dana darurat. Rp10 juta '
               'pertama dihitung untuk tangga 1; sisanya dana darurat.',
         ])
-          Text(
+          AmountText(
             line,
             style: Theme.of(context).textTheme.bodySmall
                 ?.copyWith(color: artaColors.onSurfaceVariant),
@@ -255,7 +256,7 @@ class _Entries extends ConsumerWidget {
                 '${markLabel(entry.row.mark) ?? entry.about} · '
                 '${formatDate(entry.day)}',
             trailing: IconButton(
-              tooltip: 'Hapus ${entry.signedAmount}',
+              tooltip: spoken('Hapus ${entry.signedAmount}'),
               onPressed: () => delete(entry),
               icon: const Icon(Icons.close_rounded),
             ),

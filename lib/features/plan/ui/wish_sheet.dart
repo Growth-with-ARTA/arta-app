@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/format.dart';
 import '../../../core/row_type.dart';
 import '../../../core/sync/row_actions.dart';
+import '../../../shared/amount_text.dart';
 import '../../../shared/display.dart';
 import '../../../shared/motion.dart';
 import '../../../shared/surfaces.dart';
@@ -278,7 +279,7 @@ class _Side extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                AmountText(
                   about,
                   style: text.bodySmall?.copyWith(
                     color: artaColors.onSurfaceVariant,
@@ -286,7 +287,7 @@ class _Side extends StatelessWidget {
                 ),
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(
+                  child: AmountText(
                     amount == 0 ? 'Belum diisi' : formatRupiah(amount),
                     style: text.titleMedium,
                   ),

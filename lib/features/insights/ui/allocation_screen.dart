@@ -7,6 +7,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../core/format.dart';
 import '../../../core/sync/sync_view_model.dart';
+import '../../../shared/amount_text.dart';
 import '../../../shared/display.dart';
 import '../../../shared/motion.dart';
 import '../../../shared/page.dart';
@@ -256,7 +257,7 @@ class _Share extends StatelessWidget {
             FactRow(label, figures),
             if (part.percent case final percent?) ShareBar(percent),
             for (final reason in reasons)
-              Text(
+              AmountText(
                 reason,
                 style: Theme.of(context).textTheme.bodySmall
                     ?.copyWith(color: artaColors.onSurfaceVariant),

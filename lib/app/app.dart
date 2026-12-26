@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/hidden_amounts.dart';
 import '../core/session/session_view_model.dart';
 import '../core/sync/sync_view_model.dart';
 import '../features/onboarding/state/intro_view_model.dart';
@@ -32,6 +33,18 @@ class _ArtaAppState extends ConsumerState<ArtaApp> {
     // Keeps the sync running on every screen.
     ref.listenManual(syncProvider, (_, _) {});
     ref.listenManual(reminderPlanProvider, (_, _) {});
+    // Amounts are texts by the time a widget gets them, so all are built again.
+    // Unlike a new key this keeps the open screen and what was typed.
+    ref.listenManual(hiddenAmountsProvider, (_, _) => _rebuild(context));
+  }
+
+  static void _rebuild(BuildContext context) {
+    void visit(Element element) {
+      element.markNeedsBuild();
+      element.visitChildren(visit);
+    }
+
+    (context as Element).visitChildren(visit);
   }
 
   @override
@@ -53,6 +66,7 @@ class _ArtaAppState extends ConsumerState<ArtaApp> {
       child: Splash(
         ready:
             ref.watch(introSeenProvider) != null &&
+            ref.watch(hiddenAmountsProvider) != null &&
             ref.watch(
               sessionProvider.select((s) => s.status != SessionStatus.loading),
             ),

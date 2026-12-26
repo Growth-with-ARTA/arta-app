@@ -10,8 +10,9 @@ import 'surfaces.dart';
 import 'theme.dart';
 
 /// An amount in rupiah that gets its dots while typing. Reads as whole digits
-/// through [amountOf].
-class MoneyField extends StatelessWidget {
+/// through [amountOf]. While amounts are hidden it shows its own only to who is
+/// typing.
+class MoneyField extends StatefulWidget {
   const MoneyField({
     super.key,
     required this.controller,
@@ -37,24 +38,55 @@ class MoneyField extends StatelessWidget {
   static String textOf(int amount) => amount == 0 ? '' : formatDigits(amount);
 
   @override
-  Widget build(BuildContext context) => TextFormField(
-    controller: controller,
-    decoration: InputDecoration(
-      labelText: label,
-      helperText: helper,
-      helperMaxLines: 3,
-      prefixText: 'Rp',
-      hintText: '0',
-    ),
-    style: main
-        ? Theme.of(context).textTheme.displaySmall
-        : Theme.of(context).textTheme.headlineSmall,
-    autofocus: main,
-    validator: validator,
-    onChanged: onChanged,
-    keyboardType: TextInputType.number,
-    textInputAction: TextInputAction.done,
-    inputFormatters: [_Thousands()],
+  State<MoneyField> createState() => _MoneyFieldState();
+}
+
+class _MoneyFieldState extends State<MoneyField> {
+  final _focus = FocusNode();
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([_focus, widget.controller]),
+    builder: (context, _) {
+      final covered =
+          amountsHidden &&
+          !_focus.hasFocus &&
+          widget.controller.text.isNotEmpty;
+      final text = Theme.of(context).textTheme;
+      final style = widget.main ? text.displaySmall : text.headlineSmall;
+      return Semantics(
+        excludeSemantics: covered,
+        textField: covered ? true : null,
+        label: covered ? '${widget.label}, ${spoken(amountMask)}' : null,
+        onTap: covered ? _focus.requestFocus : null,
+        child: TextFormField(
+          controller: widget.controller,
+          focusNode: _focus,
+          decoration: InputDecoration(
+            labelText: widget.label,
+            helperText: widget.helper,
+            helperMaxLines: 3,
+            prefixText: covered ? amountMask : 'Rp',
+            hintText: '0',
+          ),
+          style: covered ? style?.copyWith(color: Colors.transparent) : style,
+          autofocus:
+              widget.main &&
+              !(amountsHidden && widget.controller.text.isNotEmpty),
+          validator: widget.validator,
+          onChanged: widget.onChanged,
+          keyboardType: TextInputType.number,
+          textInputAction: TextInputAction.done,
+          inputFormatters: [_Thousands()],
+        ),
+      );
+    },
   );
 }
 

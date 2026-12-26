@@ -6,6 +6,7 @@ import '../../../core/row_type.dart';
 import '../../../core/sync/local_row.dart';
 import '../../../core/sync/row_actions.dart';
 import '../../../core/sync/sync_view_model.dart';
+import '../../../shared/amount_text.dart';
 import '../../../shared/display.dart';
 import '../../../shared/motion.dart';
 import '../../../shared/page.dart';
@@ -78,7 +79,7 @@ class TransactionDetailScreen extends ConsumerWidget {
                     GroupLabel(transaction.type.label),
                     FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(
+                      child: AmountText(
                         transaction.signedAmount,
                         style: text.displaySmall?.copyWith(
                           color: transaction.type == TransactionType.income

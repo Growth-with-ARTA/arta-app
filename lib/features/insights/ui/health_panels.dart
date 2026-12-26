@@ -8,6 +8,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../core/format.dart';
 import '../../../core/sync/sync_view_model.dart';
+import '../../../shared/amount_text.dart';
 import '../../../shared/display.dart';
 import '../../../shared/motion.dart';
 import '../../../shared/page.dart';
@@ -192,7 +193,7 @@ class _Indicator extends StatelessWidget {
                           color: artaColors.onSurfaceVariant,
                         ),
                       ),
-                      Text(
+                      AmountText(
                         percent == null || !writesShare
                             ? value
                             : '$value · ${formatPercent(percent)}',
@@ -205,7 +206,7 @@ class _Indicator extends StatelessWidget {
             ),
           ),
           if (percent != null) ShareBar(percent),
-          Text(
+          AmountText(
             about,
             style: text.bodySmall?.copyWith(color: artaColors.onSurfaceVariant),
           ),

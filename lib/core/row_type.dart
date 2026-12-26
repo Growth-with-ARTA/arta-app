@@ -43,4 +43,7 @@ enum FactName {
   sidebar,
   reminders,
   dailyReminder,
+
+  /// The day on which the last salary led to the question to put some aside.
+  paydayAsked,
 }

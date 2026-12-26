@@ -18,6 +18,7 @@ lib/
     plan/            anggaran, tujuan, berulang
     insights/        kesehatan, 50/30/20, tangga, alokasi, compounding, insight (hanya di server)
     profile/         akun yang sedang masuk (/me)
+    payday/          lembar "Sisihkan dulu?" setelah gaji tercatat
     market/          grafik harga dolar, emas, dan bitcoin
     admin/           persetujuan pendaftaran
     chat/            Tanya ARTA: percakapan di server, tidak disimpan di perangkat
@@ -101,6 +102,13 @@ Tes memakai SQLite di memori (`MemoryDevice` di `test/fakes.dart`).
 ## Uang
 
 `int` rupiah dari API. Format dengan `NumberFormat.currency(locale: 'id_ID', symbol: 'Rp', decimalDigits: 0)`. Di web, `int` Dart aman sampai 2^53, jauh di atas kebutuhan.
+
+Tombol mata menyamarkan nominal di satu tempat, `core/format.dart`:
+
+- Nominal pengguna ditulis lewat `formatRupiah` atau `formatCompact`, harga pasar lewat `formatPrice`. Teks bebas dari AI atau pengguna lewat `maskText`.
+- Teks yang bisa berisi nominal memakai `AmountText`, bukan `Text`, supaya pembaca layar menyebut "nominal disembunyikan". Label `Semantics` memakai `spoken`.
+- Pilihannya ada di `HiddenAmounts` (`core/hidden_amounts.dart`), disimpan di luar SQLite karena harus diketahui sebelum layar pertama tampil. Saat berubah, seluruh pohon widget dibangun ulang tanpa mengganti layar yang terbuka. Provider yang menulis nominal ke dalam teks harus ikut memantaunya.
+- Layar baru didaftarkan di `test/hidden_amounts_test.dart`; tesnya gagal bila belum.
 
 ## Chat streaming
 

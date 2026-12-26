@@ -7,6 +7,7 @@ import '../../../core/row_type.dart';
 import '../../../core/sync/local_row.dart';
 import '../../../core/sync/row_actions.dart';
 import '../../../core/sync/sync_view_model.dart';
+import '../../../shared/amount_text.dart';
 import '../../../shared/display.dart';
 import '../../../shared/motion.dart';
 import '../../../shared/page.dart';
@@ -78,7 +79,7 @@ class AccountDetailScreen extends ConsumerWidget {
                     GroupLabel(account.isDebt ? 'Sisa utang' : 'Saldo'),
                     FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(
+                      child: AmountText(
                         formatRupiah(
                           account.isDebt ? -account.balance : account.balance,
                         ),

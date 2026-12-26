@@ -7,6 +7,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../core/format.dart';
 import '../../../core/sync/sync_view_model.dart';
+import '../../../shared/amount_text.dart';
 import '../../../shared/display.dart';
 import '../../../shared/motion.dart';
 import '../../../shared/page.dart';
@@ -225,7 +226,7 @@ class _Part extends StatelessWidget {
                 color: target == null ? artaColors.outline : null,
               ),
             for (final line in lines)
-              Text(
+              AmountText(
                 line,
                 style: Theme.of(context).textTheme.bodySmall
                     ?.copyWith(color: artaColors.onSurfaceVariant),

@@ -3,6 +3,8 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
+import 'amount_text.dart';
+
 /// Zero when the system asks for reduced motion.
 Duration motion(BuildContext context, int milliseconds) =>
     MediaQuery.disableAnimationsOf(context)
@@ -165,7 +167,7 @@ class RollingCount extends StatelessWidget {
           child: child,
         ),
       ),
-      child: Text(
+      child: AmountText(
         format?.call(value) ?? '$value',
         key: ValueKey(value),
         style: style,

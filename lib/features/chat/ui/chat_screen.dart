@@ -155,7 +155,7 @@ class _ConversationRow extends StatelessWidget {
     final at = conversation.updatedAt;
     return PanelRow(
       leading: const IconTile(Icons.forum_rounded),
-      title: conversation.title,
+      title: maskText(conversation.title),
       selected: selected,
       subtitle: '${formatDay(at, today: DateTime.now())}, ${formatTime(at)}',
       onTap: () => context.go('/tanya/${conversation.id}'),

@@ -10,6 +10,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/format.dart';
+import '../../../shared/amount_text.dart';
 import '../../../shared/display.dart';
 import '../../../shared/inputs.dart';
 import '../../../shared/motion.dart';
@@ -324,10 +325,13 @@ class _Result extends ConsumerWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(formatRupiah(last.value), style: text.displaySmall),
+            child: AmountText(
+              formatRupiah(last.value),
+              style: text.displaySmall,
+            ),
           ),
           const SizedBox(height: 4),
-          Text(
+          AmountText(
             used.inflationPercent == 0
                 ? 'Inflasi belum diperhitungkan.'
                 : 'Setara ${formatRupiah(last.realValue)} dengan harga hari '
@@ -340,7 +344,7 @@ class _Result extends ConsumerWidget {
           const SizedBox(height: 16),
           _Chart(simulation.rows),
           const SizedBox(height: 14),
-          Text(
+          AmountText(
             'Asumsi: setoran awal ${formatRupiah(used.initial)}, lalu '
             '${formatRupiah(used.monthly)} per bulan, imbal hasil '
             '${formatDecimal(used.returnPercent)}% per tahun, inflasi '
@@ -402,10 +406,11 @@ class _Chart extends StatelessWidget {
     return Semantics(
       container: true,
       excludeSemantics: true,
-      label:
-          'Grafik nilai per tahun, dari ${formatRupiah(rows.first.value)} di '
-          'tahun 1 sampai ${formatRupiah(last.value)} di tahun ${last.year}. '
-          'Angkanya ada di daftar per tahun.',
+      label: spoken(
+        'Grafik nilai per tahun, dari ${formatRupiah(rows.first.value)} di '
+        'tahun 1 sampai ${formatRupiah(last.value)} di tahun ${last.year}. '
+        'Angkanya ada di daftar per tahun.',
+      ),
       child: SizedBox(
         height: _height,
         child: LayoutBuilder(
@@ -443,7 +448,7 @@ class _Chart extends StatelessWidget {
                         interval: step,
                         getTitlesWidget: (value, meta) => SideTitleWidget(
                           meta: meta,
-                          child: Text(formatCompact(value), style: style),
+                          child: AmountText(formatCompact(value), style: style),
                         ),
                       ),
                     ),
@@ -568,13 +573,13 @@ class _Years extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   FactRow('Tahun ${row.year}', formatRupiah(row.value)),
-                  Text(
+                  AmountText(
                     'Setoran ${formatRupiah(row.deposits)} · hasil '
                     '${formatRupiah(row.gain)}',
                     style: quiet,
                   ),
                   if (inflated)
-                    Text(
+                    AmountText(
                       'Setara ${formatRupiah(row.realValue)} dengan harga hari '
                       'ini',
                       style: quiet,

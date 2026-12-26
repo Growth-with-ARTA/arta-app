@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/format.dart';
 import '../../../core/row_type.dart';
 import '../../../core/sync/row_actions.dart';
+import '../../../shared/amount_text.dart';
 import '../../../shared/inputs.dart';
 import '../../../shared/motion.dart';
 import '../../../shared/surfaces.dart';
@@ -14,6 +15,8 @@ import '../../accounts/state/accounts_view_model.dart';
 import '../../accounts/ui/no_wallet.dart';
 import '../../categories/data/category.dart';
 import '../../categories/state/categories_view_model.dart';
+import '../../payday/state/payday_view_model.dart';
+import '../../payday/ui/payday_sheet.dart';
 import '../data/prepared_transaction.dart';
 import '../data/recurring.dart';
 import '../data/transaction.dart';
@@ -279,6 +282,7 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
     final fields = draft.fields(isNew: _before == null);
     final messenger = ScaffoldMessenger.of(context);
     final actions = ref.read(rowActionsProvider);
+    final paydays = ref.read(paydaysProvider);
     try {
       if (_before case final before?) {
         await actions.change(_rowType, before.row, fields);
@@ -302,8 +306,16 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
       showMessage(messenger, 'Belum tersimpan. Coba lagi.');
       return;
     }
+    // What is in the balance already is an older salary.
+    final asks =
+        _before == null &&
+        !widget.repeats &&
+        !_skipBalance &&
+        _type == TransactionType.income &&
+        await paydays.claim(categoryId: _categoryId, day: _at);
     HapticFeedback.mediumImpact();
-    if (mounted) Navigator.of(context).pop(true);
+    final navigator = mounted ? Navigator.of(context) : null;
+    navigator?.pop(true);
     showMessage(
       messenger,
       'Tersimpan: ${_type.label.toLowerCase()} '
@@ -313,6 +325,9 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
           ? null
           : () => actions.changeLatest(_rowType, _added!, {'deleted': true}),
     );
+    if (asks && navigator != null && navigator.mounted) {
+      await showPayday(navigator.context, draft.accountId!);
+    }
   }
 
   @override
@@ -526,7 +541,7 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
               if (draft.walletError == null && draft.net > 0 && !_skipBalance)
                 Semantics(
                   liveRegion: true,
-                  child: Text(
+                  child: AmountText(
                     'Keluar dari ${names.account(_accountId)} '
                     '${formatRupiah(draft.net + draft.feeAmount)}, masuk ke '
                     '${names.account(_toAccountId)} ${formatRupiah(draft.net)}.',

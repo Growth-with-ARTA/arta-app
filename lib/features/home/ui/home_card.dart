@@ -7,9 +7,11 @@ import 'package:intl/intl.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../core/format.dart';
+import '../../../core/hidden_amounts.dart';
 import '../../../core/row_type.dart';
 import '../../../core/sync/local_row.dart';
 import '../../../core/sync/sync_view_model.dart';
+import '../../../shared/amount_text.dart';
 import '../../../shared/display.dart';
 import '../../../shared/mark.dart';
 import '../../../shared/motion.dart';
@@ -103,8 +105,12 @@ class _Money extends StatelessWidget {
     final total = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const GroupLabel('Total uang'),
-        const SizedBox(height: 4),
+        const Row(
+          children: [
+            Flexible(child: GroupLabel('Total uang')),
+            _Eye(),
+          ],
+        ),
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
@@ -124,7 +130,8 @@ class _Money extends StatelessWidget {
       ],
     ];
     return Padding(
-      padding: const EdgeInsets.only(top: 28, bottom: 4),
+      // The eye brings room of its own.
+      padding: const EdgeInsets.only(top: 14, bottom: 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -163,6 +170,25 @@ class _Money extends StatelessWidget {
   }
 }
 
+/// Hides every amount in ARTA, or shows them again.
+class _Eye extends ConsumerWidget {
+  const _Eye();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final hidden = ref.watch(hiddenAmountsProvider) ?? false;
+    return IconButton(
+      tooltip: hidden ? 'Tampilkan nominal' : 'Sembunyikan nominal',
+      color: artaColors.onSurfaceVariant,
+      iconSize: 20,
+      onPressed: ref.read(hiddenAmountsProvider.notifier).toggle,
+      icon: Icon(
+        hidden ? Icons.visibility_off_rounded : Icons.visibility_rounded,
+      ),
+    );
+  }
+}
+
 /// One of two equal halves below the total.
 class _Half extends StatelessWidget {
   const _Half(this.label, this.amount);
@@ -184,7 +210,7 @@ class _Half extends StatelessWidget {
           ),
           FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(
+            child: AmountText(
               formatRupiah(amount),
               style: Theme.of(context).textTheme.titleMedium,
             ),

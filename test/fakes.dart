@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:arta/core/api/api_client.dart';
 import 'package:arta/core/db/local_database.dart';
+import 'package:arta/core/hidden_amounts.dart';
 import 'package:arta/core/session/token_store.dart';
 import 'package:arta/core/sync/local_store.dart';
 import 'package:arta/features/onboarding/data/intro_store.dart';
@@ -675,6 +676,18 @@ class MemoryIntroStore implements IntroStore {
   Future<void> markSeen() async => seen = true;
 }
 
+class MemoryHiddenAmountsStore implements HiddenAmountsStore {
+  MemoryHiddenAmountsStore({this.hidden = false});
+
+  bool hidden;
+
+  @override
+  Future<bool> read() async => hidden;
+
+  @override
+  Future<void> write({required bool hidden}) async => this.hidden = hidden;
+}
+
 class MemoryTokenStore implements TokenStore {
   MemoryTokenStore([this.token, this.userId]);
 
@@ -724,11 +737,15 @@ List<Override> fakeOverrides(
   TokenStore store, [
   MemoryDevice? device,
   IntroStore? intro,
+  HiddenAmountsStore? amounts,
 ]) => [
   dioProvider.overrideWithValue(fakeDio(api)),
   tokenStoreProvider.overrideWithValue(store),
   databaseOpenerProvider.overrideWithValue((device ?? MemoryDevice()).open),
   introStoreProvider.overrideWithValue(intro ?? MemoryIntroStore()),
+  hiddenAmountsStoreProvider.overrideWithValue(
+    amounts ?? MemoryHiddenAmountsStore(),
+  ),
   // Last: plan_test.dart puts its own in this place.
   remindersProvider.overrideWithValue(null),
 ];
@@ -738,4 +755,5 @@ Widget artaWith(
   TokenStore store, [
   MemoryDevice? device,
   IntroStore? intro,
-]) => ArtaRoot(overrides: fakeOverrides(api, store, device, intro));
+  HiddenAmountsStore? amounts,
+]) => ArtaRoot(overrides: fakeOverrides(api, store, device, intro, amounts));

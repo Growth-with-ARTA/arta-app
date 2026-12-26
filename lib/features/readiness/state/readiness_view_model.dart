@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format.dart';
+import '../../../core/hidden_amounts.dart';
 import '../../accounts/data/account.dart';
 import '../../accounts/state/accounts_view_model.dart';
 import '../../plan/data/goal.dart';
@@ -61,6 +62,7 @@ enum Readiness {
 /// What the user filled in, null for what is still missing. Null as a whole
 /// until the server has described the account.
 final readinessProvider = Provider<Map<Readiness, String?>?>((ref) {
+  ref.watch(hiddenAmountsProvider);
   final me = ref.watch(meProvider);
   if (me == null) return null;
   final wallets = [
