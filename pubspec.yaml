@@ -2,7 +2,7 @@ name: arta
 description: "Aplikasi keuangan pribadi ARTA"
 publish_to: 'none'
 
-version: 0.10.0+12
+version: 0.10.1+13
 
 environment:
   sdk: ^3.13.0

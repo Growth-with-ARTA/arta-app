@@ -7,6 +7,7 @@ import 'package:arta/shared/amount_text.dart';
 import 'package:arta/shared/inputs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -538,7 +539,7 @@ void main() {
       final router = await _open(tester, api: _api(), width: width);
       final tab = find.descendant(
         of: find.byType(AmountsTab),
-        matching: find.byTooltip('Sembunyikan nominal'),
+        matching: find.byTooltip('Keluarkan tombol mata'),
       );
       for (final path in _screens.values) {
         router.go(path);
@@ -563,34 +564,137 @@ void main() {
     });
   }
 
-  testWidgets('the tab moves up and down, and stays there', (tester) async {
-    final router = await _open(tester);
-    final tab = find.descendant(
-      of: find.byType(AmountsTab),
-      matching: find.byType(Tooltip),
-    );
-    final before = tester.getTopLeft(tab);
-    // A finger moves several times between two frames.
-    final finger = await tester.startGesture(tester.getCenter(tab));
-    for (var i = 0; i < 90; i++) {
-      await finger.moveBy(const Offset(0, -10));
+  final eye = find.descendant(
+    of: find.byType(AmountsTab),
+    matching: find.byType(Tooltip),
+  );
+  Finder saying(String label) => find.descendant(
+    of: find.byType(AmountsTab),
+    matching: find.byTooltip(label),
+  );
+
+  /// A finger moves several times between two frames.
+  Future<void> pull(WidgetTester tester, Offset by) async {
+    final finger = await tester.startGesture(tester.getCenter(eye));
+    for (var i = 0; i < 50; i++) {
+      await finger.moveBy(by / 50);
     }
     await finger.up();
     await tester.pumpAndSettle();
-    final after = tester.getTopLeft(tab);
-    expect(after.dy, closeTo(before.dy - 900, 30));
-    expect(after.dx, before.dx);
-    expect(amountsHidden, isFalse);
+  }
 
-    // Akun has none, so it is built anew after that.
+  /// Akun has none, so it is built anew after that.
+  Future<void> leaveAndReturn(WidgetTester tester, GoRouter router) async {
     router.go('/akun');
     await tester.pumpAndSettle();
+    expect(eye, findsNothing);
     router.go('/rencana');
     await tester.pumpAndSettle();
-    expect(tester.getTopLeft(tab).dy, closeTo(after.dy, 6));
-    await tester.tap(tab);
+  }
+
+  testWidgets('at the edge the eye moves up and down, and hides nothing', (
+    tester,
+  ) async {
+    final router = await _open(tester);
+    final before = tester.getTopLeft(eye);
+    expect(before.dx, 390 - AmountsTab.width);
+    await pull(tester, const Offset(0, -900));
+    final after = tester.getTopLeft(eye);
+    expect(after.dy, closeTo(before.dy - 900, 40));
+    expect(after.dx, before.dx);
+
+    await leaveAndReturn(tester, router);
+    expect(tester.getTopLeft(eye).dy, closeTo(after.dy, 6));
+    expect(tester.getTopLeft(eye).dx, before.dx);
+    await tester.tap(eye);
+    await tester.pumpAndSettle();
+    expect(amountsHidden, isFalse);
+    expect(saying('Sembunyikan nominal'), findsOneWidget);
+  });
+
+  testWidgets('floating it hides them, and thrown at the edge it rests', (
+    tester,
+  ) async {
+    final router = await _open(tester);
+    await pull(tester, const Offset(-200, -300));
+    final out = tester.getTopLeft(eye);
+    expect(out.dx, closeTo(390 - AmountsTab.width - 200, 40));
+
+    await tester.tap(saying('Sembunyikan nominal'));
     await tester.pumpAndSettle();
     expect(amountsHidden, isTrue);
+    expect(tester.getTopLeft(eye), out);
+    await leaveAndReturn(tester, router);
+    expect(tester.getTopLeft(eye).dx, closeTo(out.dx, 1));
+    await tester.tap(saying('Tampilkan nominal'));
+    await tester.pumpAndSettle();
+    expect(amountsHidden, isFalse);
+
+    // Slowly, it stays where it is let go.
+    await tester.timedDrag(
+      eye,
+      const Offset(60, 0),
+      const Duration(seconds: 1),
+    );
+    await tester.pumpAndSettle();
+    expect(saying('Sembunyikan nominal'), findsOneWidget);
+    await tester.fling(eye, const Offset(60, 0), 1500);
+    await tester.pumpAndSettle();
+    expect(saying('Keluarkan tombol mata'), findsOneWidget);
+    expect(tester.getTopLeft(eye).dx, 390 - AmountsTab.width);
+
+    // And without a throw, when it is brought all the way.
+    await pull(tester, const Offset(-100, 0));
+    expect(saying('Sembunyikan nominal'), findsOneWidget);
+    await tester.timedDrag(
+      eye,
+      const Offset(150, 0),
+      const Duration(seconds: 1),
+    );
+    await tester.pumpAndSettle();
+    expect(saying('Keluarkan tombol mata'), findsOneWidget);
+  });
+
+  // Of so few points, the speed at the end can come out the wrong way around.
+  for (final times in [
+    [5, 10, 11],
+    [10, 40, 41],
+    [30, 40, 60],
+    [1, 2, 30],
+  ]) {
+    testWidgets('a jerk to the left does not throw it, $times', (tester) async {
+      await _open(tester);
+      await tester.tap(eye);
+      await tester.pumpAndSettle();
+      final from = tester.getCenter(eye);
+      Duration at(int i) => Duration(milliseconds: times[i]);
+      final finger = await tester.startGesture(from);
+      await finger.moveTo(from - const Offset(80, -40), timeStamp: at(0));
+      await finger.moveTo(from - const Offset(160, -80), timeStamp: at(1));
+      await finger.up(timeStamp: at(2));
+      await tester.pumpAndSettle();
+      expect(saying('Sembunyikan nominal'), findsOneWidget);
+    });
+  }
+
+  testWidgets('Android does not go back on a pull at the eye', (tester) async {
+    final rects = <Object?>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('app.arta.finance/edge'),
+      (call) async {
+        rects.add(call.arguments);
+        return null;
+      },
+    );
+    await _open(tester);
+    final tab = tester.getTopLeft(eye) & const Size(AmountsTab.width, 56);
+    expect(rects.last, [
+      for (final side in [tab.left, tab.top, tab.right, tab.bottom])
+        side.round(),
+    ]);
+    await tester.tap(eye);
+    await tester.pumpAndSettle();
+    expect(rects.last, isEmpty);
   });
 
   testWidgets('comes back hidden, and shows them again', (tester) async {

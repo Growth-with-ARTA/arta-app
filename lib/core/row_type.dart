@@ -47,6 +47,7 @@ enum FactName {
   /// The day on which the last salary led to the question to put some aside.
   paydayAsked,
 
-  /// How high the tab that hides amounts is, from 0 to 1.
+  /// Where the eye that hides amounts is: "0.200" at the edge, a fifth up, or
+  /// "0.500,0.200" floating halfway.
   eye,
 }
