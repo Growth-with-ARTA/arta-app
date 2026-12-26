@@ -1,6 +1,6 @@
 # Handoff ARTA App
 
-Terakhir diperbarui: 2026-12-25.
+Terakhir diperbarui: 2026-12-26.
 
 ## Ringkas
 
@@ -58,7 +58,7 @@ Terakhir diperbarui: 2026-12-25.
 
 Fase dan tugas lengkap ada di [roadmap](https://github.com/Growth-with-ARTA/arta-api/blob/main/docs/10-roadmap.md). Di tiap fase, API dikerjakan lebih dulu.
 
-1. Semua fase di roadmap sudah dirilis. Yang perlu dicoba di HP: pembaruan ke `v0.9.0` lewat Akun, draf di Tanya ARTA, dan pengingat 20.15.
+1. M1 sampai M8 sudah dirilis. Berikutnya [M9: Kebiasaan](https://github.com/Growth-with-ARTA/arta-api/blob/main/docs/11-kebiasaan.md), urutannya disetujui 2026-12-26. Yang perlu dicoba di HP: pembaruan ke `v0.9.0` lewat Akun, draf di Tanya ARTA, dan pengingat 20.15.
 2. Sisa pemeriksaan F1.4 dan butir untuk pengelola ada di [HANDOFF API](https://github.com/Growth-with-ARTA/arta-api/blob/main/HANDOFF.md#langkah-berikutnya).
 
 Setiap rilis: naikkan versi di `pubspec.yaml` dan `AppConfig.version` bersama, pasang API lebih dulu, lalu ikuti [docs/05-release.md](docs/05-release.md). APK untuk HP pengelola diambil dari rilis GitHub, jadi kunci di laptop tidak perlu dipakai.
