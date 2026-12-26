@@ -52,7 +52,6 @@ class TransactionDetailScreen extends ConsumerWidget {
             .firstOrNull;
     return ArtaPage(
       title: transaction == null ? 'Transaksi' : names.title(transaction),
-      amounts: !hasTwoPanes(context),
       backTo: hasTwoPanes(context) ? null : '/transaksi',
       onRefresh: ref.read(syncProvider.notifier).sync,
       children: [

@@ -102,7 +102,6 @@ class ReadinessScreen extends ConsumerWidget {
     final known = rows(filled: true);
     return ArtaPage(
       title: 'ARTA Maxxing',
-      amounts: true,
       backTo: '/akun',
       status: const SyncStatus(),
       onRefresh: ref.read(syncProvider.notifier).sync,

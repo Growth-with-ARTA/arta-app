@@ -67,7 +67,6 @@ class _TransactionList extends ConsumerWidget {
     }
     return ArtaPage(
       title: 'Transaksi',
-      amounts: true,
       // The sidebar has it already.
       action: MediaQuery.sizeOf(context).width >= wideWidth
           ? null

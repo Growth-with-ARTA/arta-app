@@ -1,7 +1,9 @@
 import 'dart:io';
 
+import 'package:arta/app/amounts_tab.dart';
 import 'package:arta/app/router.dart';
 import 'package:arta/core/format.dart';
+import 'package:arta/shared/amount_text.dart';
 import 'package:arta/shared/inputs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
@@ -409,10 +411,16 @@ void main() {
       ('total 1.250.000 ya', 'total $amountMask ya'),
       ('24 Des 2026, 14.05, 3 kali', '24 Des 2026, 14.05, 3 kali'),
       ('naik 12,5% dari 14 transaksi', 'naik 12,5% dari 14 transaksi'),
+      ('sisa dua juta lima ratus ribu lagi', 'sisa $amountMask lagi'),
+      ('Sejuta untuk servis', '$amountMask untuk servis'),
+      ('satu koma lima juta', amountMask),
+      ('dua dompet, sepuluh kali', 'dua dompet, sepuluh kali'),
+      ('membantu dan sebelas ribuan', 'membantu dan sebelas ribuan'),
     ]) {
       expect(maskText(text), masked);
     }
     expect(maskText('Sisanya 25', isComing: true), 'Sisanya ');
+    expect(maskText('Sisanya dua ratus', isComing: true), 'Sisanya ');
     expect(maskText('Sisanya Rp25.0', isComing: true), 'Sisanya $amountMask');
     expect(formatRupiah(5), formatRupiah(-123456789));
     expect(spoken(formatRupiah(5)), 'nominal disembunyikan');
@@ -466,7 +474,7 @@ void main() {
 
     router.go('/');
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Sembunyikan nominal'));
+    await tester.tap(find.byTooltip('Sembunyikan nominal').first);
     await tester.pumpAndSettle();
     expect(amounts.hidden, isTrue);
     expect(find.text(amountMask), findsWidgets);
@@ -524,36 +532,79 @@ void main() {
   });
 
   for (final width in [320.0, 390.0, 950.0, 1280.0]) {
-    testWidgets('every screen has one button to hide them, $width wide', (
+    testWidgets('every screen has the tab, beside the amounts, $width wide', (
       tester,
     ) async {
       final router = await _open(tester, api: _api(), width: width);
-      final eye = find.byTooltip('Sembunyikan nominal').hitTestable();
+      final tab = find.descendant(
+        of: find.byType(AmountsTab),
+        matching: find.byTooltip('Sembunyikan nominal'),
+      );
       for (final path in _screens.values) {
         router.go(path);
         await tester.pumpAndSettle();
-        expect(eye, findsOneWidget, reason: path);
+        expect(tab.hitTestable(), findsOneWidget, reason: path);
+        for (final text in find.byType(AmountText).evaluate()) {
+          if (!(text.widget as AmountText).text.contains(_amount)) continue;
+          final box = text.renderObject! as RenderBox;
+          final right = box.localToGlobal(box.size.topRight(Offset.zero)).dx;
+          expect(
+            right,
+            lessThanOrEqualTo(width - AmountsTab.width),
+            reason: '$path: ${(text.widget as AmountText).text}',
+          );
+        }
       }
       for (final path in ['/akun', '/akun/kategori', '/harga/emas']) {
         router.go(path);
         await tester.pumpAndSettle();
-        expect(eye, findsNothing, reason: path);
+        expect(tab, findsNothing, reason: path);
       }
     });
   }
+
+  testWidgets('the tab moves up and down, and stays there', (tester) async {
+    final router = await _open(tester);
+    final tab = find.descendant(
+      of: find.byType(AmountsTab),
+      matching: find.byType(Tooltip),
+    );
+    final before = tester.getTopLeft(tab);
+    // A finger moves several times between two frames.
+    final finger = await tester.startGesture(tester.getCenter(tab));
+    for (var i = 0; i < 90; i++) {
+      await finger.moveBy(const Offset(0, -10));
+    }
+    await finger.up();
+    await tester.pumpAndSettle();
+    final after = tester.getTopLeft(tab);
+    expect(after.dy, closeTo(before.dy - 900, 30));
+    expect(after.dx, before.dx);
+    expect(amountsHidden, isFalse);
+
+    // Akun has none, so it is built anew after that.
+    router.go('/akun');
+    await tester.pumpAndSettle();
+    router.go('/rencana');
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(tab).dy, closeTo(after.dy, 6));
+    await tester.tap(tab);
+    await tester.pumpAndSettle();
+    expect(amountsHidden, isTrue);
+  });
 
   testWidgets('comes back hidden, and shows them again', (tester) async {
     final amounts = MemoryHiddenAmountsStore();
     await _open(tester, amounts: amounts);
     expect(find.text('Rp9.876.000'), findsOneWidget);
-    await tester.tap(find.byTooltip('Sembunyikan nominal'));
+    await tester.tap(find.byTooltip('Sembunyikan nominal').first);
     await tester.pumpAndSettle();
     expect(find.text('Rp9.876.000'), findsNothing);
 
     await tester.pumpWidget(const SizedBox());
     await _open(tester, amounts: amounts);
     expect(find.text('Rp9.876.000'), findsNothing);
-    await tester.tap(find.byTooltip('Tampilkan nominal'));
+    await tester.tap(find.byTooltip('Tampilkan nominal').first);
     await tester.pumpAndSettle();
     expect(find.text('Rp9.876.000'), findsOneWidget);
     expect(amounts.hidden, isFalse);

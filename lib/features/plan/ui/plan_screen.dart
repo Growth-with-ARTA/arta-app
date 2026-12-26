@@ -37,7 +37,6 @@ class PlanScreen extends ConsumerWidget {
     final now = DateTime.now();
     return ArtaPage(
       title: 'Rencana',
-      amounts: true,
       onRefresh: ref.read(syncProvider.notifier).sync,
       status: const SyncStatus(),
       children: [

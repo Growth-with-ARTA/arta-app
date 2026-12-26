@@ -104,12 +104,10 @@ class Paydays {
       final store = await _ref.read(localStoreProvider.future);
       final json = await store?.readFact(FactName.me);
       if (store == null || json == null) return false;
-      // shortcut: goes by the name; a salary category that was renamed is not
-      // recognised until the API marks it.
+      // shortcut: goes by the name; one without any of these words is not
+      // recognised until the API marks the category.
       final isSalary = (await store.read(RowType.category)).any(
-        (row) =>
-            row.id == categoryId &&
-            Category(row).name.trim().toLowerCase() == 'gaji',
+        (row) => row.id == categoryId && _salary.hasMatch(Category(row).name),
       );
       if (!isSalary) return false;
       final me = Me.fromJson(jsonDecode(json) as Map<String, dynamic>);
@@ -159,3 +157,8 @@ class Paydays {
     ).fields(isNew: true),
   );
 }
+
+final _salary = RegExp(
+  r'\b(?:gaji|gajian|upah|salary|payroll|payday|honor|honorarium)\b',
+  caseSensitive: false,
+);

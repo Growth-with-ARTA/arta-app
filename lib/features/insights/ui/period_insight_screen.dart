@@ -100,7 +100,6 @@ class _InsightList extends ConsumerWidget {
     return ArtaPage(
       title: 'Insight',
       backTo: '/wawasan',
-      amounts: true,
       note: aiCaveat,
       onRefresh: () => ref.refresh(periodInsightsProvider(kind).future),
       children: [
@@ -289,7 +288,6 @@ class PeriodInsightScreen extends ConsumerWidget {
     final insight = item?.insight;
     return ArtaPage(
       title: range.label,
-      amounts: !hasTwoPanes(context),
       // A wide screen has the list, with its own button.
       backTo: hasTwoPanes(context) ? null : _path,
       note: hasTwoPanes(context) ? null : aiCaveat,

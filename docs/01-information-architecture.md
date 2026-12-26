@@ -39,7 +39,7 @@ Endpoint ditulis tanpa awalan `/api/v1`. Tabel ada di [model data](https://githu
 | Rencana | Anggaran: daftar, form, detail | `/budgets` | `budgets` | F3.1 |
 | Rencana, Beranda | Jeda beli: daftar, form, pembanding, dan keputusan. Yang waktunya habis juga ditanyakan di Beranda | `/wishes`, `GET /overview` | `wishes` | F9.1 |
 | Catat, Rencana, Tanya | Sisihkan dulu: lembar setelah gaji tercatat, sekali per periode | `GET /analysis/allocation`, `/transactions`, `/accounts` | `transactions`, `accounts` | F9.2 |
-| Beranda dan semua layar bernominal | Tombol mata di kartu Total uang dan di kartu judul: menyamarkan nominal di seluruh aplikasi | tidak ada, disimpan di perangkat | | F9.3 |
+| Beranda dan semua layar bernominal | Tombol mata di kartu Total uang dan tab mata di tepi kanan layar: menyamarkan nominal di seluruh aplikasi | tidak ada, disimpan di perangkat | | F9.3 |
 | Rencana | Tujuan: daftar berurut prioritas, form, detail, kontribusi, arsip | `/goals`, `/goal-entries` | `goals`, `goal_entries` | F3.2 |
 | Wawasan | Kesehatan (4 indikator) | `GET /analysis/health` | `transactions`, `accounts` | F4.0 |
 | Wawasan | 50/30/20 (`/wawasan/50-30-20`) | `GET /analysis/benchmark` | `transactions` | F4.1 |

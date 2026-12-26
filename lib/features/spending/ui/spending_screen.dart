@@ -75,7 +75,6 @@ class _SpendingScreenState extends ConsumerState<SpendingScreen> {
     final offer = ref.watch(splitOfferProvider);
     return ArtaPage(
       title: 'Ke mana uang Anda',
-      amounts: true,
       backTo: '/',
       status: const SyncStatus(),
       onRefresh: ref.read(syncProvider.notifier).sync,

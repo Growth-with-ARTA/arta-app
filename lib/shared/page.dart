@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/api/api_exception.dart';
-import 'amount_text.dart';
 import 'display.dart';
 import 'motion.dart';
 import 'surfaces.dart';
@@ -132,7 +131,6 @@ class ArtaPage extends StatelessWidget {
     this.header,
     this.backTo,
     this.onBack,
-    this.amounts = false,
     this.action,
     this.note,
     this.status,
@@ -152,9 +150,6 @@ class ArtaPage extends StatelessWidget {
   /// Instead of [backTo], for a page that opens from more than one place.
   final VoidCallback? onBack;
 
-  /// Whether amounts of the user are on this page, so that it gets the button
-  /// that hides them. Next to a list that has it, a detail goes without.
-  final bool amounts;
   final Widget? action;
 
   /// What to know about this page, right under its title.
@@ -225,7 +220,6 @@ class ArtaPage extends StatelessWidget {
                             ],
                           ),
                         ),
-                        if (amounts) const AmountsEye(),
                         ?action,
                       ],
                     ),

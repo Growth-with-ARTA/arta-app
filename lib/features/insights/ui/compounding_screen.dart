@@ -120,7 +120,6 @@ class _CompoundingScreenState extends ConsumerState<CompoundingScreen> {
     if (shown != null) _fill(shown.scenario);
     return ArtaPage(
       title: 'Simulator',
-      amounts: true,
       backTo: '/wawasan',
       note: 'Simulasi, bukan jaminan',
       children: [

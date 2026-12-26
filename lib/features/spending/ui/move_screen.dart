@@ -74,7 +74,6 @@ class _MoveScreenState extends ConsumerState<MoveScreen> {
         ArtaPage(
           eyebrow: 'Semua periode',
           title: names.category(widget.categoryId),
-          amounts: true,
           backTo: '/ke-mana',
           status: const SyncStatus(),
           onRefresh: ref.read(syncProvider.notifier).sync,

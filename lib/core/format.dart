@@ -27,8 +27,10 @@ String formatPrice(int amount) =>
 
 const _scale = 'ribu|rb|juta|jt|miliar|milyar|triliun';
 
-/// shortcut: finds digits, not amounts in words such as "dua juta"; let the
-/// server mark the amounts when that starts to matter.
+const _words =
+    'satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|sebelas|'
+    'seratus|belas|puluh|ratus|setengah|koma|nol';
+
 final _amounts = RegExp(
   // "Rp25.000", "Rp 1,5 juta"
   r'\brp\.?\s?\d(?:[\d.,]*\d)?(?:\s?(?:'
@@ -41,10 +43,25 @@ final _amounts = RegExp(
   // "1.500.000"
   r'|\b\d{1,3}(?:\.\d{3})+\b'
   // "25000", but not the year 2026
-  r'|\b(?!(?:19\d\d|20(?!00)\d\d)\b)\d{4,}\b',
+  r'|\b(?!(?:19\d\d|20(?!00)\d\d)\b)\d{4,}\b'
+  // "dua juta lima ratus ribu", "sejuta"
+  r'|\b(?:se(?:ribu|juta|miliar|milyar)|(?:(?:'
+  '$_words'
+  r')\s+)+(?:'
+  '$_scale'
+  r'))(?:\s+(?:'
+  '$_words|$_scale'
+  r'))*\b',
   caseSensitive: false,
 );
-final _unfinished = RegExp(r'\d[\d.,]*\s?$');
+final _unfinished = RegExp(
+  r'(?:\d[\d.,]*|\b(?:'
+  '$_words'
+  r')(?:\s+(?:'
+  '$_words'
+  r'))*)\s?$',
+  caseSensitive: false,
+);
 
 /// Hides the amounts in a text that somebody wrote. The last number of one that
 /// [isComing] in may turn out to be an amount.

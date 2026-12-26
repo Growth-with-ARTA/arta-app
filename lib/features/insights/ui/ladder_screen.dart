@@ -53,7 +53,6 @@ class LadderScreen extends ConsumerWidget {
     final sync = ref.watch(syncProvider);
     return ArtaPage(
       title: '7 Tangga',
-      amounts: true,
       backTo: '/wawasan',
       status: const SyncStatus(),
       onRefresh: ref.read(syncProvider.notifier).sync,

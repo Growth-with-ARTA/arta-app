@@ -13,6 +13,7 @@ import '../shared/motion.dart';
 import '../shared/page.dart';
 import '../shared/surfaces.dart';
 import '../shared/theme.dart';
+import 'amounts_tab.dart';
 
 typedef _Destination = (IconData icon, String label, String to, bool selected);
 
@@ -43,6 +44,11 @@ List<_Destination> _destinations(BuildContext context, {required bool wide}) {
   ];
 }
 
+/// Whether amounts of the user are on the screen at [path].
+bool _hasAmounts(String path) =>
+    path == '/akun/maxxing' ||
+    !path.startsWith('/akun') && !path.startsWith('/harga');
+
 /// Sidebar from [wideWidth] up; below it a single column over a floating pill,
 /// where the avatar of Beranda opens Akun.
 class AdaptiveShell extends StatelessWidget {
@@ -53,21 +59,29 @@ class AdaptiveShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= wideWidth;
+    final path = GoRouterState.of(context).uri.path;
     return Scaffold(
       // Pages scroll on behind the pill; ArtaPage leaves room for it.
       extendBody: true,
       bottomNavigationBar: wide ? null : const _PillBar(),
       body: SafeArea(
         bottom: false,
-        child: wide
-            ? Row(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (wide)
+              Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const _Sidebar(),
                   Expanded(child: child),
                 ],
               )
-            : child,
+            else
+              child,
+            if (_hasAmounts(path)) const AmountsTab(),
+          ],
+        ),
       ),
     );
   }

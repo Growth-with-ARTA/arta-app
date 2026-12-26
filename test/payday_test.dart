@@ -21,6 +21,7 @@ FakeApi _api({
   List<Map<String, Object?>> more = const [],
   List<Map<String, Object?>> transactions = const [],
   List<Map<String, Object?>> recurring = const [],
+  String salary = 'Gaji',
 }) {
   Map<String, Object?> body(Reply reply) => reply.$2! as Map<String, Object?>;
   final sync = body(
@@ -30,7 +31,7 @@ FakeApi _api({
         ...more,
       ],
       categories: [
-        categoryJson('g', 'Gaji', type: 'income', bucket: null),
+        categoryJson('g', salary, type: 'income', bucket: null),
         categoryJson('l', 'Lainnya', type: 'income', bucket: null),
       ],
       transactions: transactions,
@@ -205,6 +206,12 @@ void main() {
     await _record(tester);
     expect(title, findsOneWidget);
     expect(_amount(tester), '1.300.000');
+  });
+
+  testWidgets('knows a salary by another name', (tester) async {
+    await _open(tester, _api(more: [buffer], salary: 'Upah kantor'));
+    await _record(tester, category: 'Upah kantor');
+    expect(title, findsOneWidget);
   });
 
   testWidgets('other income asks nothing', (tester) async {

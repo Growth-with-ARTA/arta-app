@@ -50,7 +50,6 @@ class AllocationScreen extends ConsumerWidget {
     final plan = allocation?.plan;
     return ArtaPage(
       title: 'Rencana alokasi',
-      amounts: true,
       backTo: '/wawasan',
       status: const SyncStatus(),
       onRefresh: ref.read(syncProvider.notifier).sync,

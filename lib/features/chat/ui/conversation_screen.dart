@@ -155,32 +155,27 @@ class ConversationScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-              Row(
-                children: [
-                  if (!hasTwoPanes(context)) const AmountsEye(),
-                  if (messages.isNotEmpty) ...[
-                    IconButton(
-                      tooltip: 'Ganti nama percakapan',
-                      onPressed: () => showArtaSheet<void>(
-                        context,
-                        (_) => _RenameConversation(id, title),
-                      ),
-                      icon: const Icon(Icons.edit_rounded),
+              if (messages.isNotEmpty) ...[
+                IconButton(
+                  tooltip: 'Ganti nama percakapan',
+                  onPressed: () => showArtaSheet<void>(
+                    context,
+                    (_) => _RenameConversation(id, title),
+                  ),
+                  icon: const Icon(Icons.edit_rounded),
+                ),
+                IconButton(
+                  tooltip: 'Hapus percakapan',
+                  onPressed: () => showArtaSheet<void>(
+                    context,
+                    (_) => _DeleteConversation(
+                      id,
+                      onDeleted: () => context.go('/tanya'),
                     ),
-                    IconButton(
-                      tooltip: 'Hapus percakapan',
-                      onPressed: () => showArtaSheet<void>(
-                        context,
-                        (_) => _DeleteConversation(
-                          id,
-                          onDeleted: () => context.go('/tanya'),
-                        ),
-                      ),
-                      icon: const Icon(Icons.delete_outline_rounded),
-                    ),
-                  ],
-                ],
-              ),
+                  ),
+                  icon: const Icon(Icons.delete_outline_rounded),
+                ),
+              ],
             ],
           ),
           Expanded(
