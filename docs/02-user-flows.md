@@ -180,3 +180,17 @@ Aturannya: jangan menambah baris yang belum dipakai ARTA. Alasan yang ditulis ha
 ## Uji kegunaan
 
 Minta beberapa orang mencoba tanpa bantuan: mencatat pengeluaran, mencatat top up berbiaya admin, menemukan total pengeluaran periode ini, mencocokkan saldo, membuat anggaran dan tujuan, lalu menjelaskan arti selisih alokasi aktual dengan 50/30/20. Perhatikan apakah mereka paham angka yang ditampilkan.
+
+## Q. Jeda beli
+
+```text
+Rencana → Tunda keinginan → yang diinginkan, harga penuh, yang dipakai sekarang (opsional),
+biaya memperbaiki (opsional), alasan (opsional), lama menunggu → Simpan
+Waktunya habis → Beranda atau notifikasi bertanya → Beli, Tabung dulu, Tunggu lagi, atau Batal beli
+```
+
+- Yang sekarang tampil di samping yang diinginkan, dengan harga penuh dan persentasenya dari rata-rata pendapatan. Keempat pilihannya tampil setara, karena ARTA tidak menyarankan membeli atau tidak.
+- Beli membuka lembar Catat yang sudah terisi. Tabung dulu membuat satu tujuan dengan `id` yang sama, sehingga satu keinginan tidak bisa menjadi dua tujuan.
+- Sebelum waktunya habis, "Putuskan sekarang" membuka pilihan yang sama.
+- "Sudah diputuskan" menyimpan riwayatnya. "Batal beli" selalu disebut perkiraan.
+- Semuanya bisa dilakukan tanpa koneksi. Persentase dan jumlah batal beli menunggu hitungan server.

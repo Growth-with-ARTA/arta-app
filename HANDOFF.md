@@ -53,6 +53,7 @@ Terakhir diperbarui: 2026-12-26.
 - F7.1 **selesai dibuat di aplikasi** (2026-12-25): beberapa draf dalam satu jawaban, transfer, Simpan langsung dari kartu, dan tanda "(biasanya)" untuk isian dari kebiasaan (`lib/features/chat/ui/draft_cards.dart`). Diuji dengan tes otomatis dan di browser pada lebar HP bersama API lokal dan penyedia AI tiruan. Butuh API dengan migrasi 19.
 - F9.0 **selesai dibuat di aplikasi** (2026-12-26), belum dirilis: layar Ke mana uang Anda (`lib/features/spending/`), tawaran Pecah Belanja, pindah beberapa transaksi sekaligus, dan kategori yang sering dipakai di depan. Diuji dengan tes otomatis dan di browser pada lebar HP dan desktop bersama API lokal. Butuh API dengan `/analysis/spending`; dengan API lama layarnya mengatakan belum tersedia dan sinkron tetap jalan. Belum dicoba di HP.
 - F9.0a **selesai dibuat di aplikasi** (2026-12-26), belum dirilis, diminta pengelola sebelum F9.1: pengenalan `/kenalan` sebelum masuk dan ARTA Maxxing di Akun ([alur](docs/02-user-flows.md#p-pengenalan-dan-arta-maxxing)). Bersamanya: pertanyaan tanggungan dan pekerjaan di dana darurat, serta umur di hasil Simulator. Butuh API dengan migrasi 21.
+- F9.1 **selesai dibuat di aplikasi** (2026-12-26), belum dirilis: Jeda beli di Rencana, pertanyaannya di Beranda, dan pengingat Android ([alur](docs/02-user-flows.md#q-jeda-beli)). Basis data lokal naik ke skema 4, yang menarik ulang semua data sekali. Butuh API dengan migrasi 22. Diuji dengan tes otomatis dan di browser pada lebar HP dan desktop. Belum dicoba di HP.
 - Server lokal sekarang `tool/serve_web.py`, dengan berkas WebAssembly 3,8 MB, bukan 12 MB seperti `flutter run --release`. Produksi sudah memakai yang kecil sejak F2.3.
 - Panel browser di dalam aplikasi lain bisa menolak shared worker, sehingga build produksi menampilkan "Penyimpanan di perangkat ini tidak bisa dibuka". Uji build produksi di Chrome biasa.
 
@@ -60,7 +61,7 @@ Terakhir diperbarui: 2026-12-26.
 
 Fase dan tugas lengkap ada di [roadmap](https://github.com/Growth-with-ARTA/arta-api/blob/main/docs/10-roadmap.md). Di tiap fase, API dikerjakan lebih dulu.
 
-1. M1 sampai M8 sudah dirilis. Berikutnya [M9: Kebiasaan](https://github.com/Growth-with-ARTA/arta-api/blob/main/docs/11-kebiasaan.md), urutannya disetujui 2026-12-26. F9.0 selesai dibuat; sesudahnya F9.1. Yang perlu dicoba di HP: pembaruan ke `v0.9.0` lewat Akun, draf di Tanya ARTA, dan pengingat 20.15.
+1. M1 sampai M8 sudah dirilis. Berikutnya [M9: Kebiasaan](https://github.com/Growth-with-ARTA/arta-api/blob/main/docs/11-kebiasaan.md), urutannya disetujui 2026-12-26. F9.0, F9.0a, dan F9.1 selesai dibuat; sesudahnya F9.2. Yang perlu dicoba di HP: pembaruan ke `v0.9.0` lewat Akun, draf di Tanya ARTA, dan pengingat 20.15.
 2. Sisa pemeriksaan F1.4 dan butir untuk pengelola ada di [HANDOFF API](https://github.com/Growth-with-ARTA/arta-api/blob/main/HANDOFF.md#langkah-berikutnya).
 
 Setiap rilis: naikkan versi di `pubspec.yaml` dan `AppConfig.version` bersama, pasang API lebih dulu, lalu ikuti [docs/05-release.md](docs/05-release.md). APK untuk HP pengelola diambil dari rilis GitHub, jadi kunci di laptop tidak perlu dipakai.

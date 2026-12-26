@@ -6,6 +6,7 @@ enum RowType {
   // After what it points at: LocalStore offers rows again in this order.
   transaction('transactions'),
   budget('budgets'),
+  wish('wishes'),
   goal('goals'),
   goalEntry('goal-entries');
 

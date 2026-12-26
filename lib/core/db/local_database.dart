@@ -76,7 +76,7 @@ class LocalDatabase extends _$LocalDatabase {
   }
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   /// An older ARTA skipped the types of row it did not know, and moved its
   /// cursor past them. So each new [RowType] needs a new version here, which

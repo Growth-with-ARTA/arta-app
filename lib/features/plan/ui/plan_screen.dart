@@ -15,13 +15,15 @@ import '../../transactions/state/transactions_view_model.dart';
 import '../../transactions/ui/record_form.dart';
 import '../state/recurring_view_model.dart';
 import '../state/reminders.dart';
+import '../state/wishes_view_model.dart';
 import 'budget_section.dart';
 import 'due_panel.dart';
 import 'goal_section.dart';
 import 'plan_calendar.dart';
 import 'reminder_switch.dart';
+import 'wish_section.dart';
 
-/// What is ahead: a calendar, budgets, goals, and what comes back.
+/// What is ahead: a calendar, budgets, goals, wishes, and what comes back.
 class PlanScreen extends ConsumerWidget {
   const PlanScreen({super.key});
 
@@ -29,6 +31,9 @@ class PlanScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final all = ref.watch(recurringProvider).value ?? const <Recurring>[];
     final names = ref.watch(namesProvider);
+    final hasWishes = ref.watch(
+      wishesProvider.select((w) => w.value?.any((w) => w.isWaiting) ?? false),
+    );
     final now = DateTime.now();
     return ArtaPage(
       title: 'Rencana',
@@ -54,6 +59,7 @@ class PlanScreen extends ConsumerWidget {
                 spacing: gap,
                 children: [
                   const GoalSection(),
+                  const WishSection(),
                   if (all.isEmpty)
                     EmptyPanel(
                       icon: Icons.event_repeat_rounded,
@@ -93,13 +99,17 @@ class PlanScreen extends ConsumerWidget {
                         ),
                       ],
                     ),
-                    if (ref.watch(remindersProvider) != null)
-                      const ReminderSwitch(
-                        FactName.reminders,
-                        title: 'Ingatkan di HP ini',
-                        explanation: 'Notifikasi pagi hari saat jatuh tempo, tanpa menyebut nominal.',
-                      ),
                   ],
+                  if (ref.watch(remindersProvider) != null &&
+                      (all.isNotEmpty || hasWishes))
+                    const ReminderSwitch(
+                      FactName.reminders,
+                      title: 'Ingatkan di HP ini',
+                      explanation:
+                          'Notifikasi pagi hari saat jatuh tempo atau saat '
+                          'waktu menunggu keinginan habis, tanpa menyebut '
+                          'nominal.',
+                    ),
                 ],
               ),
             ],

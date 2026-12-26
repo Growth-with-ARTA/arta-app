@@ -8,8 +8,9 @@ import '../../../core/session/session_view_model.dart';
 import '../../../core/sync/local_store.dart';
 import '../../transactions/state/transactions_view_model.dart';
 import 'recurring_view_model.dart';
+import 'wishes_view_model.dart';
 
-typedef Reminder = ({String title, DateTime at});
+typedef Reminder = ({String title, String body, DateTime at});
 
 /// The notifications of this phone.
 abstract interface class Reminders {
@@ -63,8 +64,10 @@ final reminderPlanProvider = Provider<void>((ref) {
   }
   // Until the rows are read, what was planned before still holds.
   final all = ref.watch(recurringProvider).value;
+  final wishes = ref.watch(wishesProvider).value;
   final daily = ref.watch(localFactProvider(FactName.dailyReminder));
   if (all == null ||
+      wishes == null ||
       !daily.hasValue ||
       !ref.watch(localFactProvider(FactName.reminders)).hasValue) {
     return;
@@ -78,12 +81,28 @@ final reminderPlanProvider = Provider<void>((ref) {
   }
   final names = ref.watch(namesProvider);
   final now = DateTime.now();
-  reminders.replaceWith([
-    if (ref.watch(reminderSettingProvider(FactName.reminders)))
-      for (final r in all)
-        if (_morning(r.nextDue) case final at when at.isAfter(now))
-          (title: names.title(r), at: at),
-  ], daily: daily.value == ReminderSettingViewModel._on ? _evening(now) : null);
+  reminders.replaceWith(
+    [
+      if (ref.watch(reminderSettingProvider(FactName.reminders))) ...[
+        for (final r in all)
+          if (_morning(r.nextDue) case final at when at.isAfter(now))
+            (
+              title: names.title(r),
+              body: 'Jatuh tempo hari ini. Buka ARTA untuk mengonfirmasi.',
+              at: at,
+            ),
+        for (final w in wishes)
+          if (_morning(w.waitUntil) case final at
+              when w.isWaiting && at.isAfter(now))
+            (
+              title: w.name,
+              body: 'Masih ingin membelinya? Buka ARTA untuk memutuskan.',
+              at: at,
+            ),
+      ],
+    ]..sort((a, b) => a.at.compareTo(b.at)),
+    daily: daily.value == ReminderSettingViewModel._on ? _evening(now) : null,
+  );
 });
 
 /// Asks at most once while this account is open on the phone.
@@ -167,14 +186,15 @@ class _AndroidReminders implements Reminders {
       await _plugin.zonedSchedule(
         id: id,
         title: reminder.title,
-        body: 'Jatuh tempo hari ini. Buka ARTA untuk mengonfirmasi.',
+        body: reminder.body,
         // The moment itself, so no database of time zones is needed.
         scheduledDate: tz.TZDateTime.from(reminder.at, tz.UTC),
         notificationDetails: const NotificationDetails(
           android: AndroidNotificationDetails(
             'jatuh_tempo',
             'Jatuh tempo',
-            channelDescription: 'Transaksi berulang yang perlu dikonfirmasi',
+            channelDescription:
+                'Transaksi berulang dan keinginan yang menunggu jawaban',
             visibility: NotificationVisibility.private,
           ),
         ),

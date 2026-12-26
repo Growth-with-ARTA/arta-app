@@ -63,6 +63,7 @@ Reply page({
   List<Map<String, Object?>> budgets = const [],
   List<Map<String, Object?>> goals = const [],
   List<Map<String, Object?>> entries = const [],
+  List<Map<String, Object?>> wishes = const [],
   String cursor = '1',
   bool hasMore = false,
   bool reset = false,
@@ -77,6 +78,7 @@ Reply page({
     'budgets': budgets,
     'goals': goals,
     'goal_entries': entries,
+    'wishes': wishes,
     'cursor': cursor,
     'has_more': hasMore,
     'reset': reset,
@@ -98,6 +100,7 @@ Reply overviewReply({
   List<Map<String, Object?>> goals = const [],
   Map<String, Object?>? emergency,
   Map<String, Object?>? market,
+  Map<String, Object?>? wishes,
 }) {
   Map<String, Object?> part((int, int?) p) => {'amount': p.$1, 'percent': p.$2};
   return (
@@ -119,6 +122,7 @@ Reply overviewReply({
       'goals': goals,
       'emergency': emergency,
       'market': market,
+      'wishes': wishes,
       'attention': [
         for (final id in toReconcile) {'type': 'reconcile', 'account_id': id},
         {'type': 'jenis_baru', 'account_id': 'x'},

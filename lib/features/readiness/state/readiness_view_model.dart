@@ -73,7 +73,7 @@ final readinessProvider = Provider<Map<Readiness, String?>?>((ref) {
       (ref.watch(transactionsProvider).value ?? const <Transaction>[]).any(
         (t) => t.type == TransactionType.income,
       );
-  final wishes = ref.watch(wishesProvider);
+  final wishes = ref.watch(activeGoalsProvider);
   return {
     Readiness.wallet: wallets.length == debts
         ? null
@@ -126,7 +126,7 @@ final emergencyGoalProvider = Provider<Goal?>(
 );
 
 /// The goals that are being worked on, without the emergency fund.
-final wishesProvider = Provider<List<Goal>>(
+final activeGoalsProvider = Provider<List<Goal>>(
   (ref) => [
     for (final g in ref.watch(goalsProvider).value ?? const <Goal>[])
       if (g.kind != GoalKind.emergency && g.status == GoalStatus.active) g,

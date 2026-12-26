@@ -37,6 +37,7 @@ Endpoint ditulis tanpa awalan `/api/v1`. Tabel ada di [model data](https://githu
 | Rencana | Kalender: jatuh tempo dan tenggat tujuan per hari | `GET /recurring/calendar` | `recurring`, `goals` | F5.4 |
 | Rencana | Berulang: daftar, form, jatuh tempo | `/recurring` | `recurring` | F3.0 |
 | Rencana | Anggaran: daftar, form, detail | `/budgets` | `budgets` | F3.1 |
+| Rencana, Beranda | Jeda beli: daftar, form, pembanding, dan keputusan. Yang waktunya habis juga ditanyakan di Beranda | `/wishes`, `GET /overview` | `wishes` | F9.1 |
 | Rencana | Tujuan: daftar berurut prioritas, form, detail, kontribusi, arsip | `/goals`, `/goal-entries` | `goals`, `goal_entries` | F3.2 |
 | Wawasan | Kesehatan (4 indikator) | `GET /analysis/health` | `transactions`, `accounts` | F4.0 |
 | Wawasan | 50/30/20 (`/wawasan/50-30-20`) | `GET /analysis/benchmark` | `transactions` | F4.1 |

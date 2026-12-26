@@ -29,6 +29,7 @@ Future<bool> showRecordForm(
   String? accountId,
   String? toAccountId,
   int amount = 0,
+  String note = '',
 }) async =>
     await showArtaSheet<bool>(
       context,
@@ -38,6 +39,7 @@ Future<bool> showRecordForm(
         accountId: edit?.accountId ?? accountId,
         toAccountId: edit?.toAccountId ?? toAccountId,
         amount: edit?.amount ?? amount,
+        note: note,
       ),
     ) ??
     false;
@@ -117,6 +119,7 @@ class _RecordForm extends ConsumerStatefulWidget {
     required this.accountId,
     required this.toAccountId,
     required this.amount,
+    this.note = '',
   });
 
   final Transaction? edit;
@@ -133,6 +136,7 @@ class _RecordForm extends ConsumerStatefulWidget {
   final String? accountId;
   final String? toAccountId;
   final int amount;
+  final String note;
 
   @override
   ConsumerState<_RecordForm> createState() => _RecordFormState();
@@ -151,7 +155,7 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
     text: _before?.merchant ?? widget.prepared?.merchant,
   );
   late final _note = TextEditingController(
-    text: _before?.note ?? widget.prepared?.note,
+    text: _before?.note ?? widget.prepared?.note ?? widget.note,
   );
 
   late TransactionType _type = widget.type;

@@ -37,6 +37,17 @@ class Overview {
         final Map<String, dynamic> fund => EmergencyFigures.fromJson(fund),
         _ => null,
       },
+      wishes = switch (json['wishes']) {
+        final Map<String, dynamic> wishes => (
+          longWaitFrom: wishes['long_wait_from'] as int?,
+          cancelledTotal: wishes['cancelled_total'] as int,
+          percents: {
+            for (final item in wishes['waiting'] as List)
+              item['wish_id'] as String: item['percent'] as int?,
+          },
+        ),
+        _ => null,
+      },
       market = switch (json['market']) {
         final Map<String, dynamic> prices => (
           date: DateTime.parse(prices['date'] as String),
@@ -76,6 +87,9 @@ class Overview {
   /// Where the target of the emergency fund comes from; null without that goal.
   final EmergencyFigures? emergency;
 
+  /// Null from a server that is older than this app.
+  final WishFigures? wishes;
+
   /// What a dollar, a gram of gold and a bitcoin cost; null while unknown.
   final MarketPrices? market;
 
@@ -84,6 +98,15 @@ class Overview {
       income == 0 &&
       [needs, wants, savings, unallocated].every((p) => p.amount == 0);
 }
+
+/// The price from which a wish had better wait longer, what the cancelled ones
+/// would have cost, and the price of each waiting one in percent of the average
+/// income.
+typedef WishFigures = ({
+  int? longWaitFrom,
+  int cancelledTotal,
+  Map<String, int?> percents,
+});
 
 typedef MarketPrices = ({DateTime date, int usd, int goldGram, int btc});
 

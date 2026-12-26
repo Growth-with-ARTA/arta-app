@@ -95,6 +95,7 @@ class SyncStatus extends ConsumerWidget {
         RowType.category => '/akun/kategori',
         RowType.recurring ||
         RowType.budget ||
+        RowType.wish ||
         RowType.goal ||
         RowType.goalEntry => '/rencana',
         RowType.transaction => '/transaksi/$id',

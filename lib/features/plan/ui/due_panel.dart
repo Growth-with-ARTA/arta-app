@@ -8,11 +8,14 @@ import '../../../shared/sync_widgets.dart';
 import '../../../shared/theme.dart';
 import '../../transactions/data/recurring.dart';
 import '../../transactions/state/transactions_view_model.dart';
+import '../data/wish.dart';
 import '../state/recurring_view_model.dart';
+import '../state/wishes_view_model.dart';
 import 'occurrence_sheet.dart';
+import 'wish_section.dart';
 
-/// What came round and waits for a yes, above [child]. Only [child], without a
-/// gap in its place, when all is settled.
+/// What came round and waits for a yes, and the wishes to decide on, above
+/// [child]. Only [child], without a gap in its place, when all is settled.
 class DuePanel extends ConsumerWidget {
   const DuePanel({required this.child, super.key});
 
@@ -31,7 +34,11 @@ class DuePanel extends ConsumerWidget {
       for (final r in ref.watch(recurringProvider).value ?? const <Recurring>[])
         if (r.isDue(now) && !r.row.hasProblem) r,
     ];
-    if (due.isEmpty) return child;
+    final wishes = [
+      for (final w in ref.watch(wishesProvider).value ?? const <Wish>[])
+        if (w.isDue(now) && !w.row.hasProblem) w,
+    ];
+    if (due.isEmpty && wishes.isEmpty) return child;
     final panel = Panel(
       padding: const EdgeInsets.only(top: 16, bottom: 6),
       child: Column(
@@ -60,7 +67,19 @@ class DuePanel extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: gap,
-      children: [panel, child],
+      children: [
+        if (due.isNotEmpty) panel,
+        if (wishes.isNotEmpty)
+          PanelGroup(
+            'Masih ingin membelinya?'
+            '${wishes.length > _shown ? ' · ${wishes.length}' : ''}',
+            children: [
+              for (final w in wishes.take(_shown))
+                WishRow(w, key: ValueKey(w.id)),
+            ],
+          ),
+        child,
+      ],
     );
   }
 }

@@ -245,7 +245,13 @@ void main() {
     reminders.allow = true;
     await _tap(tester, find.text('Ingatkan di HP ini'));
     final at = DateTime.parse(_day(3)).add(const Duration(hours: 8));
-    expect(reminders.planned, [(title: 'Internet rumah', at: at)]);
+    expect(reminders.planned, [
+      (
+        title: 'Internet rumah',
+        body: 'Jatuh tempo hari ini. Buka ARTA untuk mengonfirmasi.',
+        at: at,
+      ),
+    ]);
 
     ProviderScope.containerOf(tester.element(find.byType(Scaffold).first))
         .read(routerProvider)
