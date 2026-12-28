@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/format.dart';
@@ -37,6 +38,7 @@ const _sources = {
   'simulate_compounding': 'simulasi compounding',
   'search_knowledge': 'materi ARTA',
   'search_my_notes': 'catatan Anda',
+  'search_web': 'internet',
 };
 
 /// Prepares something instead of reading it.
@@ -400,6 +402,19 @@ class _Source extends StatelessWidget {
                 router.go('/transaksi/${citation.sourceId}');
               },
               child: const Text('Buka transaksi'),
+            ),
+          ),
+        if (citation.kind == 'web')
+          Pressable(
+            child: FilledButton(
+              style: quietButton,
+              onPressed: () => unawaited(
+                launchUrl(
+                  Uri.parse(citation.sourceId),
+                  mode: LaunchMode.externalApplication,
+                ),
+              ),
+              child: const Text('Buka halaman'),
             ),
           ),
       ],

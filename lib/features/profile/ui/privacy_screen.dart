@@ -12,7 +12,7 @@ const _sections = [
     'Yang disimpan',
     'Nama, email, dan password Anda, serta semua yang Anda catat, yaitu dompet, '
         'utang, kategori, transaksi, anggaran, tujuan, keinginan, dan pencocokan saldo. '
-        'Status keluarga, tanggungan, pekerjaan, jenis kelamin, serta tempat dan tanggal lahir hanya '
+        'Status keluarga, tanggungan, pekerjaan, cerita tentang penghasilan ke depan, jenis kelamin, serta tempat dan tanggal lahir hanya '
         'disimpan bila Anda mengisinya. Password disimpan dalam bentuk acak yang tidak bisa dibaca '
         'kembali. Untuk setiap perangkat yang masuk, ARTA menyimpan jenis aplikasi atau browser dan '
         'waktu terakhir aktif.',
@@ -29,7 +29,7 @@ const _sections = [
     'Tanpa persetujuan Anda, tidak ada data yang dikirim ke layanan AI. Bila '
         'Anda setuju, ARTA mengirim pertanyaan dan percakapan Anda, nama dompet '
         'dan kategori, angka yang dihitungnya, tujuan Anda beserta isian "Untuk apa" dan '
-        '"Yang dipakai sekarang", serta catatan transaksi, nama merchant, dan ringkasan '
+        '"Yang dipakai sekarang", isian "Penghasilan ke depan", serta catatan transaksi, nama merchant, dan ringkasan '
         'periode. Isi Jeda beli tidak dikirim. Catatan dan ringkasan itu juga dikirim tanpa menunggu Anda '
         'bertanya, untuk dibuatkan indeks pencarian yang disimpan di server '
         'ARTA dan dihapus bila persetujuan dicabut. Setelah satu '
@@ -37,12 +37,16 @@ const _sections = [
         'untuk ditulis menjadi insight. Penerimanya OpenRouter dan penyedia model bahasa yang '
         'dipilihnya, bisa di luar Indonesia. ARTA meminta hanya penyedia yang '
         'tidak menyimpan isinya dan tidak memakainya untuk melatih model. '
+        'Bila Anda juga menyalakan Cari di internet, kata kunci seperti nama '
+        'barang dikirim lewat OpenRouter ke mesin pencari Exa, yang bisa '
+        'menyimpannya. Catatan, saldo, dan percakapan Anda tidak ikut dikirim '
+        'ke sana. Pilihan ini mati sampai Anda menyalakannya. '
         'OpenRouter memeriksa semua permintaan untuk mencari konten pelecehan '
         'anak, dan bisa menyimpan yang dicurigai bila hukum mewajibkannya. '
         'Persetujuan bisa dicabut kapan saja di Akun, Privasi dan AI. '
         'Percakapannya disimpan di server ARTA sampai Anda menghapusnya di '
         'Tanya ARTA, juga setelah persetujuan dicabut. Insight disimpan sampai '
-        'akun Anda dihapus. ARTA mencatat jumlah pertanyaan, insight, dan biayanya per hari untuk membatasi pemakaian.',
+        'akun Anda dihapus. ARTA mencatat jumlah pertanyaan, insight, pencarian internet, dan biayanya per hari untuk membatasi pemakaian.',
   ),
   (
     'Siapa yang bisa melihat',
@@ -112,7 +116,7 @@ class PrivacyScreen extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
             child: Text(
-              'Terakhir diperbarui 25 Desember 2026',
+              'Terakhir diperbarui 28 Desember 2026',
               style: Theme.of(context).textTheme.bodySmall
                   ?.copyWith(color: artaColors.onSurfaceVariant),
             ),

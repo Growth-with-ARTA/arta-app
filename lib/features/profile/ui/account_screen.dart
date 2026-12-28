@@ -26,6 +26,7 @@ import '../state/me_view_model.dart';
 import '../state/update_download.dart';
 import 'my_data_sheets.dart';
 import 'profile_sheet.dart';
+import 'situation_fields.dart';
 import 'support_sheet.dart';
 import 'update_sheet.dart';
 
@@ -101,6 +102,16 @@ class AccountScreen extends ConsumerWidget {
                           onTap: () => showArtaSheet<void>(
                             context,
                             (_) => ProfileSheet(me),
+                          ),
+                        ),
+                      if (me != null)
+                        PanelRow(
+                          leading: const IconTile(Icons.work_rounded),
+                          title: 'Keluarga dan pekerjaan',
+                          subtitle: 'Termasuk penghasilan ke depan',
+                          onTap: () => showArtaSheet<void>(
+                            context,
+                            (_) => SituationSheet(me),
                           ),
                         ),
                       const ReadinessEntry(),

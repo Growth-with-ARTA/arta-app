@@ -45,9 +45,10 @@ class ProfileFormViewModel extends Notifier<SubmitState> {
     resync: periodStartDay != null || emergency.isNotEmpty,
   );
 
-  /// Agrees to the use of AI, or withdraws that.
-  Future<bool> setAi({required bool enabled}) =>
-      _send((repository) => repository.setAi(enabled: enabled));
+  /// Agrees to the use of AI, or withdraws that. [web] is about searching the
+  /// web, and stays as it is when it is left out.
+  Future<bool> setAi({required bool enabled, bool? web}) =>
+      _send((repository) => repository.setAi(enabled: enabled, web: web));
 
   Future<bool> _send(
     Future<Map<String, dynamic>> Function(ProfileRepository) request, {

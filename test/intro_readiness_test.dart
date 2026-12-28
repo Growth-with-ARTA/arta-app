@@ -172,6 +172,12 @@ void main() {
     await _tap(tester, find.text('Belum berencana'));
     await _tap(tester, find.text('Ya'));
     await _tap(tester, find.text('Karyawan kontrak'));
+    final income = find.widgetWithText(
+      TextFormField,
+      'Penghasilan ke depan, opsional',
+    );
+    await tester.ensureVisible(income);
+    await tester.enterText(income, ' Kontrak sampai Juni ');
     await _tap(tester, _button('Simpan'));
     expect(api.to('me').single.data, {
       'marital_status': 'single',
@@ -179,6 +185,7 @@ void main() {
       'plans_children': false,
       'supports_others': true,
       'employment': 'contract',
+      'income_note': 'Kontrak sampai Juni',
     });
     expect(find.text('4 dari 8 terisi'), findsOneWidget);
     expect(find.text('Lajang, belum berencana punya anak'), findsOneWidget);

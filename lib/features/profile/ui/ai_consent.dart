@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/row_type.dart';
 import '../../../shared/display.dart';
+import '../../../shared/inputs.dart';
 import '../../../shared/page.dart';
 import '../../../shared/surfaces.dart';
 import '../../../shared/sync_widgets.dart';
@@ -32,15 +33,19 @@ class AiConsent extends ConsumerWidget {
     type: RowType.account,
     builder: (_) => switch (ref.watch(meProvider)?.aiEnabled) {
       null => const SizedBox.shrink(),
-      final enabled => _Choice(enabled),
+      final enabled => _Choice(
+        enabled,
+        web: ref.watch(meProvider.select((me) => me!.webSearchEnabled)),
+      ),
     },
   );
 }
 
 class _Choice extends ConsumerWidget {
-  const _Choice(this.enabled);
+  const _Choice(this.enabled, {required this.web});
 
   final bool enabled;
+  final bool web;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -56,6 +61,18 @@ class _Choice extends ConsumerWidget {
       showMessage(
         messenger,
         enabled ? 'Persetujuan AI dicabut.' : 'Pemakaian AI disetujui.',
+      );
+    }
+
+    Future<void> search(bool on) async {
+      final messenger = ScaffoldMessenger.of(context);
+      final saved = await ref
+          .read(profileFormProvider.notifier)
+          .setAi(enabled: true, web: on);
+      if (!saved || !messenger.mounted) return;
+      showMessage(
+        messenger,
+        on ? 'Pencarian internet dinyalakan.' : 'Pencarian internet dimatikan.',
       );
     }
 
@@ -104,7 +121,8 @@ class _Choice extends ConsumerWidget {
                       'Pertanyaan dan percakapan Anda, nama dompet dan kategori, '
                       'angka yang dihitung ARTA '
                       'seperti saldo dan total per kategori, tujuan Anda beserta '
-                      'isian "Untuk apa" dan "Yang dipakai sekarang", serta semua catatan '
+                      'isian "Untuk apa" dan "Yang dipakai sekarang", isian '
+                      '"Penghasilan ke depan", serta semua catatan '
                       'transaksi, nama merchant, dan ringkasan periode. Catatan '
                       'dan ringkasan itu juga dikirim sebelum Anda bertanya, untuk '
                       'dibuatkan indeks pencarian. Setelah satu minggu, periode, '
@@ -115,7 +133,8 @@ class _Choice extends ConsumerWidget {
                   leading: IconTile(Icons.lock_rounded),
                   title: 'Yang tidak dikirim',
                   subtitle:
-                      'Email, password, kunci masuk, dan isi Jeda beli. Jangan menulis '
+                      'Email, password, kunci masuk, isi Jeda beli, status '
+                      'keluarga, tanggungan, dan pekerjaan. Jangan menulis '
                       'password di catatan, tujuan, atau pertanyaan.',
                 ),
                 PanelRow(
@@ -135,6 +154,19 @@ class _Choice extends ConsumerWidget {
                 ),
               ],
             ),
+            if (enabled)
+              Panel(
+                child: SwitchLine(
+                  title: 'Cari di internet',
+                  explanation:
+                      'Tanya ARTA bisa mencari harga dan pembanding barang. '
+                      'Yang dikirim ke mesin pencari hanya kata kunci, seperti '
+                      'nama barangnya, tanpa catatan atau saldo Anda. Mesin '
+                      'pencari bisa menyimpan kata kunci itu.',
+                  value: web,
+                  onChanged: state.busy ? (_) {} : search,
+                ),
+              ),
             if (state.error != null) AuthError(state.error),
             AuthSubmit(
               label: enabled ? 'Cabut persetujuan' : 'Setujui pemakaian AI',

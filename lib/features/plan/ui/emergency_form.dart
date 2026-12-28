@@ -38,6 +38,12 @@ class _EmergencyFormState extends ConsumerState<_EmergencyForm> with SavesRows {
   late DateTime? _deadline = _before?.deadline;
   late GoalStatus _status = _before?.status ?? GoalStatus.active;
 
+  @override
+  void dispose() {
+    _situation.dispose();
+    super.dispose();
+  }
+
   Future<void> _save() async {
     final asked = await ref
         .read(profileFormProvider.notifier)
@@ -83,7 +89,7 @@ class _EmergencyFormState extends ConsumerState<_EmergencyForm> with SavesRows {
         ),
         Text(
           'Besarnya bergantung pada siapa yang Anda tanggung dan pekerjaan '
-          'Anda. Empat pertanyaan pertama boleh dikosongkan.',
+          'Anda. Lima isian pertama boleh dikosongkan.',
           style: text.bodyMedium?.copyWith(color: artaColors.onSurfaceVariant),
           textAlign: prose(context),
         ),

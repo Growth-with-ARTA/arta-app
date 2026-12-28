@@ -52,6 +52,7 @@ class Me {
       plansChildren = json['plans_children'] as bool?,
       supportsOthers = json['supports_others'] as bool?,
       employment = Employment.values.asNameMap()[json['employment']],
+      incomeNote = json['income_note'] as String? ?? '',
       emergencyBasis = json['emergency_basis'] as String? ?? 'expense',
       emergencyMultiplier = json['emergency_multiplier'] as int?,
       gender = Gender.values.asNameMap()[json['gender']],
@@ -61,7 +62,8 @@ class Me {
         _ => null,
       },
       age = json['age'] as int?,
-      aiEnabled = json['ai_enabled'] as bool? ?? false;
+      aiEnabled = json['ai_enabled'] as bool? ?? false,
+      webSearchEnabled = json['web_search_enabled'] as bool? ?? false;
 
   final String email;
   final String displayName;
@@ -81,6 +83,9 @@ class Me {
   final bool? supportsOthers;
   final Employment? employment;
 
+  /// How the income may change, in the words of the user.
+  final String incomeNote;
+
   /// "expense" or "income".
   final String emergencyBasis;
 
@@ -97,6 +102,9 @@ class Me {
 
   /// Whether the user lets ARTA send data to a language model.
   final bool aiEnabled;
+
+  /// Whether Tanya ARTA may search the web.
+  final bool webSearchEnabled;
 
   /// "Halo, Mas Budi": never the whole name.
   String get greeting => greet(displayName, gender);
@@ -182,13 +190,14 @@ class ProfileRepository {
   );
 
   /// Like [update]. It must never reach the account of someone else.
-  Future<Map<String, dynamic>> setAi({required bool enabled}) => guarded(
-    () async => (await _dio.put<Map<String, dynamic>>(
-      '/me/ai-consent',
-      data: {'enabled': enabled},
-      options: _mine,
-    )).data!,
-  );
+  Future<Map<String, dynamic>> setAi({required bool enabled, bool? web}) =>
+      guarded(
+        () async => (await _dio.put<Map<String, dynamic>>(
+          '/me/ai-consent',
+          data: {'enabled': enabled, 'web_search': ?web},
+          options: _mine,
+        )).data!,
+      );
 
   Future<List<Device>> devices() => guarded(() async {
     final response = await _dio.get<Map<String, dynamic>>(

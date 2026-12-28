@@ -381,8 +381,8 @@ void main() {
           _message(
             'a1',
             'assistant',
-            'Dana darurat untuk hal tak terduga [1]. Ada kopi [2].',
-            tools: ['search_knowledge', 'search_my_notes'],
+            'Dana darurat untuk hal tak terduga [1]. Ada kopi [2]. Tablet [3].',
+            tools: ['search_knowledge', 'search_my_notes', 'search_web'],
             citations: [
               source(
                 1,
@@ -392,6 +392,13 @@ void main() {
                 'Uang untuk hal tidak terduga.',
               ),
               source(2, 'note', 't1', 'Catatan 23 Des 2026', 'Kedai Kopi'),
+              source(
+                3,
+                'web',
+                'https://toko.example/tablet',
+                'Tablet Contoh, toko.example',
+                'Rp4.300.000 garansi resmi',
+              ),
             ],
           ),
         ]),
@@ -409,7 +416,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sumber jawaban'));
     await tester.pumpAndSettle();
-    expect(find.text('ARTA membaca materi ARTA, catatan Anda'), findsOne);
+    expect(
+      find.text('ARTA membaca materi ARTA, catatan Anda, internet'),
+      findsOne,
+    );
 
     await tester.ensureVisible(
       find.text('Dana darurat › Apa itu dana darurat'),
@@ -419,6 +429,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Uang untuk hal tidak terduga.'), findsOne);
     expect(find.text('Buka transaksi'), findsNothing);
+    await tester.tapAt(const Offset(4, 4));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Tablet Contoh, toko.example'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tablet Contoh, toko.example'));
+    await tester.pumpAndSettle();
+    expect(find.text('Buka halaman'), findsOne);
     await tester.tapAt(const Offset(4, 4));
     await tester.pumpAndSettle();
 

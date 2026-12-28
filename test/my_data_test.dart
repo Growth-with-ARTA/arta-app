@@ -175,7 +175,12 @@ void main() {
   ) async {
     final agreed = {...profile(), 'ai_enabled': true};
     final api = _api({
-      'ai-consent': [offline, (200, agreed), (200, profile())],
+      'ai-consent': [
+        offline,
+        (200, agreed),
+        (200, {...agreed, 'web_search_enabled': true}),
+        (200, profile()),
+      ],
     });
     // Also with large letters on a small phone.
     await _open(tester, api, path: '/tanya', width: 360, textScale: 1.6);
@@ -184,6 +189,7 @@ void main() {
     for (final said in [
       'semua catatan',
       'Yang dipakai sekarang',
+      'Penghasilan ke depan',
       'isi Jeda beli',
       'OpenRouter',
       'bukan nasihat',
@@ -203,6 +209,12 @@ void main() {
         .go('/akun/ai');
     await tester.pumpAndSettle();
     expect(find.text('Anda sudah menyetujui AI'), findsOneWidget);
+    // Searching the web is a choice of its own, and off at first.
+    final web = find.byType(Switch);
+    await tester.scrollUntilVisible(web, 200);
+    expect(tester.widget<Switch>(web).value, isFalse);
+    await _tap(tester, web);
+    expect(tester.widget<Switch>(web).value, isTrue);
     await _tap(tester, _button('Cabut persetujuan'));
     await tester.scrollUntilVisible(
       find.text('AI belum disetujui'),
@@ -212,7 +224,8 @@ void main() {
     expect(
       [for (final sent in api.to('ai-consent')) (sent.method, sent.data)]
           .toString(),
-      '[(PUT, {enabled: true}), (PUT, {enabled: true}), (PUT, {enabled: false})]',
+      '[(PUT, {enabled: true}), (PUT, {enabled: true}), '
+      '(PUT, {enabled: true, web_search: true}), (PUT, {enabled: false})]',
     );
     expect(tester.takeException(), isNull);
   });

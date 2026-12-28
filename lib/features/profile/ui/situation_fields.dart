@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/display.dart';
@@ -31,12 +32,17 @@ class SituationDraft {
         _ => _Children.none,
       },
       _supports = me?.supportsOthers,
-      _employment = me?.employment;
+      _employment = me?.employment,
+      _incomeBefore = me?.incomeNote ?? '';
 
   String? _marital;
   _Children? _children;
   bool? _supports;
   Employment? _employment;
+  final String _incomeBefore;
+  late final _income = TextEditingController(text: _incomeBefore);
+
+  void dispose() => _income.dispose();
 
   /// As the API takes it: what is not answered stays away, and an empty
   /// employment clears.
@@ -48,6 +54,9 @@ class SituationDraft {
     },
     'supports_others': ?_supports,
     'employment': _employment?.name ?? '',
+    // An older API does not know it.
+    if (_income.text.trim() != _incomeBefore)
+      'income_note': _income.text.trim(),
   };
 }
 
@@ -99,6 +108,22 @@ class _SituationFieldsState extends State<SituationFields> {
             () => draft._employment = v == draft._employment ? null : v,
           ),
         ),
+        TextFormField(
+          controller: draft._income,
+          decoration: const InputDecoration(
+            labelText: 'Penghasilan ke depan, opsional',
+            hintText: 'Misalnya kontrak sampai Juni',
+            helperText:
+                'Tulis yang mungkin berubah, seperti kontrak habis atau pindah '
+                'kerja. Bila Anda menyetujui AI, isian ini dibaca Tanya ARTA '
+                'supaya rencananya tidak menganggap penghasilan Anda tetap.',
+            helperMaxLines: 6,
+          ),
+          textCapitalization: TextCapitalization.sentences,
+          minLines: 1,
+          maxLines: 4,
+          inputFormatters: [LengthLimitingTextInputFormatter(300)],
+        ),
       ],
     );
   }
@@ -115,6 +140,12 @@ class SituationSheet extends ConsumerStatefulWidget {
 
 class _SituationSheetState extends ConsumerState<SituationSheet> {
   late final _draft = SituationDraft(widget.me);
+
+  @override
+  void dispose() {
+    _draft.dispose();
+    super.dispose();
+  }
 
   Future<void> _save() async {
     final messenger = ScaffoldMessenger.of(context);
@@ -140,7 +171,7 @@ class _SituationSheetState extends ConsumerState<SituationSheet> {
         ),
         Text(
           'ARTA memakainya untuk menyarankan besar dana darurat. Semuanya '
-          'boleh dikosongkan, dan tidak dikirim ke AI.',
+          'boleh dikosongkan. Yang dibaca AI hanya isian Penghasilan ke depan.',
           style: text.bodyMedium?.copyWith(color: artaColors.onSurfaceVariant),
           textAlign: prose(context),
         ),

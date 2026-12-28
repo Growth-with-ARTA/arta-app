@@ -38,10 +38,10 @@ class Citation {
 
   final int number;
 
-  /// `knowledge`, `note`, or `period_summary`.
+  /// `knowledge`, `note`, `period_summary`, or `web`.
   final String kind;
 
-  /// For a note, the id of its transaction.
+  /// For a note, the id of its transaction; for the web, the address.
   final String sourceId;
   final String title;
   final String text;
