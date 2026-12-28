@@ -33,6 +33,7 @@ const _sources = {
   'get_health_indicators': 'indikator kesehatan',
   'get_ladder': '7 Tangga',
   'get_allocation_plan': 'rencana alokasi',
+  'get_decision_plan': 'tujuan dan kebiasaan belanja',
   'simulate_compounding': 'simulasi compounding',
   'search_knowledge': 'materi ARTA',
   'search_my_notes': 'catatan Anda',
@@ -256,45 +257,53 @@ class _Answer extends StatelessWidget {
   final Set<String> replaced;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: 'ARTA menjawab',
-    liveRegion: announced,
-    child: _Line(
-      child: Panel(
-        radius: 22,
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 10,
-          children: [
-            AmountText(maskText(message.content)),
-            if (message.drafts.isNotEmpty)
-              DraftCards(message.drafts, replaced: replaced),
-            if (message.citations.isNotEmpty)
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final citation in message.citations)
-                    _CitationRow(citation),
-                ],
-              ),
-            if (message.isCut)
-              IconLine(
-                Icons.content_cut_rounded,
-                'Jawabannya terlalu panjang dan terpotong di sini.',
-                color: artaColors.secondary,
-              ),
-            if (message.tools.where((t) => t != _drafting).toList()
-                case final read when read.isNotEmpty)
-              IconLine(
-                Icons.dataset_rounded,
-                'Dari data ARTA: ${read.map(_source).toSet().join(', ')}',
-              ),
-          ],
+  Widget build(BuildContext context) {
+    final read = message.tools
+        .where((t) => t != _drafting)
+        .map(_source)
+        .toSet();
+    return Semantics(
+      label: 'ARTA menjawab',
+      liveRegion: announced,
+      child: _Line(
+        child: Panel(
+          radius: 22,
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 10,
+            children: [
+              AmountText(maskText(message.content)),
+              if (message.drafts.isNotEmpty)
+                DraftCards(message.drafts, replaced: replaced),
+              if (message.isCut)
+                IconLine(
+                  Icons.content_cut_rounded,
+                  'Jawabannya terlalu panjang dan terpotong di sini.',
+                  color: artaColors.secondary,
+                ),
+              if (read.isNotEmpty || message.citations.isNotEmpty)
+                Fold(
+                  'Sumber jawaban',
+                  children: [
+                    for (final citation in message.citations)
+                      _CitationRow(citation),
+                    if (read.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: IconLine(
+                          Icons.dataset_rounded,
+                          'ARTA membaca ${read.join(', ')}',
+                        ),
+                      ),
+                  ],
+                ),
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// One source under an answer; the whole line opens it.
@@ -308,7 +317,7 @@ class _CitationRow extends StatelessWidget {
     final small = Theme.of(context).textTheme.bodySmall;
     return Semantics(
       button: true,
-      label: spoken(maskText('Sumber ${citation.number}: ${citation.title}')),
+      label: spoken(maskText('Sumber ${citation.number}, ${citation.title}')),
       excludeSemantics: true,
       onTap: () => _open(context),
       child: InkWell(

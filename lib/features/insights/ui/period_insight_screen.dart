@@ -80,13 +80,21 @@ class PeriodInsightsScreen extends ConsumerWidget {
   }
 }
 
-class _InsightList extends ConsumerWidget {
+class _InsightList extends ConsumerStatefulWidget {
   const _InsightList({this.selected});
 
   final String? selected;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_InsightList> createState() => _InsightListState();
+}
+
+class _InsightListState extends ConsumerState<_InsightList> {
+  bool _showMissed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = widget.selected;
     final agreed = ref.watch(meProvider.select((me) => me?.aiEnabled ?? false));
     // The open one decides, also when its address was opened directly.
     final chosen = ref.watch(insightKindProvider);
@@ -94,6 +102,12 @@ class _InsightList extends ConsumerWidget {
     final ranges = ref.watch(periodInsightsProvider(kind));
     final custom = kind == InsightKind.custom;
     final items = ranges.value;
+    // What went by without an insight only matters to who asks for it.
+    final missed = [
+      if (!custom)
+        for (final item in items?.skip(1) ?? const <PeriodInsight>[])
+          if (item.insight == null) item,
+    ];
     final open =
         selected ??
         (hasTwoPanes(context) ? items?.firstOrNull?.range.key : null);
@@ -136,7 +150,8 @@ class _InsightList extends ConsumerWidget {
             custom ? 'Rentang pilihan Anda' : 'Yang sudah berakhir',
             children: [
               for (final item in items)
-                _PeriodRow(item, selected: item.range.key == open),
+                if (!missed.contains(item))
+                  _PeriodRow(item, selected: item.range.key == open),
             ],
           )
         else if (!custom)
@@ -153,15 +168,41 @@ class _InsightList extends ConsumerWidget {
                 'Belum ada. Pilih tanggal awal dan akhir, misalnya selama '
                 'liburan atau sejak gajian.',
           ),
+        if (missed.isNotEmpty)
+          Panel(
+            padding: EdgeInsets.zero,
+            child: AnimatedSize(
+              duration: motion(context, 280),
+              curve: Curves.easeOutCubic,
+              alignment: Alignment.topCenter,
+              child: Column(
+                children: [
+                  PanelRow(
+                    leading: const IconTile(Icons.history_rounded),
+                    title: 'Yang terlewat',
+                    subtitle: _showMissed
+                        ? 'Ketuk untuk menutup'
+                        : 'Dibuat hanya kalau Anda minta',
+                    opensPage: false,
+                    onTap: () => setState(() => _showMissed = !_showMissed),
+                  ),
+                  if (_showMissed)
+                    for (final item in missed)
+                      _PeriodRow(item, selected: item.range.key == open),
+                ],
+              ),
+            ),
+          ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
           child: Text(
             custom
                 ? 'Paling lama 366 hari. Insight yang Anda minta sendiri '
                       'dibatasi 3 per hari.'
-                : 'Dibuat sendiri mulai hari kedua setelah '
-                      '${kind.label.toLowerCase()} itu berakhir, bila AI '
-                      'disetujui dan ada catatannya.',
+                : 'ARTA menulis insight begitu '
+                      '${kind.label.toLowerCase()} berakhir, bila AI '
+                      'disetujui dan ada catatannya. Yang sudah lama lewat '
+                      'tidak dibuat, kecuali Anda minta.',
             style: Theme.of(context).textTheme.bodySmall
                 ?.copyWith(color: artaColors.onSurfaceVariant),
             textAlign: prose(context),
@@ -317,19 +358,7 @@ class PeriodInsightScreen extends ConsumerWidget {
         children: [
           _Part('Temuan', [
             for (final finding in insight.findings)
-              MergeSemantics(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 4,
-                  children: [
-                    AmountText(maskText(finding.text), style: text.bodyLarge),
-                    AmountText(
-                      maskText('Data ARTA: ${finding.name}, ${finding.figure}'),
-                      style: quiet,
-                    ),
-                  ],
-                ),
-              ),
+              AmountText(maskText(finding.text), style: text.bodyLarge),
           ]),
           _Part('Penafsiran', [
             AmountText(
@@ -340,20 +369,37 @@ class PeriodInsightScreen extends ConsumerWidget {
           _Part('Saran', [
             for (final line in insight.suggestions) AmountText(maskText(line)),
           ]),
-          _Part('Batasan', [
-            for (final line in insight.limits) AmountText(maskText(line)),
-          ]),
+          Panel(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+            child: Fold(
+              'Data dan batasan',
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 12,
+                    children: [
+                      for (final finding in insight.findings)
+                        AmountText(
+                          maskText('${finding.name}, ${finding.figure}'),
+                          style: quiet,
+                        ),
+                      for (final line in insight.limits)
+                        AmountText(maskText(line), style: quiet),
+                      Text(
+                        'Ditulis AI pada ${formatDate(insight.createdAt)}, '
+                        '${formatTime(insight.createdAt)}. Angka di temuan '
+                        'sudah dicocokkan dengan data ARTA.',
+                        style: quiet,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
-      ),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-        child: Text(
-          'Ditulis AI pada ${formatDate(insight.createdAt)}, '
-          '${formatTime(insight.createdAt)}. Angka di temuan sudah dicocokkan '
-          'dengan data ARTA.',
-          style: quiet,
-          textAlign: prose(context),
-        ),
       ),
     ];
   }

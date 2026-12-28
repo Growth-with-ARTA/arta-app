@@ -66,7 +66,7 @@ void main() {
       'Hasil pengembangan',
       'Rp2.235.000',
       'Inflasi belum diperhitungkan.',
-      'Asumsi: setoran awal Rp10.000.000, lalu Rp1.000.000 per bulan, imbal '
+      'Dihitung dengan setoran awal Rp10.000.000, lalu Rp1.000.000 per bulan, imbal '
           'hasil 5% per tahun, inflasi 0% per tahun.',
       'Setoran Rp22.000.000 · hasil Rp790.473',
     ]) {

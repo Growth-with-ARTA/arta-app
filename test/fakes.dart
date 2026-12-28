@@ -556,7 +556,11 @@ Map<String, Object?> goalJson(
   String? deadline,
   int priority = 2,
   String status = 'active',
+  String purpose = '',
+  String current = '',
 }) => {
+  'purpose': purpose,
+  'current': current,
   'id': id,
   'version': version,
   'name': name,

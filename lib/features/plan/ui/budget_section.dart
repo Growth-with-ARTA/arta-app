@@ -238,7 +238,7 @@ class _BudgetFormState extends ConsumerState<_BudgetForm> with SavesRows {
               'amount': amount,
             })
           : actions.change(RowType.budget, _before.row, {'amount': amount}),
-      'Anggaran tersimpan: $title ${formatRupiah(amount)}.',
+      'Anggaran $title ${formatRupiah(amount)} tersimpan.',
     );
   }
 

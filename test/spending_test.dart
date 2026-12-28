@@ -79,7 +79,7 @@ void main() {
   ) async {
     await _open(tester, _api(), path: '/');
     await tester.tap(
-      find.text('Terbesar: Belanja, Makan & Minum, Biaya admin dan bunga'),
+      find.text('Terbesar Belanja, Makan & Minum, Biaya admin dan bunga'),
     );
     await tester.pumpAndSettle();
 
@@ -138,8 +138,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Pindahkan 1 transaksi'));
     await tester.pumpAndSettle();
-    expect(find.text('Rumah & Perabot'), findsOneWidget);
-    await tester.tap(find.text('Pakaian & Aksesori'));
+    expect(find.text('Rumah dan Perabot'), findsOneWidget);
+    await tester.tap(find.text('Pakaian dan Aksesori'));
     await tester.pumpAndSettle();
     expect(find.text('Toko Baju'), findsNothing);
     expect(find.text('Toko Lampu'), findsOneWidget);

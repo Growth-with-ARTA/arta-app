@@ -76,9 +76,9 @@ class _DraftCardsState extends ConsumerState<DraftCards> {
     showMessage(
       messenger,
       drafts.length == 1
-          ? 'Tersimpan: ${drafts.single.type.label.toLowerCase()} '
-                '${formatRupiah(drafts.single.amount!)}.'
-          : 'Tersimpan: ${drafts.length} transaksi.',
+          ? '${drafts.single.type.label} '
+                '${formatRupiah(drafts.single.amount!)} tersimpan.'
+          : '${drafts.length} transaksi tersimpan.',
       onUndo: () async {
         for (final id in saved) {
           await actions.changeLatest(RowType.transaction, id, {

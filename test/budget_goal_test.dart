@@ -250,6 +250,41 @@ void main() {
     expect(_body(api, 'l'), {'deadline': '', 'status': 'paused', 'version': 1});
   });
 
+  testWidgets('says what a goal is for and what is used now', (tester) async {
+    final goal = goalJson(
+      't',
+      'Tablet',
+      purpose: 'Belajar',
+      current: 'HP lama',
+    );
+    final api = _api(_sync(goals: [goal]), {
+      'goals': [(201, goalJson('m', 'Motor'))],
+      'PATCH t': [offline],
+    });
+    await _open(tester, api);
+    await _tap(tester, find.text('Tambah tujuan'));
+    await tester.enterText(_field('Nama'), 'Motor');
+    await tester.enterText(_field('Target'), '20000000');
+    await tester.enterText(_field('Untuk apa, opsional'), ' Berangkat kerja ');
+    await tester.enterText(
+      _field('Yang dipakai sekarang, opsional'),
+      'Belum punya',
+    );
+    await _tap(tester, _button('Simpan'));
+    final made = _body(api, 'goals');
+    expect(
+      (made['purpose'], made['current']),
+      ('Berangkat kerja', 'Belum punya'),
+    );
+
+    await _tap(tester, find.text('Tablet'));
+    expect(find.text('HP lama'), findsOneWidget);
+    await _tap(tester, _button('Ubah'));
+    await tester.enterText(_field('Yang dipakai sekarang, opsional'), '');
+    await _tap(tester, _button('Simpan'));
+    expect(_body(api, 't'), {'current': '', 'version': 1});
+  });
+
   testWidgets('puts money aside, with and without moving it', (tester) async {
     final api = _api(_sync(goals: [goalJson('l', 'Laptop')]), {
       'overview': [

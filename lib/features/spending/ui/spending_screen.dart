@@ -50,7 +50,7 @@ class SpendingEntry extends ConsumerWidget {
       leading: const IconTile(Icons.travel_explore_rounded),
       title: 'Lihat rinciannya',
       subtitle:
-          'Terbesar${index == 0 ? '' : ' periode lalu'}: ${largest.join(', ')}',
+          'Terbesar${index == 0 ? '' : ' periode lalu'} ${largest.join(', ')}',
       onTap: () => context.go('/ke-mana'),
     );
   }

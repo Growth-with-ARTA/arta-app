@@ -76,7 +76,7 @@ class _WishSectionState extends ConsumerState<WishSection> {
                   leading: const IconTile(Icons.fact_check_rounded),
                   title: 'Sudah diputuskan',
                   subtitle: cancelled > 0
-                      ? 'Batal beli: perkiraan ${formatRupiah(cancelled)}'
+                      ? 'Batal beli sekitar ${formatRupiah(cancelled)}'
                       : '${decided.length} keinginan',
                   opensPage: false,
                   onTap: () => setState(() => _showDecided = !_showDecided),

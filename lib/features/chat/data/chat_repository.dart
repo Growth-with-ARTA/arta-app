@@ -33,7 +33,7 @@ class Citation {
     : number = json['n'] as int,
       kind = json['kind'] as String,
       sourceId = json['source_id'] as String,
-      title = json['title'] as String,
+      title = (json['title'] as String).replaceFirst('Materi: ', ''),
       text = json['text'] as String;
 
   final int number;

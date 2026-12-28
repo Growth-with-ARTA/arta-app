@@ -59,7 +59,7 @@ Menampilkan rencana, realisasi, sisa, dan status dengan teks serta ikon.
 ## G. Tujuan dan kontribusi
 
 ```text
-Rencana → Tujuan → Tambah → nama, target, prioritas, tenggat (opsional) → Simpan
+Rencana → Tujuan → Tambah → nama, target, untuk apa dan yang dipakai sekarang (opsional), prioritas, tenggat (opsional) → Simpan
 Detail tujuan → Tambah kontribusi → pindahkan uang (transfer) atau sisihkan saja
 ```
 
@@ -79,7 +79,7 @@ Wawasan → 7 Tangga → tangga saat ini → syarat, progres, data yang kurang
 → tombol ke tindakan terkait (mis. buat dompet dana darurat)
 ```
 
-Tangga yang tidak berlaku ditampilkan sebagai "tidak berlaku". Bila status turun, gunakan bahasa netral. Tangga yang belum bisa dinilai menyebut data yang kurang. Atribusi Ternak Uang tampil di halaman ini dan di Akun, Tentang & kredit.
+Tangga yang tidak berlaku ditampilkan sebagai "tidak berlaku". Bila status turun, gunakan bahasa netral. Tangga yang belum bisa dinilai menyebut data yang kurang. Atribusi Ternak Uang tampil di halaman ini dan di Akun, Tentang dan kredit.
 
 ## J. Compounding
 
@@ -115,10 +115,10 @@ Percakapan hanya ada di server. Namanya diganti lewat ikon pensil di kepala perc
 ## L. Insight
 
 ```text
-Wawasan → Insight → Minggu, Bulan, Tahun, atau Pilihan → pilih rentang → temuan, penafsiran, saran, batasan
+Wawasan → Insight → Minggu, Bulan, Tahun, atau Pilihan → pilih rentang → temuan, penafsiran, saran
 ```
 
-Setelah AI disetujui, insight minggu, periode, dan tahun terakhir dibuat sendiri mulai hari kedua sesudah berakhir; yang lebih lama lewat **Buat insight**. Di **Pilihan**, pengguna memilih tanggal awal dan akhir sendiri, paling lama 366 hari dan paling lambat hari ini. Yang diminta sendiri dibatasi 3 per hari. Di bawah setiap temuan ada angka ARTA yang dibahasnya. Bila catatannya berubah, layar mengatakannya dan menawarkan **Buat ulang insight**; isi lamanya tetap terlihat. Tanpa persetujuan, insight lama tetap bisa dibaca. Semuanya butuh koneksi, dan pindah layar tidak menghentikan pembuatan.
+Setelah AI disetujui, insight minggu, periode, dan tahun yang baru berakhir dibuat sendiri. Yang terlewat tidak dibuat; daftarnya tertutup di **Yang terlewat**, dan pengguna bisa memintanya lewat **Buat insight**. Di **Pilihan**, pengguna memilih tanggal awal dan akhir sendiri, paling lama 366 hari dan paling lambat hari ini. Yang diminta sendiri dibatasi 3 per hari. Angka ARTA yang dibahas tiap temuan, batasan, dan waktu penulisannya ada di **Data dan batasan**, yang tertutup sampai diketuk. Bila catatannya berubah, layar mengatakannya dan menawarkan **Buat ulang insight**; isi lamanya tetap terlihat. Tanpa persetujuan, insight lama tetap bisa dibaca. Semuanya butuh koneksi, dan pindah layar tidak menghentikan pembuatan.
 
 ## Keluar
 

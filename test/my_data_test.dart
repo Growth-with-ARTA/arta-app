@@ -181,7 +181,13 @@ void main() {
     await _open(tester, api, path: '/tanya', width: 360, textScale: 1.6);
     expect(api.to('ai-consent'), isEmpty);
     expect(find.text('AI belum disetujui'), findsOneWidget);
-    for (final said in ['semua catatan', 'OpenRouter', 'bukan nasihat']) {
+    for (final said in [
+      'semua catatan',
+      'Yang dipakai sekarang',
+      'isi Jeda beli',
+      'OpenRouter',
+      'bukan nasihat',
+    ]) {
       await tester.scrollUntilVisible(find.textContaining(said), 200);
     }
 

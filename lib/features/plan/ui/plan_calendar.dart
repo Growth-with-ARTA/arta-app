@@ -85,6 +85,8 @@ class _PlanCalendarState extends ConsumerState<PlanCalendar> {
               children: [
                 Expanded(
                   child: Semantics(
+                    // On its own, or the texts below the days join it.
+                    container: true,
                     header: true,
                     liveRegion: true,
                     child: Text(
@@ -121,10 +123,13 @@ class _PlanCalendarState extends ConsumerState<PlanCalendar> {
           if (known.hasError && !known.isLoading)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-              child: Text(
-                'Sedang tidak tersambung, jadi hanya jatuh tempo terdekat yang '
-                'terlihat.',
-                style: quiet,
+              child: Semantics(
+                container: true,
+                child: Text(
+                  'Sedang tidak tersambung, jadi hanya jatuh tempo terdekat yang '
+                  'terlihat.',
+                  style: quiet,
+                ),
               ),
             ),
           Padding(
@@ -134,9 +139,12 @@ class _PlanCalendarState extends ConsumerState<PlanCalendar> {
           if (today.isEmpty && goals.isEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
-              child: Text(
-                'Tidak ada jatuh tempo atau tenggat tujuan.',
-                style: quiet,
+              child: Semantics(
+                container: true,
+                child: Text(
+                  'Tidak ada jatuh tempo atau tenggat tujuan.',
+                  style: quiet,
+                ),
               ),
             ),
           for (final r in today)

@@ -4,6 +4,7 @@ import 'package:arta/app/amounts_tab.dart';
 import 'package:arta/app/router.dart';
 import 'package:arta/core/format.dart';
 import 'package:arta/shared/amount_text.dart';
+import 'package:arta/shared/display.dart';
 import 'package:arta/shared/inputs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
@@ -319,21 +320,35 @@ FakeApi _api() {
         {
           'items': [
             message('q1', 'user', 'kopi 18rb dan parkir 5000'),
-            message('a1', 'assistant', 'Kopi Rp18.000, sisa 1,5 juta.', [
-              {
-                'id': 'd1',
-                'type': 'expense',
-                'amount': 18000,
-                'fee': 2500,
-                'account_id': 'a',
-                'to_account_id': null,
-                'category_id': 'm',
-                'occurred_on': '2026-12-24',
-                'merchant': '',
-                'note': 'kopi',
-                'suggested': <String>[],
-              },
-            ]),
+            message(
+              'a1',
+              'assistant',
+              'Kopi Rp18.000, sisa 1,5 juta.',
+              [
+                {
+                  'id': 'd1',
+                  'type': 'expense',
+                  'amount': 18000,
+                  'fee': 2500,
+                  'account_id': 'a',
+                  'to_account_id': null,
+                  'category_id': 'm',
+                  'occurred_on': '2026-12-24',
+                  'merchant': '',
+                  'note': 'kopi',
+                  'suggested': <String>[],
+                },
+              ],
+              [
+                {
+                  'n': 1,
+                  'kind': 'note',
+                  'source_id': 't',
+                  'title': 'Catatan parkir 5000',
+                  'text': 'Parkir Rp5.000',
+                },
+              ],
+            ),
           ],
         },
       ),
@@ -484,6 +499,17 @@ void main() {
     for (final path in _screens.values) {
       router.go(path);
       await tester.pumpAndSettle();
+      for (final fold in find.byType(Fold).evaluate().toList()) {
+        await tester.tap(
+          find
+              .descendant(
+                of: find.byWidget(fold.widget),
+                matching: find.byType(InkWell),
+              )
+              .first,
+        );
+        await tester.pumpAndSettle();
+      }
       if (path != '/') _expectHidden(tester, path);
     }
     semantics.dispose();

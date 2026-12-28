@@ -97,7 +97,7 @@ class _TransactionList extends ConsumerWidget {
                     icon: Icons.receipt_long_rounded,
                     text:
                         'Belum ada catatan. Mulai dengan pengeluaran terakhir '
-                        'Anda: nominal, kategori, selesai.',
+                        'Anda, cukup nominal dan kategorinya.',
                     action: Pressable(
                       child: FilledButton(
                         onPressed: () => showRecordForm(context),

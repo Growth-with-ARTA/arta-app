@@ -327,9 +327,9 @@ class ProblemPanel extends ConsumerWidget {
                   spacing: 2,
                   children: [
                     GroupLabel(label),
-                    Text('Di sini: $mine', style: text.bodyMedium),
+                    Text('Di sini $mine', style: text.bodyMedium),
                     Text(
-                      'Di perangkat lain: ${theirs[label] ?? '–'}',
+                      'Di perangkat lain ${theirs[label] ?? '–'}',
                       style: text.bodyMedium,
                     ),
                   ],

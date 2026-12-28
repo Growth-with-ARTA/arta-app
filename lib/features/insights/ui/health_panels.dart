@@ -36,7 +36,7 @@ class HealthPanels extends ConsumerWidget {
     }
     final h = health;
     final partial = h.periods < 3
-        ? ' Data belum lengkap: baru ${h.periods} dari 3 periode.'
+        ? ' Data belum lengkap, baru ${h.periods} dari 3 periode.'
         : '';
     return PanelColumns(
       children: [

@@ -53,7 +53,9 @@ class Goal {
       _priority = row.data['priority'] as int?,
       status = GoalStatus.values.byName(
         row.data['status'] as String? ?? 'active',
-      );
+      ),
+      purpose = row.data['purpose'] as String? ?? '',
+      current = row.data['current'] as String? ?? '';
 
   final LocalRow row;
 
@@ -70,6 +72,10 @@ class Goal {
   final DateTime? deadline;
   final int? _priority;
   final GoalStatus status;
+  final String purpose;
+
+  /// What is used now.
+  final String current;
 
   String get id => row.id;
   bool get isEmergency => kind == GoalKind.emergency;
@@ -94,6 +100,8 @@ class Goal {
     ('Nama', name),
     if (targetAmount case final target?) ('Target', formatRupiah(target)),
     ('Tenggat', deadline == null ? 'Tanpa tenggat' : formatDate(deadline!)),
+    if (purpose.isNotEmpty) ('Untuk apa', purpose),
+    if (current.isNotEmpty) ('Yang dipakai sekarang', current),
     ('Prioritas', priority.label),
     ('Status', status.label),
   ];

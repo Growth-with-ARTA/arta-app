@@ -1,6 +1,6 @@
 # Handoff ARTA App
 
-Terakhir diperbarui: 2026-12-27.
+Terakhir diperbarui: 2026-12-28.
 
 ## Ringkas
 
@@ -9,6 +9,7 @@ Terakhir diperbarui: 2026-12-27.
 - `v0.8.1` dirilis 2026-12-25: pembaruan Android diunduh di dalam ARTA, bisa dijeda dan dilanjutkan, dan dipasang kapan saja. Versi sebelum itu masih mengunduh lewat browser, jadi unduhan di dalam aplikasi baru terasa pada pembaruan setelah `v0.8.1`.
 - `v0.8.2` dirilis 2026-12-25: huruf lebih kecil dan ringan, paragraf panjang rata kiri-kanan (keduanya permintaan pengelola), dan di layar selebar 320 nominal pindah ke bawah nama. Ini pembaruan pertama yang bisa dipakai menguji unduhan di dalam aplikasi dari `v0.8.1`.
 - Persetujuan AI dari `v0.6.0` tetap berlaku, atas keputusan pengelola. Teks persetujuannya sekarang menyebut insight.
+- **Belum dirilis** (2026-12-28, permintaan pengelola): sumber dan keterangan di bawah tulisan AI tertutup sampai diketuk, insight yang terlewat masuk **Yang terlewat**, kalimat tanpa `&` dan titik dua, dan kartu kosong terpisah bagi pembaca layar. Formulir tujuan punya "Untuk apa" dan "Yang dipakai sekarang", dan teks persetujuan AI serta kebijakan privasi menyebut keduanya; ini butuh API dengan migrasi 23. `tool/serve_web.py --production` menyajikan aplikasi lokal dengan API produksi di port 8082.
 
 ## Posisi sekarang
 

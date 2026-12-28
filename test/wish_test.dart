@@ -227,7 +227,7 @@ void main() {
     await _tap(tester, _button('Putuskan sekarang'));
     await _tap(tester, _button('Batal beli'));
     await _tap(tester, find.text('Sudah diputuskan'));
-    expect(find.text('Batal beli: perkiraan Rp90.000'), findsOneWidget);
+    expect(find.text('Batal beli sekitar Rp90.000'), findsOneWidget);
     expect(find.textContaining('tidak masuk total uang'), findsOneWidget);
     expect(find.text('Topi'), findsOneWidget);
   });

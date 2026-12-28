@@ -318,9 +318,9 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
     navigator?.pop(true);
     showMessage(
       messenger,
-      'Tersimpan: ${_type.label.toLowerCase()} '
+      '${_type.label} '
       '${widget.repeats ? 'berulang ' : ''}${formatRupiah(draft.net)}'
-      '${widget.goal == null ? '' : ', ${widget.goal!.name}'}.',
+      '${widget.goal == null ? '' : ' untuk ${widget.goal!.name}'} tersimpan.',
       onUndo: _added == null
           ? null
           : () => actions.changeLatest(_rowType, _added!, {'deleted': true}),

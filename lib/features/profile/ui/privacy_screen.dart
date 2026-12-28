@@ -10,7 +10,7 @@ import '../../../shared/theme.dart';
 const _sections = [
   (
     'Yang disimpan',
-    'Nama, email, dan password Anda, serta semua yang Anda catat: dompet, '
+    'Nama, email, dan password Anda, serta semua yang Anda catat, yaitu dompet, '
         'utang, kategori, transaksi, anggaran, tujuan, keinginan, dan pencocokan saldo. '
         'Status keluarga, tanggungan, pekerjaan, jenis kelamin, serta tempat dan tanggal lahir hanya '
         'disimpan bila Anda mengisinya. Password disimpan dalam bentuk acak yang tidak bisa dibaca '
@@ -19,7 +19,7 @@ const _sections = [
   ),
   (
     'Dipakai untuk apa',
-    'Hanya untuk menjalankan ARTA: menghitung saldo dan ringkasan Anda, '
+    'Hanya untuk menjalankan ARTA, yaitu menghitung saldo dan ringkasan Anda, '
         'menyarankan besar dana darurat, menyapa Anda, menampilkan umur Anda, '
         'menyamakan data di perangkat Anda, dan mengirim email tentang akun. '
         'Tidak ada iklan atau pelacak di aplikasi, dan data Anda tidak dijual.',
@@ -28,8 +28,9 @@ const _sections = [
     'Bila Anda menyetujui AI',
     'Tanpa persetujuan Anda, tidak ada data yang dikirim ke layanan AI. Bila '
         'Anda setuju, ARTA mengirim pertanyaan dan percakapan Anda, nama dompet '
-        'dan kategori, angka yang dihitungnya, serta catatan transaksi, nama merchant, dan ringkasan '
-        'periode. Catatan dan ringkasan itu juga dikirim tanpa menunggu Anda '
+        'dan kategori, angka yang dihitungnya, tujuan Anda beserta isian "Untuk apa" dan '
+        '"Yang dipakai sekarang", serta catatan transaksi, nama merchant, dan ringkasan '
+        'periode. Isi Jeda beli tidak dikirim. Catatan dan ringkasan itu juga dikirim tanpa menunggu Anda '
         'bertanya, untuk dibuatkan indeks pencarian yang disimpan di server '
         'ARTA dan dihapus bila persetujuan dicabut. Setelah satu '
         'minggu, periode, atau tahun berakhir, total serta nama dan angka kategorinya juga dikirim tanpa menunggu Anda, '

@@ -103,7 +103,8 @@ class _Choice extends ConsumerWidget {
                   subtitle:
                       'Pertanyaan dan percakapan Anda, nama dompet dan kategori, '
                       'angka yang dihitung ARTA '
-                      'seperti saldo dan total per kategori, serta semua catatan '
+                      'seperti saldo dan total per kategori, tujuan Anda beserta '
+                      'isian "Untuk apa" dan "Yang dipakai sekarang", serta semua catatan '
                       'transaksi, nama merchant, dan ringkasan periode. Catatan '
                       'dan ringkasan itu juga dikirim sebelum Anda bertanya, untuk '
                       'dibuatkan indeks pencarian. Setelah satu minggu, periode, '
@@ -114,8 +115,8 @@ class _Choice extends ConsumerWidget {
                   leading: IconTile(Icons.lock_rounded),
                   title: 'Yang tidak dikirim',
                   subtitle:
-                      'Email, password, dan kunci masuk Anda. Jangan menulisnya di '
-                      'catatan atau pertanyaan.',
+                      'Email, password, kunci masuk, dan isi Jeda beli. Jangan menulis '
+                      'password di catatan, tujuan, atau pertanyaan.',
                 ),
                 PanelRow(
                   leading: IconTile(Icons.dns_rounded),

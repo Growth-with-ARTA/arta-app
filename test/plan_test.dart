@@ -162,7 +162,7 @@ void main() {
     expect(first.data['amount'], 365000);
     expect(
       find.text(
-        'Tercatat: Rp365.000. Berikutnya '
+        'Rp365.000 tercatat. Berikutnya '
         '${formatDate(DateTime.parse(_day(30)))}.',
       ),
       findsOneWidget,
@@ -339,10 +339,8 @@ void main() {
       'from': apiDate(DateTime(now.year, now.month + 1)),
       'to': apiDate(DateTime(now.year, now.month + 2, 0)),
     });
-    expect(
-      find.text('Tidak ada jatuh tempo atau tenggat tujuan.'),
-      findsOneWidget,
-    );
+    const nothing = 'Tidak ada jatuh tempo atau tenggat tujuan.';
+    expect(tester.getSemantics(find.text(nothing)).label, nothing);
     await tester.tap(find.bySemanticsLabel('${formatDate(next)}, 2 rencana'));
     await tester.pumpAndSettle();
     expect(find.text('Tenggat tujuan'), findsOneWidget);

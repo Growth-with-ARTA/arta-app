@@ -174,10 +174,11 @@ void main() {
     await _wait(tester);
     await tester.pumpAndSettle();
     expect(find.text('Rp18.000 untuk makan ☕.'), findsOneWidget);
-    expect(
-      find.text('Dari data ARTA: pengeluaran per kategori'),
-      findsOneWidget,
-    );
+    // What it is based on stays closed until somebody asks.
+    expect(find.text('ARTA membaca pengeluaran per kategori'), findsNothing);
+    await tester.tap(find.text('Sumber jawaban'));
+    await tester.pumpAndSettle();
+    expect(find.text('ARTA membaca pengeluaran per kategori'), findsOneWidget);
     expect(find.byTooltip('Kirim'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Kembali'));
@@ -225,7 +226,7 @@ void main() {
     expect(find.text('Draf, belum tersimpan'), findsOneWidget);
     expect(find.text('Rp18.000'), findsOneWidget);
     expect(find.text('Belum diisi'), findsOneWidget);
-    expect(find.textContaining('Dari data ARTA'), findsNothing);
+    expect(find.text('Sumber jawaban'), findsNothing);
 
     Future<void> tap(String text) async {
       final target = find.text(text).last;
@@ -403,13 +404,18 @@ void main() {
       size: const Size(360, 800),
       textScale: 2,
     );
-    expect(find.text('Dari data ARTA: materi ARTA, catatan Anda'), findsOne);
+    expect(find.text('Catatan 23 Des 2026'), findsNothing);
+    await tester.ensureVisible(find.text('Sumber jawaban'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sumber jawaban'));
+    await tester.pumpAndSettle();
+    expect(find.text('ARTA membaca materi ARTA, catatan Anda'), findsOne);
 
     await tester.ensureVisible(
-      find.text('Materi: Dana darurat › Apa itu dana darurat'),
+      find.text('Dana darurat › Apa itu dana darurat'),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Materi: Dana darurat › Apa itu dana darurat'));
+    await tester.tap(find.text('Dana darurat › Apa itu dana darurat'));
     await tester.pumpAndSettle();
     expect(find.text('Uang untuk hal tidak terduga.'), findsOne);
     expect(find.text('Buka transaksi'), findsNothing);

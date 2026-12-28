@@ -33,7 +33,7 @@ final splitOfferProvider = Provider<Category?>((ref) {
   final declined = ref.watch(localFactProvider(FactName.splitDeclined));
   if (!declined.hasValue || declined.value != null) return null;
   final all = ref.watch(categoriesProvider).value ?? const <Category>[];
-  if (all.any((c) => shoppingParts.contains(c.name))) return null;
+  if (all.any((c) => shoppingParts.contains(currentName(c.name)))) return null;
   return all
       .where(
         (c) =>

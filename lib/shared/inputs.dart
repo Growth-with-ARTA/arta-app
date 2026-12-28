@@ -393,8 +393,8 @@ class PeriodDayField extends StatelessWidget {
       ),
       Text(
         selected == 1
-            ? 'Satu periode: tanggal 1 sampai akhir bulan.'
-            : 'Satu periode: tanggal $selected sampai ${selected - 1} bulan '
+            ? 'Satu periode dari tanggal 1 sampai akhir bulan.'
+            : 'Satu periode dari tanggal $selected sampai ${selected - 1} bulan '
                   'berikutnya.',
         style: Theme.of(context).textTheme.bodySmall
             ?.copyWith(color: artaColors.onSurfaceVariant),

@@ -37,7 +37,7 @@ class LadderEntry extends ConsumerWidget {
       title: '7 Tangga',
       subtitle: current == null
           ? 'Posisi Anda dan syarat tiap tangga'
-          : 'Tangga ${current.number}: ${current.label}',
+          : 'Tangga ${current.number}, ${current.label}',
       onTap: () => context.go('/wawasan/7-tangga'),
     );
   }
@@ -276,21 +276,21 @@ String _basis(EmergencyFigures fund) =>
 
 String _criterion(StepKind kind, EmergencyFigures fund) => switch (kind) {
   StepKind.liquid =>
-    'Syarat: saldo dompet Cadangan dan Dana darurat minimal Rp10 juta. Dompet '
+    'Syaratnya saldo dompet Cadangan dan Dana darurat minimal Rp10 juta. Dompet '
         'Harian tidak dihitung.',
   StepKind.debts =>
-    'Syarat: semua utang selain KPR lunas. Kartu atau paylater yang selalu lunas '
+    'Syaratnya semua utang selain KPR lunas. Kartu atau paylater yang selalu lunas '
         'tiap tagihan tidak dihitung.',
   StepKind.emergency =>
-    'Syarat: dana darurat minimal ${fund.multiplier} kali rata-rata '
+    'Syaratnya dana darurat minimal ${fund.multiplier} kali rata-rata '
         '${_basis(fund)} per periode, setelah Rp10 juta untuk tangga 1.',
   StepKind.investing =>
-    'Syarat: uang yang dipindahkan ke dompet Investasi selama 3 periode '
+    'Syaratnya uang yang dipindahkan ke dompet Investasi selama 3 periode '
         'terakhir yang sudah berakhir, minimal 20% dari pendapatannya.',
   StepKind.education =>
-    'Syarat: ada tujuan pendidikan anak yang tercapai, atau yang diisi '
+    'Syaratnya ada tujuan pendidikan anak yang tercapai, atau yang diisi '
         'di periode ini atau dua periode sebelumnya.',
-  StepKind.mortgage => 'Syarat: tidak ada sisa di dompet KPR.',
+  StepKind.mortgage => 'Syaratnya tidak ada sisa di dompet KPR.',
   StepKind.giving =>
     'Tidak ada batas selesainya, jadi ARTA tidak pernah menandainya terpenuhi.',
 };
@@ -302,7 +302,7 @@ String? _missing(LadderStep step, EmergencyFigures fund) =>
         'Butuh satu periode yang sudah berakhir, dengan ${_basis(fund)} yang '
             'tercatat.',
       (StepKind.emergency, _) when fund.periods < 3 && step.progress != null =>
-        'Data belum lengkap: baru ${fund.periods} dari 3 periode.',
+        'Data belum lengkap, baru ${fund.periods} dari 3 periode.',
       (StepKind.investing, LadderState.unknown) =>
         'Butuh 3 periode yang sudah berakhir, dengan pemasukan yang tercatat.',
       (StepKind.education, LadderState.unknown) =>

@@ -54,7 +54,7 @@ class _IntroScreenState extends ConsumerState<IntroScreen> {
           'catatannya terkirim saat Anda tersambung lagi.',
       _Example([
         FactRow('Nominal', 'Rp25.000'),
-        FactRow('Kategori', 'Makan & Minum'),
+        FactRow('Kategori', 'Makan dan Minum'),
         FactRow('Dari', 'E-wallet'),
       ]),
       'Ada di Transaksi, tombol Catat',

@@ -72,8 +72,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       1 => (
         'Selamat datang',
         'ARTA membantu Anda melihat uang yang dimiliki, ke mana perginya, dan '
-            'langkah berikutnya. Tiga hal dulu: tentang Anda, tanggal periode, '
-            'dan dompet Anda.',
+            'langkah berikutnya. Mulai dari tentang Anda, tanggal periode, dan '
+            'dompet Anda.',
         <Widget>[
           Pressable(
             child: FilledButton(

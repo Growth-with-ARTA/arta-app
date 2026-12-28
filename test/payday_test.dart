@@ -124,7 +124,7 @@ void main() {
 
     await _tap(tester, _button('Sisihkan'));
     expect(title, findsNothing);
-    expect(find.text('Tersimpan: Rp1.300.000 disisihkan.'), findsOneWidget);
+    expect(find.text('Rp1.300.000 sudah disisihkan.'), findsOneWidget);
     final transfer = _sent(api, 'transactions', 1);
     expect(transfer['type'], 'transfer');
     expect(transfer['account_id'], 'a');
@@ -269,7 +269,7 @@ void main() {
       findsOneWidget,
     );
     await _tap(tester, _button('Sisihkan'));
-    expect(find.text('Tersimpan: Rp•••••• disisihkan.'), findsOneWidget);
+    expect(find.text('Rp•••••• sudah disisihkan.'), findsOneWidget);
     semantics.dispose();
   });
 }

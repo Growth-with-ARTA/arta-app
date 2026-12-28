@@ -184,12 +184,12 @@ class _EmergencyBasis extends ConsumerWidget {
           if (fund != null)
             switch (fund.average) {
               null =>
-                'Target belum bisa dihitung: ARTA butuh satu periode yang '
+                'Target belum bisa dihitung. ARTA butuh satu periode yang '
                     'sudah berakhir, dengan $basis yang tercatat.',
               final average =>
                 '${fund.multiplier} kali rata-rata $basis '
                     '${formatRupiah(average)} per periode.'
-                    '${fund.periods < 3 ? ' Data belum lengkap: baru '
+                    '${fund.periods < 3 ? ' Data belum lengkap, baru '
                               '${fund.periods} dari 3 periode.' : ''}',
             },
           'Yang terkumpul dibaca dari saldo dompet dana darurat. Rp10 juta '

@@ -40,7 +40,7 @@ class Category {
 
   String get id => row.id;
 
-  IconData get icon => _icons[name] ?? Icons.label_rounded;
+  IconData get icon => _icons[currentName(name)] ?? Icons.label_rounded;
 
   /// What the user filled in, to compare two versions.
   List<(String label, String value)> get facts => [
@@ -57,31 +57,36 @@ enum PieceKind { category, fee, debt }
 /// accounts get all of them from the server.
 const shopping = 'Belanja';
 const shoppingParts = [
-  'Pakaian & Aksesori',
-  'Gadget & Elektronik',
+  'Pakaian dan Aksesori',
+  'Gadget dan Elektronik',
   'Perawatan Diri',
-  'Rumah & Perabot',
+  'Rumah dan Perabot',
 ];
+
+/// What a default category is called now. Older accounts keep the names with
+/// "&" that they started with.
+String currentName(String name) =>
+    name == 'Bonus/THR' ? 'Bonus dan THR' : name.replaceAll(' & ', ' dan ');
 
 /// For the categories that every account starts with.
 const _icons = {
-  'Makan & Minum': Icons.restaurant_rounded,
+  'Makan dan Minum': Icons.restaurant_rounded,
   'Transportasi': Icons.directions_bus_rounded,
   'Tempat Tinggal': Icons.house_rounded,
-  'Tagihan & Langganan': Icons.receipt_long_rounded,
+  'Tagihan dan Langganan': Icons.receipt_long_rounded,
   'Kesehatan': Icons.medical_services_rounded,
   'Pendidikan': Icons.school_rounded,
   'Keluarga': Icons.family_restroom_rounded,
-  'Sedekah & Donasi': Icons.volunteer_activism_rounded,
-  'Pakaian & Aksesori': Icons.checkroom_rounded,
-  'Gadget & Elektronik': Icons.devices_rounded,
+  'Sedekah dan Donasi': Icons.volunteer_activism_rounded,
+  'Pakaian dan Aksesori': Icons.checkroom_rounded,
+  'Gadget dan Elektronik': Icons.devices_rounded,
   'Perawatan Diri': Icons.spa_rounded,
-  'Rumah & Perabot': Icons.chair_rounded,
+  'Rumah dan Perabot': Icons.chair_rounded,
   shopping: Icons.shopping_bag_rounded,
   'Hiburan': Icons.movie_rounded,
   'Hobi': Icons.palette_rounded,
   'Gaji': Icons.work_rounded,
-  'Bonus/THR': Icons.redeem_rounded,
+  'Bonus dan THR': Icons.redeem_rounded,
   'Freelance': Icons.laptop_mac_rounded,
   'Lainnya': Icons.more_horiz_rounded,
 };

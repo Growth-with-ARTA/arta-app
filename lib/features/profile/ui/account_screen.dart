@@ -211,7 +211,7 @@ class AccountScreen extends ConsumerWidget {
                       ),
                       PanelRow(
                         leading: const IconTile(Icons.info_rounded),
-                        title: 'Tentang & kredit',
+                        title: 'Tentang dan kredit',
                         onTap: () =>
                             showArtaSheet<void>(context, (_) => const _About()),
                       ),

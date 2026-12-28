@@ -199,19 +199,90 @@ class EmptyPanel extends StatelessWidget {
   final Widget? action;
 
   @override
-  Widget build(BuildContext context) => Panel(
-    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+  Widget build(BuildContext context) => Semantics(
+    // On its own, or a screen reader reads several of them as one long text.
+    container: true,
+    child: Panel(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 14,
+        children: [
+          Center(child: IconTile(icon)),
+          Text(
+            text,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: artaColors.onSurfaceVariant),
+          ),
+          ?action,
+        ],
+      ),
+    ),
+  );
+}
+
+/// What stands behind a text of AI, closed until somebody wants to check it.
+class Fold extends StatefulWidget {
+  const Fold(this.label, {super.key, required this.children});
+
+  final String label;
+  final List<Widget> children;
+
+  @override
+  State<Fold> createState() => _FoldState();
+}
+
+class _FoldState extends State<Fold> {
+  bool _open = false;
+
+  void _toggle() => setState(() => _open = !_open);
+
+  @override
+  Widget build(BuildContext context) => AnimatedSize(
+    duration: motion(context, 280),
+    curve: Curves.easeOutCubic,
+    alignment: Alignment.topCenter,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
       children: [
-        Center(child: IconTile(icon)),
-        Text(
-          text,
-          textAlign: TextAlign.center,
-          style: TextStyle(color: artaColors.onSurfaceVariant),
+        Semantics(
+          container: true,
+          button: true,
+          expanded: _open,
+          label: widget.label,
+          excludeSemantics: true,
+          onTap: _toggle,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: _toggle,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Row(
+                spacing: 8,
+                children: [
+                  Expanded(
+                    child: Text(
+                      widget.label,
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: artaColors.onSurfaceVariant),
+                    ),
+                  ),
+                  AnimatedRotation(
+                    turns: _open ? 0.5 : 0,
+                    duration: motion(context, 280),
+                    curve: Curves.easeOutCubic,
+                    child: Icon(
+                      Icons.expand_more_rounded,
+                      size: 20,
+                      color: artaColors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
-        ?action,
+        if (_open) ...widget.children,
       ],
     ),
   );

@@ -96,7 +96,7 @@ class _PaydaySheetState extends ConsumerState<_PaydaySheet> {
     if (mounted) Navigator.of(context).pop();
     showMessage(
       messenger,
-      'Tersimpan: ${formatRupiah(amount)} disisihkan.',
+      '${formatRupiah(amount)} sudah disisihkan.',
       onUndo: () =>
           actions.changeLatest(RowType.transaction, id, {'deleted': true}),
     );

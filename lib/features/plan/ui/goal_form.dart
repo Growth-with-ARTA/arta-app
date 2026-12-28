@@ -39,6 +39,8 @@ class _GoalFormState extends ConsumerState<_GoalForm> with SavesRows {
   late final _target = TextEditingController(
     text: MoneyField.textOf(_before?.targetAmount ?? 0),
   );
+  late final _purpose = TextEditingController(text: _before?.purpose);
+  late final _current = TextEditingController(text: _before?.current);
   late GoalKind _kind = _before?.kind ?? GoalKind.general;
   late GoalPriority _priority = _before?.priority ?? GoalPriority.important;
   late GoalStatus _status = _before?.status ?? GoalStatus.active;
@@ -46,18 +48,24 @@ class _GoalFormState extends ConsumerState<_GoalForm> with SavesRows {
 
   @override
   void dispose() {
-    _name.dispose();
-    _target.dispose();
+    for (final controller in [_name, _target, _purpose, _current]) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
   void _save() {
     if (!_form.currentState!.validate()) return;
     final name = _name.text.trim();
+    final purpose = _purpose.text.trim();
+    final current = _current.text.trim();
     final fields = <String, Object?>{
       'name': name,
       'target_amount': MoneyField.amountOf(_target),
       'priority': _priority.api,
+      // Left out when unchanged: an older API refuses fields it does not know.
+      if (purpose != (_before?.purpose ?? '')) 'purpose': purpose,
+      if (current != (_before?.current ?? '')) 'current': current,
       ...deadlineField(_deadline, _before),
     };
     save(
@@ -102,6 +110,33 @@ class _GoalFormState extends ConsumerState<_GoalForm> with SavesRows {
           label: 'Target',
           validator: (_) =>
               MoneyField.amountOf(_target) == 0 ? 'Isi targetnya.' : null,
+        ),
+        TextFormField(
+          controller: _purpose,
+          decoration: const InputDecoration(
+            labelText: 'Untuk apa, opsional',
+            hintText: 'Misalnya belajar untuk sertifikasi',
+          ),
+          textCapitalization: TextCapitalization.sentences,
+          minLines: 1,
+          maxLines: 3,
+          inputFormatters: [LengthLimitingTextInputFormatter(200)],
+        ),
+        TextFormField(
+          controller: _current,
+          decoration: const InputDecoration(
+            labelText: 'Yang dipakai sekarang, opsional',
+            hintText: 'Misalnya laptop 2017, sering mati',
+            helperText:
+                'Tulis juga kondisinya, atau "belum punya". Bila Anda '
+                'menyetujui AI, kedua isian ini dibaca Tanya ARTA supaya '
+                'sarannya sesuai keadaan Anda.',
+            helperMaxLines: 6,
+          ),
+          textCapitalization: TextCapitalization.sentences,
+          minLines: 1,
+          maxLines: 3,
+          inputFormatters: [LengthLimitingTextInputFormatter(200)],
         ),
         if (_before == null)
           Choices(

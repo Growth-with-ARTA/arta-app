@@ -57,7 +57,9 @@ Semua ada di `lib/shared/surfaces.dart`. Kaca hanya terlihat sebagai kaca bila a
 - Rencana alokasi (`allocation_screen.dart`): setiap nominal punya alasan di bawahnya, dan yang sudah tercatat ditulis di samping sarannya. Kekurangan ditulis netral, tanpa warna peringatan.
 - Grafik (`compounding_screen.dart`): batang bertumpuk per tahun, setoran abu (`outline`) dan hasil pengembangan putih, dengan celah 2 px di antaranya. Tidak memakai hijau, karena simulasi bukan kabar baik. Keterangan warnanya menyatu dengan nominalnya, sumbunya diringkas ("400 jt"), dan semua angka juga ada di daftar per tahun di bawahnya. Untuk pembaca layar, grafik adalah satu kalimat.
 - Grafik harga (`price_screen.dart`): satu garis putih dengan isian tipis. Naik atau turun ditulis dengan kata dan panah, tanpa warna, karena dolar yang naik bukan kabar baik bagi semua orang. Nilai tiap titik muncul saat ditunjuk atau diketuk, jam hanya pada rentang hari dan minggu, dan untuk pembaca layar grafiknya satu kalimat.
-- Sumber jawaban (`conversation_screen.dart`): satu baris per sumber di bawah jawaban, minimal 48 dp, dengan nomornya. Ketukan membuka lembar berisi teksnya; catatan punya tombol **Buka transaksi**.
+- Di bawah tulisan AI, semua dasar dan keterangannya masuk ke satu `Fold` yang tertutup sampai diketuk (permintaan pengelola 2026-12-28). Draf transaksi dan tanda jawaban terpotong tetap terlihat.
+- Gaya kalimat: tanpa `&`, `{}`, `/`, dan titik dua di dalam kalimat antarmuka (permintaan pengelola 2026-12-28). Kecuali 50/30/20 dan nama yang ditulis pengguna.
+- Sumber jawaban (`conversation_screen.dart`): satu baris per sumber di dalam lipatan itu, minimal 48 dp, dengan nomornya. Ketukan membuka lembar berisi teksnya; catatan punya tombol **Buka transaksi**.
 - `SyncStatus` (`lib/shared/sync_widgets.dart`): satu baris di kepala halaman tentang keadaan data, keadaannya di kiri dan rinciannya di kanan; ketuk untuk menyinkron atau membuka yang perlu dicek.
 - `quietButton` untuk tindakan kedua, `dangerButton` hanya untuk konfirmasi yang merusak.
 
@@ -114,7 +116,7 @@ Diperiksa 2026-12-24. Kesan premium datang dari token dan gerak di atas, bukan d
 
 ## Tipografi
 
-**[Figtree](https://github.com/erikdkennedy/figtree)** karya Erik Kennedy dan para pembuat Figtree, lisensi SIL Open Font License 1.1 (gratis dipakai dan dibundel). Bobot 400, 500, 600, 700 ada di `assets/fonts/` beserta `OFL.txt`, sehingga web tidak mengambil font dari pihak ketiga. Kredit tampil di lembar "Tentang & kredit" dan di halaman lisensi aplikasi.
+**[Figtree](https://github.com/erikdkennedy/figtree)** karya Erik Kennedy dan para pembuat Figtree, lisensi SIL Open Font License 1.1 (gratis dipakai dan dibundel). Bobot 400, 500, 600, 700 ada di `assets/fonts/` beserta `OFL.txt`, sehingga web tidak mengambil font dari pihak ketiga. Kredit tampil di lembar "Tentang dan kredit" dan di halaman lisensi aplikasi.
 
 Ukurannya sengaja kecil dan ringan (pengelola, 2026-12-25: huruf yang lama terasa gendut): isi 14, judul baris 15, judul halaman 28, total uang 31. Angka dan judul besar berbobot 600 dengan jarak huruf sedikit rapat; judul baris dan tombol 500. Bobot 700 tidak dipakai. Judul halaman ikut membesar sampai 150%; lebih dari itu katanya terpotong di lebar HP.
 

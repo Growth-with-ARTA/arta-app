@@ -125,7 +125,7 @@ void main() {
       'Yang tersisa setelah kebutuhan dan 20% untuk tabungan.',
       '20% dari pemasukan, yaitu Rp2.000.000.',
       'Investasi tambahan',
-      'Data belum lengkap: baru 1 dari 3 periode.',
+      'Data belum lengkap, baru 1 dari 3 periode.',
     ]) {
       expect(find.text(line), findsOneWidget, reason: line);
     }

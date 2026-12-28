@@ -342,7 +342,7 @@ class _Result extends ConsumerWidget {
           _Chart(simulation.rows),
           const SizedBox(height: 14),
           AmountText(
-            'Asumsi: setoran awal ${formatRupiah(used.initial)}, lalu '
+            'Dihitung dengan setoran awal ${formatRupiah(used.initial)}, lalu '
             '${formatRupiah(used.monthly)} per bulan, imbal hasil '
             '${formatDecimal(used.returnPercent)}% per tahun, inflasi '
             '${formatDecimal(used.inflationPercent)}% per tahun.',

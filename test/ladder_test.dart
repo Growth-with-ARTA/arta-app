@@ -69,7 +69,7 @@ void main() {
     tester,
   ) async {
     await _open(tester, _api(_third), path: '/wawasan');
-    await tester.tap(find.text('Tangga 3: Dana darurat 3 sampai 6 kali'));
+    await tester.tap(find.text('Tangga 3, Dana darurat 3 sampai 6 kali'));
     await tester.pumpAndSettle();
 
     expect(find.text('3 dari 7'), findsOneWidget);
@@ -91,7 +91,7 @@ void main() {
     }
     // Nothing is left of the debts, so there is no amount.
     expect(
-      find.textContaining('Sudah terpenuhi\nSyarat: semua utang'),
+      find.textContaining('Sudah terpenuhi\nSyaratnya semua utang'),
       findsOneWidget,
     );
     expect(find.textContaining('tidak berafiliasi'), findsOneWidget);

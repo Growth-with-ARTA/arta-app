@@ -101,8 +101,8 @@ class _AccountListState extends ConsumerState<_AccountList> {
                 EmptyPanel(
                   icon: Icons.account_balance_wallet_rounded,
                   text:
-                      'Catat tempat uang Anda berada: rekening, e-wallet, '
-                      'tunai, juga utang bila ada.',
+                      'Catat tempat uang Anda berada, seperti rekening, '
+                      'e-wallet, atau tunai, juga utang bila ada.',
                   action: add,
                 )
               else ...[

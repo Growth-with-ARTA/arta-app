@@ -98,7 +98,7 @@ class _OccurrenceSheetState extends ConsumerState<_OccurrenceSheet> {
     }
     _end(
       () => ref.read(occurrencesProvider).confirm(widget.seen, _id, amount),
-      'Tercatat: ${formatRupiah(amount)}.',
+      '${formatRupiah(amount)} tercatat.',
       records: true,
     );
   }

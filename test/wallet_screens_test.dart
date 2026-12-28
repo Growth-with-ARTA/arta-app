@@ -195,9 +195,9 @@ void main() {
     await _tap(tester, _button('Ubah'));
     await tester.enterText(_field('Nama'), 'Punya saya');
     await _tap(tester, _button('Simpan'));
-    expect(find.text('Di sini: Punya saya'), findsOneWidget);
-    expect(find.text('Di perangkat lain: Dari HP'), findsOneWidget);
-    expect(find.textContaining('Di sini: Rp'), findsNothing);
+    expect(find.text('Di sini Punya saya'), findsOneWidget);
+    expect(find.text('Di perangkat lain Dari HP'), findsOneWidget);
+    expect(find.textContaining('Di sini Rp'), findsNothing);
 
     // Beranda points at it.
     _router(tester).go('/');

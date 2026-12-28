@@ -243,7 +243,7 @@ void main() {
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await _open(tester, _api({}), '/akun');
-    await _tap(tester, find.text('Tentang & kredit'));
+    await _tap(tester, find.text('Tentang dan kredit'));
     expect(find.textContaining('Figtree'), findsOneWidget);
     expect(find.textContaining('tidak berafiliasi'), findsOneWidget);
     expect(find.textContaining('bukan nasihat keuangan'), findsOneWidget);

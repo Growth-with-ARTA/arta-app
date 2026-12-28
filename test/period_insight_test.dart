@@ -91,6 +91,10 @@ void main() {
     expect(find.text('Segera hadir'), findsNothing);
     await tester.tap(find.text('Insight'));
     await tester.pumpAndSettle();
+    // An older one without an insight is out of the way, but can be asked for.
+    expect(find.text('Belum ada insight'), findsOneWidget);
+    await tester.tap(find.text('Yang terlewat'));
+    await tester.pumpAndSettle();
     expect(find.text('Belum ada insight'), findsNWidgets(2));
     await tester.tap(find.text('1 Nov 2026 – 30 Nov 2026'));
     await tester.pumpAndSettle();
@@ -100,9 +104,13 @@ void main() {
     final sent = api.to('insights').last;
     expect(sent.data, {'kind': 'month', 'period_start': '2026-11-01'});
     expect(sent.receiveTimeout, greaterThan(const Duration(seconds: 90)));
+    expect(find.text(_finding), findsOneWidget);
+    expect(find.textContaining('30% dari pemasukan'), findsNothing);
+    await tester.tap(find.text('Data dan batasan'));
+    await tester.pumpAndSettle();
     for (final line in [
       _finding,
-      'Data ARTA: Makan & Minum, kebutuhan, Rp1.500.000, 30% dari pemasukan',
+      'Makan & Minum, kebutuhan, Rp1.500.000, 30% dari pemasukan',
       'Makan naik selagi pemasukan tetap.',
       'Coba tetapkan anggaran makan.',
       'Hanya membaca yang tercatat di ARTA, tanpa tahu alasannya.',

@@ -58,7 +58,7 @@ Endpoint ditulis tanpa awalan `/api/v1`. Tabel ada di [model data](https://githu
 | Akun | Cek pembaruan, dengan unduhan yang bisa dijeda di Android | rilis GitHub (Android), `version.json` (web) | | F3.0 |
 | Akun | Traktir kopi: halaman Saweria di dalam lembar (Android) atau jendela kecil (web) | `AppConfig.support` | | diminta 2026-12-24 |
 | Akun | Kebijakan privasi, juga dari Daftar dan tanpa masuk | statis | | F2.4 |
-| Akun | Tentang & kredit (lembar): disclaimer, atribusi 7 Tangga, kredit Figtree, lisensi | statis | | F4.2 |
+| Akun | Tentang dan kredit (lembar): disclaimer, atribusi 7 Tangga, kredit Figtree, lisensi | statis | | F4.2 |
 | Akun | Privasi dan AI (`/akun/ai`): isi persetujuan, setujui, cabut | `PUT /me/ai-consent` | `users` | F5.0 |
 
 Aturan navigasi: aksi utama mudah ditemukan; kembali ke konteks sebelumnya; halaman detail menyebut periodenya; fitur yang belum ada tidak ditampilkan.

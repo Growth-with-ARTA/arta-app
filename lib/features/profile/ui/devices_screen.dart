@@ -46,8 +46,8 @@ class DevicesScreen extends ConsumerWidget {
                   items.length == 1
                       ? 'Anda hanya masuk di perangkat ini.'
                       : 'Ada yang tidak Anda kenali? Keluarkan perangkat itu, lalu '
-                            'ganti password: keluar dari ARTA dan pilih Lupa '
-                            'password di layar masuk.',
+                            'ganti password dengan keluar dari ARTA dan memilih '
+                            'Lupa password di layar masuk.',
                   style: Theme.of(context).textTheme.bodyMedium
                       ?.copyWith(color: artaColors.onSurfaceVariant),
                   textAlign: prose(context),
@@ -77,7 +77,7 @@ class _DeviceRow extends StatelessWidget {
       title: device.name,
       subtitle: device.isCurrent
           ? 'Perangkat ini'
-          : 'Terakhir aktif: $day, ${formatTime(device.lastActiveAt)}',
+          : 'Terakhir aktif $day, ${formatTime(device.lastActiveAt)}',
       // This one is signed out with Keluar, which also empties it.
       onTap: device.isCurrent
           ? null
@@ -177,7 +177,7 @@ class _Loading extends StatelessWidget {
               const PanelRow(
                 leading: IconTile(Icons.computer_rounded),
                 title: 'Chrome di Windows',
-                subtitle: 'Terakhir aktif: Kemarin, 10.00',
+                subtitle: 'Terakhir aktif Kemarin, 10.00',
               ),
           ],
         ),

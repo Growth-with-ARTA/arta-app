@@ -209,7 +209,7 @@ class _Shares extends StatelessWidget {
           if (periods < 3)
             _Note(
               Icons.hourglass_empty_rounded,
-              'Data belum lengkap: baru $periods dari 3 periode.',
+              'Data belum lengkap, baru $periods dari 3 periode.',
             ),
         ],
       ),
