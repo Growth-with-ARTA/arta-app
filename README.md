@@ -2,7 +2,7 @@
 
 Aplikasi ARTA untuk Android dan web: catat uang secara manual, lihat ke mana perginya, susun rencana, dan tanya AI berdasarkan data Anda sendiri. Di iOS dipakai lewat web yang dipasang ke layar utama.
 
-**Status (2026-12-28):** M1 sampai M9 selesai dan dirilis; rilis terbaru [`v0.12.0`](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.12.0). Isi tiap fase ada di [roadmap](https://github.com/Growth-with-ARTA/arta-api/blob/main/docs/10-roadmap.md). Mulai dari [HANDOFF.md](HANDOFF.md).
+**Status (2027-01-01):** M1 sampai M9 selesai dan dirilis; rilis terbaru [`v0.13.0`](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.13.0). Isi tiap fase ada di [roadmap](https://github.com/Growth-with-ARTA/arta-api/blob/main/docs/10-roadmap.md). Mulai dari [HANDOFF.md](HANDOFF.md).
 
 Backend, aturan bisnis, dan API: [arta-api](https://github.com/Growth-with-ARTA/arta-api)
 
