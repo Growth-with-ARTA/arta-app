@@ -17,6 +17,8 @@ import '../../accounts/data/account.dart';
 import '../../accounts/state/accounts_view_model.dart';
 import '../../accounts/ui/account_form.dart';
 import '../../overview/state/overview_view_model.dart';
+import '../../profile/state/me_view_model.dart';
+import '../../profile/ui/living_cost.dart';
 import '../../transactions/ui/record_form.dart';
 import '../data/goal.dart';
 import '../state/goals_view_model.dart';
@@ -175,7 +177,11 @@ class _EmergencyBasis extends ConsumerWidget {
     final fund = ref.watch(overviewProvider)?.emergency;
     final hasWallet = (ref.watch(accountsProvider).value ?? const <Account>[])
         .any((a) => a.role == AccountRole.emergency && !a.archived);
-    final basis = fund?.isIncome ?? false ? 'pendapatan' : 'kebutuhan';
+    final asksCost =
+        fund != null &&
+        fund.average == null &&
+        !fund.isIncome &&
+        ref.watch(meProvider)?.livingCost == null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: gap,
@@ -183,13 +189,17 @@ class _EmergencyBasis extends ConsumerWidget {
         for (final line in [
           if (fund != null)
             switch (fund.average) {
+              null when asksCost =>
+                'Target belum bisa dihitung. Isi biaya hidup sebulan dulu.',
               null =>
                 'Target belum bisa dihitung. ARTA butuh satu periode yang '
-                    'sudah berakhir, dengan $basis yang tercatat.',
+                    'sudah berakhir, dengan '
+                    '${fund.isIncome ? 'pendapatan' : 'kebutuhan'} yang '
+                    'tercatat.',
               final average =>
-                '${fund.multiplier} kali rata-rata $basis '
+                '${fund.multiplier} kali ${fund.basis} '
                     '${formatRupiah(average)} per periode.'
-                    '${fund.periods < 3 ? ' Data belum lengkap, baru '
+                    '${fund.isPartial ? ' Data belum lengkap, baru '
                               '${fund.periods} dari 3 periode.' : ''}',
             },
           'Yang terkumpul dibaca dari saldo dompet dana darurat. Rp10 juta '
@@ -199,6 +209,14 @@ class _EmergencyBasis extends ConsumerWidget {
             line,
             style: Theme.of(context).textTheme.bodySmall
                 ?.copyWith(color: artaColors.onSurfaceVariant),
+          ),
+        if (asksCost)
+          Pressable(
+            child: FilledButton(
+              style: quietButton,
+              onPressed: () => showLivingCost(context),
+              child: const Text('Isi biaya hidup'),
+            ),
           ),
         if (!hasWallet)
           Pressable(

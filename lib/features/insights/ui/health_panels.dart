@@ -15,6 +15,9 @@ import '../../../shared/page.dart';
 import '../../../shared/surfaces.dart';
 import '../../../shared/sync_widgets.dart';
 import '../../../shared/theme.dart';
+import '../../overview/data/overview.dart';
+import '../../profile/state/me_view_model.dart';
+import '../../profile/ui/living_cost.dart';
 import '../state/health_view_model.dart';
 
 /// Four indicators, each with what it was worked out from or what is missing.
@@ -35,9 +38,10 @@ class HealthPanels extends ConsumerWidget {
       );
     }
     final h = health;
-    final partial = h.periods < 3
-        ? ' Data belum lengkap, baru ${h.periods} dari 3 periode.'
-        : '';
+    final asksCost =
+        h.averageNeeds == null && ref.watch(meProvider)?.livingCost == null;
+    String partial(int periods) =>
+        periods < 3 ? ' Data belum lengkap, baru $periods dari 3 periode.' : '';
     return PanelColumns(
       children: [
         if (h.income == 0 && h.spent == 0)
@@ -72,14 +76,18 @@ class HealthPanels extends ConsumerWidget {
           },
           about: switch (h.averageNeeds) {
             final average? =>
-              '${formatRupiah(h.saved)} dibanding rata-rata kebutuhan '
-                  '${formatRupiah(average)} per periode.'
+              '${formatRupiah(h.saved)} dibanding '
+                  '${h.needsSource.label} ${formatRupiah(average)} per periode.'
                   '${h.saved == 0 ? ' Dana darurat dihitung setelah Rp10 juta pertama terisi.' : ''}'
-                  '$partial',
+                  '${h.needsSource == NeedsSource.average ? partial(h.periods) : ''}',
+            null when asksCost =>
+              'Isi biaya hidup sebulan dulu, supaya ARTA tahu dana darurat Anda '
+                  'cukup untuk berapa lama.',
             null =>
               'Butuh setidaknya satu periode yang sudah berakhir dan berisi '
                   'catatan kebutuhan.',
           },
+          action: asksCost ? ('Isi biaya hidup', showLivingCost) : null,
         ),
         if (h.obligations == 0)
           const _Indicator(
@@ -89,7 +97,7 @@ class HealthPanels extends ConsumerWidget {
             about:
                 'Dibaca dari tagihan dan cicilan yang dicatat sebagai '
                 'transaksi berulang.',
-            action: ('Buka Rencana', '/rencana'),
+            action: ('Buka Rencana', _openPlan),
           )
         else
           _Indicator(
@@ -102,10 +110,14 @@ class HealthPanels extends ConsumerWidget {
             share: h.obligationsPercent,
             writesShare: false,
             about: switch (h.averageIncome) {
+              final income? when h.incomeRecorded =>
+                'Tagihan dan cicilan berulang ${formatRupiah(h.obligations)} '
+                    'per periode, dari pemasukan periode ini '
+                    '${formatRupiah(income)}.',
               final average? =>
                 'Tagihan dan cicilan berulang ${formatRupiah(h.obligations)} '
                     'per periode, dari rata-rata pemasukan '
-                    '${formatRupiah(average)}.$partial',
+                    '${formatRupiah(average)}.${partial(h.incomePeriods)}',
               null =>
                 'Tagihan dan cicilan berulang per periode. Porsinya muncul '
                     'setelah ada periode berakhir yang berisi pemasukan.',
@@ -119,7 +131,7 @@ class HealthPanels extends ConsumerWidget {
             about:
                 '${h.toReconcile} dompet belum dicocokkan di periode ini, jadi '
                 'kelengkapannya belum diketahui.',
-            action: ('Buka Dompet', '/dompet'),
+            action: ('Buka Dompet', (context) => context.go('/dompet')),
           )
         else
           _Indicator(
@@ -166,7 +178,7 @@ class _Indicator extends StatelessWidget {
   /// Drawn as a bar, and written behind the value unless that says it already.
   final int? share;
   final bool writesShare;
-  final (String label, String to)? action;
+  final (String label, void Function(BuildContext) open)? action;
 
   @override
   Widget build(BuildContext context) {
@@ -210,11 +222,11 @@ class _Indicator extends StatelessWidget {
             about,
             style: text.bodySmall?.copyWith(color: artaColors.onSurfaceVariant),
           ),
-          if (action case (final label, final to)?)
+          if (action case (final label, final open)?)
             Pressable(
               child: FilledButton(
                 style: quietButton,
-                onPressed: () => context.go(to),
+                onPressed: () => open(context),
                 child: Text(label),
               ),
             ),
@@ -249,3 +261,5 @@ class _Skeleton extends StatelessWidget {
     ),
   );
 }
+
+void _openPlan(BuildContext context) => context.go('/rencana');

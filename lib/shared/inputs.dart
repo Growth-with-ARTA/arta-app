@@ -71,7 +71,7 @@ class _MoneyFieldState extends State<MoneyField> {
           decoration: InputDecoration(
             labelText: widget.label,
             helperText: widget.helper,
-            helperMaxLines: 3,
+            helperMaxLines: 6,
             prefixText: covered ? amountMask : 'Rp',
             hintText: '0',
           ),
@@ -128,6 +128,7 @@ class Choices<T> extends StatelessWidget {
     required this.options,
     required this.selected,
     required this.onSelect,
+    this.about,
     this.error,
   });
 
@@ -135,6 +136,9 @@ class Choices<T> extends StatelessWidget {
   final List<(T value, String label, IconData? icon)> options;
   final T? selected;
   final ValueChanged<T> onSelect;
+
+  /// A second, quieter line for each option.
+  final String Function(T value)? about;
   final String? error;
 
   @override
@@ -157,6 +161,7 @@ class Choices<T> extends StatelessWidget {
                   Expanded(
                     child: _Choice(
                       label: label,
+                      about: about?.call(value),
                       icon: icon,
                       selected: value == selected,
                       onTap: () => onSelect(value),
@@ -268,10 +273,12 @@ class _Choice extends StatelessWidget {
     required this.icon,
     required this.selected,
     required this.onTap,
+    this.about,
     this.dense = false,
   });
 
   final String label;
+  final String? about;
 
   /// For a number in a cell of a grid.
   final bool dense;
@@ -286,7 +293,7 @@ class _Choice extends StatelessWidget {
       button: true,
       inMutuallyExclusiveGroup: true,
       selected: selected,
-      label: label,
+      label: [label, ?about].join(', '),
       excludeSemantics: true,
       onTap: onTap,
       child: Pressable(
@@ -325,10 +332,22 @@ class _Choice extends StatelessWidget {
                       if (icon case final icon?)
                         Icon(icon, size: 18, color: color),
                       Flexible(
-                        child: Text(
-                          label,
-                          style: Theme.of(context).textTheme.labelLarge
-                              ?.copyWith(color: color),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              label,
+                              style: Theme.of(context).textTheme.labelLarge
+                                  ?.copyWith(color: color),
+                            ),
+                            if (about case final about?)
+                              Text(
+                                about,
+                                textAlign: TextAlign.center,
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(color: color),
+                              ),
+                          ],
                         ),
                       ),
                     ],

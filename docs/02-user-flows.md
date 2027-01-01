@@ -20,6 +20,8 @@ Transaksi → Catat → nominal (keypad langsung terbuka) → kategori → Simpa
 
 Di layar lebar tombol Catat selalu ada di sidebar. Empat kategori yang paling sering dipakai dalam 90 hari terakhir ada di depan; sisanya tetap di urutannya. Setelah kategori dipilih, daftarnya menciut menjadi satu baris sehingga Simpan langsung terlihat. Dompet terakhir dipakai sebagai default. Tanggal default sekarang. Bila tanggalnya sebelum hari ini, muncul sakelar **Saldo tetap** untuk transaksi lama yang sudah termasuk di saldo. Catatan dan merchant opsional. Setelah simpan muncul "Tersimpan" dengan tombol **Urungkan**; tidak ada layar review. Tanpa koneksi alurnya sama: transaksi tersimpan di perangkat bertanda "menunggu sinkron" dan terkirim sendiri nanti.
 
+Gaji yang masuk dalam tujuh hari terakhir sebuah periode mendapat pilihan **Gaji ini untuk**: periode berikutnya atau periode sekarang. Yang sudah terpilih adalah periode berikutnya bila periode sekarang sudah punya gaji. Saldo tetap bertambah di hari uangnya masuk. Sesudah gaji berulang dikonfirmasi atau draf Tanya ARTA disimpan, pertanyaan yang sama muncul di lembar **Gaji ini untuk kapan?**. Di detail transaksi, baris "Dihitung untuk Desember" membuka lembar itu lagi. Mengubah tanggal transaksi menghapus pilihannya.
+
 ## C. Transfer dengan admin
 
 ```text
@@ -69,8 +71,12 @@ Estimasi setoran per periode selalu diberi label estimasi.
 
 ```text
 Wawasan → 50/30/20 → aktual di samping benchmark dan periode lalu → rincian kategori
-→ rencana alokasi → alasan tiap baris
+→ rencana alokasi → satu tindakan untuk hari ini → rencana satu periode → alasan tiap baris
 ```
+
+Kartu pertama, **Bisa dipindahkan sekarang**, memuat nominal dari `now.suggested`, satu kalimat, dan satu tombol. Urutannya: tagihan periode ini, lalu yang didahulukan tangga saat ini. Keadaan lainnya: menunggu gaji (gaji yang masuk tepat sebelum periodenya bisa langsung dipakai, supaya tidak tercatat dua kali), belum ada yang longgar, dan sudah beres. Kartunya tidak tampil bila rencana yang tersimpan milik periode yang sudah berakhir.
+
+Kartu kedua memuat pemasukan dan tiga bagiannya. Asal tiap angka ada di lipatan "Dari mana angka ini". Selama kebutuhan belum diketahui, layar ini meminta **Biaya hidup sebulan**, dan rencananya muncul di tempat yang sama setelah disimpan. Menyimpannya butuh koneksi.
 
 ## I. 7 Tangga
 
@@ -168,6 +174,7 @@ Penandanya disimpan di perangkat, bukan di akun, karena saat itu belum ada akun.
 |---|---|---|
 | Dompet dan utang | semua saldo dan ringkasan | formulir dompet |
 | Gaji atau pemasukan | pembanding pengeluaran, rencana alokasi, pengingat | transaksi berulang, langsung Pemasukan |
+| Biaya hidup sebulan | rencana alokasi, dana darurat, tangga 3 | lembar Biaya hidup |
 | Status dan anak | pengali dana darurat, tangga 5 | Keluarga dan pekerjaan |
 | Tanggungan lain | pengali dana darurat | Keluarga dan pekerjaan |
 | Pekerjaan | pengali dana darurat | Keluarga dan pekerjaan |
@@ -202,6 +209,9 @@ Gaji tercatat (Catat, gaji berulang, atau draf Tanya ARTA) → "Sisihkan dulu?" 
                                                                              → Lewati
 ```
 
+- Gaji yang dihitung untuk periode berikutnya tidak membuka lembar ini. Begitu periodenya berjalan, satu baris "Gaji Januari siap dibagi" muncul di Beranda dan membuka Rencana alokasi. Baris itu ada selama gaji sudah masuk dan masih ada yang bisa dipindahkan.
+- Bila ada tagihan yang harus dibayar periode ini, lembarnya menjadi "Bayar Paylater dulu?" dengan tombol "Catat pembayaran" dan "Nanti saja".
+- Nominalnya tidak pernah lebih dari `now.suggested`.
 - Nominal dan tujuannya sudah terisi dari rencana alokasi, jadi cukup satu ketukan. Tanpa rencana, nominalnya sama dengan transfer terakhir ke dompet itu, atau kosong untuk diisi sendiri.
 - Tujuannya bisa diganti. Bila dompetnya belum ada, tombolnya menjadi "Buat dompet dan sisihkan".
 - Lembarnya mengingatkan bahwa ARTA hanya mencatat; uangnya dipindahkan di aplikasi bank.

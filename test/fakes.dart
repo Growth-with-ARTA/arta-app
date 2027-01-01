@@ -331,10 +331,16 @@ Reply allocationReply({
   int installmentsShort = 0,
   List<(String, String, String, String?, int, int)> rows = const [],
   (int, int, int) recorded = (0, 0, 0),
+  (String, String) period = ('2026-12-01', '2026-12-31'),
+  // An older server sends none of these.
+  bool? arrived,
+  (int, int)? now,
+  Map<String, Object?> needsMore = const {},
+  Map<String, int> billsPaid = const {},
 }) => (
   200,
   {
-    'period': {'start': '2026-12-01', 'end': '2026-12-31'},
+    'period': {'start': period.$1, 'end': period.$2},
     'periods': periods,
     'summary': {
       'income': income?.$3 ?? 0,
@@ -352,6 +358,7 @@ Reply allocationReply({
               'basis': income.$2,
               'recorded': income.$3,
               'average': income.$4,
+              'salary_arrived': ?arrived,
             },
             'needs': {
               'amount': needs.$1,
@@ -359,7 +366,9 @@ Reply allocationReply({
               'basis': needs.$3,
               'average': needs.$4,
               'recurring': needs.$5,
+              ...needsMore,
             },
+            if (now != null) 'now': {'available': now.$1, 'suggested': now.$2},
             'wants': {
               'amount': wants.$1,
               'percent': wants.$2,
@@ -378,6 +387,10 @@ Reply allocationReply({
                   'goal_id': kind == 'goal' ? id : null,
                   'amount': amount,
                   'needed': needed,
+                  if (billsPaid[id] case final paid?) ...{
+                    'bill': true,
+                    'paid': paid,
+                  },
                 },
             ],
           },

@@ -12,7 +12,7 @@ import '../../../shared/motion.dart';
 import '../../../shared/surfaces.dart';
 import '../../../shared/theme.dart';
 import '../../payday/state/payday_view_model.dart';
-import '../../payday/ui/payday_sheet.dart';
+import '../../payday/ui/late_salary_sheet.dart';
 import '../../transactions/data/recurring.dart';
 import '../../transactions/data/transaction.dart';
 import '../../transactions/state/transactions_view_model.dart';
@@ -54,6 +54,7 @@ class _OccurrenceSheetState extends ConsumerState<_OccurrenceSheet> {
     Future<DateTime> Function() work,
     String done, {
     bool records = false,
+    int amount = 0,
   }) async {
     if (_busy) return;
     setState(() {
@@ -65,16 +66,23 @@ class _OccurrenceSheetState extends ConsumerState<_OccurrenceSheet> {
     try {
       final next = await work();
       final seen = widget.seen;
-      final asks =
-          records &&
-          seen.type == TransactionType.income &&
-          await paydays.claim(categoryId: seen.categoryId, day: seen.nextDue);
       HapticFeedback.mediumImpact();
       final navigator = mounted ? Navigator.of(context) : null;
       navigator?.pop();
       showMessage(messenger, '$done Berikutnya ${formatDate(next)}.');
-      if (asks && navigator != null && navigator.mounted) {
-        await showPayday(navigator.context, seen.accountId);
+      if (records &&
+          seen.type == TransactionType.income &&
+          navigator != null &&
+          navigator.mounted) {
+        await afterIncome(
+          navigator.context,
+          paydays,
+          id: _id,
+          accountId: seen.accountId,
+          categoryId: seen.categoryId,
+          day: seen.nextDue,
+          amount: amount,
+        );
       }
     } on ApiException catch (error) {
       if (!mounted) return;
@@ -100,6 +108,7 @@ class _OccurrenceSheetState extends ConsumerState<_OccurrenceSheet> {
       () => ref.read(occurrencesProvider).confirm(widget.seen, _id, amount),
       '${formatRupiah(amount)} tercatat.',
       records: true,
+      amount: amount,
     );
   }
 

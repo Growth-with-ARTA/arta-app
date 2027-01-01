@@ -1,8 +1,10 @@
 import 'package:arta/app/router.dart';
+import 'package:arta/core/format.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import 'fakes.dart';
 
@@ -23,11 +25,50 @@ final _second = allocationReply(
   ],
 );
 
-FakeApi _api(Reply allocation) => FakeApi({
+final _now = DateTime.now();
+final _month = monthOf(DateTime(_now.year, _now.month));
+final _nextMonth = monthOf(DateTime(_now.year, _now.month + 1));
+
+/// This month, with a bill of the paylater and living costs typed in.
+Reply _january({
+  (int, int) now = (1200000, 1200000),
+  bool arrived = true,
+  int paid = 0,
+  (String, String)? period,
+  List<(String, String, String, String?, int, int)> rows = const [
+    ('savings', 'debt', 'smallest_debt', 'p', 1200000, 1200000),
+  ],
+}) => allocationReply(
+  period:
+      period ??
+      (
+        apiDate(DateTime(_now.year, _now.month)),
+        apiDate(DateTime(_now.year, _now.month + 1, 0)),
+      ),
+  income: (4000000, arrived ? 'recorded' : 'average', 4000000, 4000000),
+  arrived: arrived,
+  needs: (1680000, 42, 'recurring', 0, 180000),
+  needsMore: {'source': 'living_cost', 'living_cost': 1500000, 'periods': 0},
+  wants: (1120000, 28, 'installments'),
+  savings: (1200000, 30),
+  now: now,
+  billsPaid: rows.length == 1 && rows.single.$2 == 'debt' ? {'p': paid} : {},
+  rows: rows,
+);
+
+FakeApi _api(
+  Reply allocation, {
+  List<Map<String, Object?>> transactions = const [],
+}) => FakeApi({
   'refresh': [session(1)],
   'sync': [
     page(
-      accounts: [walletJson('a', 'BCA'), debtJson('m', 'Cicilan Motor')],
+      transactions: transactions,
+      accounts: [
+        walletJson('a', 'BCA'),
+        debtJson('m', 'Cicilan Motor'),
+        debtJson('p', 'Paylater', type: 'paylater', balance: -1200000),
+      ],
       goals: [goalJson('l', 'Laptop'), goalJson('h', 'Liburan', priority: 3)],
     ),
   ],
@@ -58,7 +99,10 @@ GoRouter _router(WidgetTester tester) =>
     ProviderScope.containerOf(tester.element(find.byType(Scaffold).first))
         .read(routerProvider);
 
-void main() {
+Future<void> main() async {
+  // The names of the months are in the list of cases.
+  await initializeDateFormatting('id_ID');
+
   testWidgets('opens from Wawasan and says why for each amount', (
     tester,
   ) async {
@@ -67,17 +111,18 @@ void main() {
     await tester.pumpAndSettle();
 
     for (final line in [
+      'Rencana Desember',
       'Rp9.100.000',
-      'Rp4.346.000 · 48%',
-      'Rp2.730.000 · 30%',
-      'Rp2.024.000 · 22%',
-      'Rata-rata 3 periode terakhir, karena lebih besar dari yang tercatat '
-          'sejauh ini, Rp8.500.000.',
-      'Rata-rata 3 periode terakhir.',
-      'Paling banyak 30% dari pemasukan.',
-      'Yang tersisa setelah kebutuhan dan keinginan.',
-      'Tercatat sejauh ini Rp710.000.',
-      'Tercatat sejauh ini −Rp50.000.',
+      'Rp4.346.000',
+      '48%',
+      'Rp2.730.000',
+      '30%',
+      'Rp2.024.000',
+      '22%',
+      'Rata-rata periode lalu, karena lebih besar dari yang tercatat',
+      'Sudah tercatat Rp4.396.000',
+      'Sudah terpakai Rp710.000',
+      'Sudah tercatat −Rp50.000',
       'Cicilan rutin per periode.',
       'Dilunasi mulai dari sisa terkecil. Butuh Rp500.000 di luar cicilan '
           'rutin.',
@@ -93,6 +138,18 @@ void main() {
     expect(find.text('Cicilan Motor'), findsNWidgets(2));
     expect(find.textContaining('Data belum lengkap'), findsNothing);
     expect(find.textContaining('bukan nasihat keuangan'), findsOneWidget);
+    // This server does not say what can be moved today.
+    expect(find.text('Bisa dipindahkan sekarang'), findsNothing);
+
+    await tester.tap(find.text('Dari mana angka ini'));
+    await tester.pumpAndSettle();
+    for (final line in [
+      'Rp8.500.000',
+      'Kebutuhan adalah rata-rata 3 periode lalu.',
+      'Keinginan paling banyak 30% dari pemasukan.',
+    ]) {
+      expect(find.text(line), findsOneWidget, reason: line);
+    }
 
     await tester.tap(find.text('Tangga 2 menentukan urutannya'));
     await tester.pumpAndSettle();
@@ -107,7 +164,7 @@ void main() {
           periods: 1,
           step: 4,
           income: (10000000, 'recorded', 10000000, 9000000),
-          needs: (6000000, 60, 'recurring', 5000000, 6000000),
+          needs: (6000000, 60, 'average', 6000000, 5000000),
           wants: (2000000, 20, 'savings'),
           savings: (2000000, 20),
           rows: [
@@ -118,11 +175,12 @@ void main() {
         ),
       ),
     );
+    await tester.tap(find.text('Dari mana angka ini'));
+    await tester.pumpAndSettle();
     for (final line in [
-      'Yang sudah tercatat di periode ini. Rata-rata periode lalu Rp9.000.000.',
-      'Dari transaksi berulang, karena lebih besar dari rata-rata periode '
-          'lalu, Rp5.000.000.',
-      'Yang tersisa setelah kebutuhan dan 20% untuk tabungan.',
+      'Yang sudah tercatat',
+      'Keinginan adalah sisa setelah kebutuhan dan 20% untuk tabungan, paling '
+          'banyak 30% dari pemasukan.',
       '20% dari pemasukan, yaitu Rp2.000.000.',
       'Investasi tambahan',
       'Data belum lengkap, baru 1 dari 3 periode.',
@@ -151,7 +209,10 @@ void main() {
       find.textContaining('Kebutuhan melebihi pendapatan Rp200.000'),
       findsOneWidget,
     );
-    expect(find.text('Cicilan belum tertutup Rp50.000.'), findsOneWidget);
+    expect(
+      find.text('Cicilan dan tagihan belum tertutup Rp50.000.'),
+      findsOneWidget,
+    );
     expect(
       find.text('Cicilan rutin Rp50.000, belum tertutup seluruhnya.'),
       findsOneWidget,
@@ -159,18 +220,183 @@ void main() {
     expect(find.textContaining('agal'), findsNothing);
   });
 
-  for (final (periods, says) in [
-    (0, 'satu periode yang sudah berakhir'),
-    (2, 'belum ada pemasukan yang tercatat'),
+  testWidgets('has no plan without any income', (tester) async {
+    await _open(tester, _api(allocationReply(periods: 2)));
+    expect(
+      find.textContaining('belum ada pemasukan yang tercatat'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Catat pemasukan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nominal'), findsWidgets);
+  });
+
+  testWidgets('asks what living costs, and shows the plan right there', (
+    tester,
+  ) async {
+    final api = _api(
+      allocationReply(periods: 0),
+      transactions: [transactionJson('i', type: 'income', category: null)],
+    );
+    api.replies['me'] = [
+      offline,
+      (200, {...profile(), 'living_cost': 1500000}),
+    ];
+    await _open(tester, api);
+    expect(find.text('Berapa biaya hidup Anda sebulan?'), findsOneWidget);
+    final save = find.text('Simpan dan lihat rencana');
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(find.text('Isi perkiraannya.'), findsOneWidget);
+    expect(api.to('me'), isEmpty);
+
+    await tester.enterText(find.byType(TextFormField), '1500000');
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Isian Anda tetap ada di sini.'),
+      findsOneWidget,
+    );
+    expect(find.text('1.500.000'), findsOneWidget);
+
+    api.replies['allocation'] = [_january()];
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(api.to('me').last.data, {'living_cost': 1500000});
+    expect(find.text('Bisa dipindahkan sekarang'), findsOneWidget);
+    expect(save, findsNothing);
+  });
+
+  testWidgets('says that the plan is on its way, not that income is missing', (
+    tester,
+  ) async {
+    final api = _api(
+      allocationReply(periods: 0),
+      transactions: [transactionJson('i', type: 'income', category: null)],
+    );
+    api.replies['me'] = [
+      (200, {...profile(), 'living_cost': 1500000}),
+    ];
+    await _open(tester, api);
+    await tester.enterText(find.byType(TextFormField), '1500000');
+    // Saved, and then the connection is gone.
+    api.replies['sync'] = [offline];
+    await tester.tap(find.text('Simpan dan lihat rencana'));
+    await tester.pumpAndSettle();
+    expect(find.text('Catat pemasukan'), findsNothing);
+    expect(find.text('Coba lagi'), findsOneWidget);
+  });
+
+  testWidgets('puts the bill of the period first', (tester) async {
+    await _open(tester, _api(_january()));
+    for (final line in [
+      'Bisa dipindahkan sekarang',
+      'Lunasi Paylater dulu. Uang harian Anda cukup, setelah disisihkan untuk '
+          'kebutuhan bulan ini.',
+      'Gaji sudah masuk',
+      'Tagihan bulan ini selalu didahulukan',
+      'Tagihan sejak awal $_month. Belanja baru masuk tagihan berikutnya.',
+    ]) {
+      expect(find.text(line), findsOneWidget, reason: line);
+    }
+    await tester.tap(find.text('Dari mana angka ini'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Kebutuhan adalah jumlah keduanya, Rp1.680.000.'),
+      findsOneWidget,
+    );
+    expect(find.text('Ubah biaya hidup'), findsOneWidget);
+
+    await tester.tap(find.text('Catat pembayaran Paylater'));
+    await tester.pumpAndSettle();
+    expect(find.text('1.200.000'), findsOneWidget);
+    expect(find.text('Paylater'), findsWidgets);
+  });
+
+  for (final (name, reply, says, button) in [
+    (
+      'a part when the daily money is short',
+      _january(now: (500000, 500000)),
+      'Bayar sebagian Paylater dulu. Sisanya Rp700.000, menunggu uang harian '
+          'cukup.',
+      'Catat pembayaran Paylater',
+    ),
+    (
+      'nothing when the needs still have to come',
+      _january(now: (0, 0)),
+      'Uang harian Anda terpakai untuk kebutuhan yang belum terjadi bulan ini. '
+          'Belum ada yang perlu dipindahkan.',
+      null,
+    ),
+    (
+      'done when the bill is paid',
+      _january(now: (0, 0), paid: 1200000),
+      'Paylater lunas Rp1.200.000. Tidak ada lagi yang perlu dipindahkan '
+          'sampai $_nextMonth.',
+      null,
+    ),
+    (
+      'the bill when the savings went elsewhere',
+      _january(now: (2000000, 0)),
+      'Bagian utang dan tabungan bulan ini sudah terpakai, sedangkan tagihan '
+          'Paylater masih Rp1.200.000.',
+      'Catat pembayaran Paylater',
+    ),
+    (
+      'little while the salary is not there',
+      _january(now: (640000, 640000), arrived: false),
+      'Baru sebanyak ini yang longgar. Rencana penuhnya menunggu gaji $_month.',
+      'Catat gaji',
+    ),
+    (
+      'the wallet without a bill',
+      _january(
+        rows: [('savings', 'buffer', 'first_step', null, 1200000, 6500000)],
+      ),
+      'Sisihkan ke dompet cadangan. Kurang Rp6.500.000 untuk Rp10 juta pertama '
+          'di tangga 1.',
+      'Buat dompet cadangan',
+    ),
+    (
+      'the first thing when more fits',
+      _january(
+        now: (1200000, 1200000),
+        rows: [
+          ('savings', 'debt', 'smallest_debt', 'p', 300000, 300000),
+          ('savings', 'buffer', 'first_step', null, 900000, 6500000),
+        ],
+      ),
+      'Lunasi Paylater Rp300.000 dulu. Uang harian Anda cukup, setelah '
+          'disisihkan untuk kebutuhan bulan ini. Selebihnya mengikuti '
+          'pembagian utang dan tabungan.',
+      'Catat pembayaran Paylater',
+    ),
   ]) {
-    testWidgets('has no plan yet: $says', (tester) async {
-      await _open(tester, _api(allocationReply(periods: periods)));
-      expect(find.textContaining(says), findsOneWidget);
-      await tester.tap(find.text('Catat transaksi'));
-      await tester.pumpAndSettle();
-      expect(find.text('Nominal'), findsWidgets);
+    testWidgets('suggests to move $name', (tester) async {
+      await _open(tester, _api(reply));
+      expect(find.text(says), findsOneWidget);
+      for (final label in [
+        'Catat pembayaran Paylater',
+        'Catat gaji',
+        'Buat dompet cadangan',
+      ]) {
+        expect(
+          find.text(label),
+          label == button ? findsOneWidget : findsNothing,
+          reason: label,
+        );
+      }
+      expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('says nothing about today in a period that is over', (
+    tester,
+  ) async {
+    await _open(tester, _api(_january(period: ('2026-01-01', '2026-01-31'))));
+    expect(find.text('Rencana Januari'), findsOneWidget);
+    expect(find.text('Bisa dipindahkan sekarang'), findsNothing);
+  });
 
   testWidgets('keeps the last answer without a connection', (tester) async {
     final device = MemoryDevice();
@@ -183,7 +409,7 @@ void main() {
       }),
       device: device,
     );
-    expect(find.text('Rp2.024.000 · 22%'), findsOneWidget);
+    expect(find.text('Rp2.024.000'), findsOneWidget);
   });
 
   testWidgets('a server without it does not break the sync', (tester) async {
@@ -197,8 +423,13 @@ void main() {
 
   testWidgets('fits a small phone with large text', (tester) async {
     final handle = tester.ensureSemantics();
-    for (final path in ['/wawasan', '/wawasan/rencana-alokasi']) {
-      await _open(tester, _api(_second), path: path, textScale: 2);
+    for (final (path, reply) in [
+      ('/wawasan', _second),
+      ('/wawasan/rencana-alokasi', _second),
+      ('/wawasan/rencana-alokasi', _january()),
+      ('/wawasan/rencana-alokasi', _january(arrived: false)),
+    ]) {
+      await _open(tester, _api(reply), path: path, textScale: 2);
       expect(tester.takeException(), isNull);
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));

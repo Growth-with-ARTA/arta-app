@@ -9,6 +9,7 @@ import '../../../shared/theme.dart';
 import '../../auth/ui/auth_widgets.dart';
 import '../data/profile_repository.dart';
 import '../state/me_view_model.dart';
+import 'living_cost.dart';
 
 enum _Children {
   none('Belum berencana'),
@@ -20,8 +21,8 @@ enum _Children {
   final String label;
 }
 
-/// Who depends on the user and where their income comes from, while it is being
-/// filled in.
+/// What a month costs, who depends on the user and where their income comes
+/// from, while it is being filled in.
 class SituationDraft {
   SituationDraft(Me? me)
     : _marital = me?.maritalStatus,
@@ -33,16 +34,24 @@ class SituationDraft {
       },
       _supports = me?.supportsOthers,
       _employment = me?.employment,
+      _costBefore = me?.livingCost ?? 0,
       _incomeBefore = me?.incomeNote ?? '';
 
   String? _marital;
   _Children? _children;
   bool? _supports;
   Employment? _employment;
+  final int _costBefore;
+  late final _cost = TextEditingController(
+    text: MoneyField.textOf(_costBefore),
+  );
   final String _incomeBefore;
   late final _income = TextEditingController(text: _incomeBefore);
 
-  void dispose() => _income.dispose();
+  void dispose() {
+    _cost.dispose();
+    _income.dispose();
+  }
 
   /// As the API takes it: what is not answered stays away, and an empty
   /// employment clears.
@@ -54,7 +63,9 @@ class SituationDraft {
     },
     'supports_others': ?_supports,
     'employment': _employment?.name ?? '',
-    // An older API does not know it.
+    // An older API does not know these two.
+    if (MoneyField.amountOf(_cost) != _costBefore)
+      'living_cost': MoneyField.amountOf(_cost),
     if (_income.text.trim() != _incomeBefore)
       'income_note': _income.text.trim(),
   };
@@ -78,6 +89,7 @@ class _SituationFieldsState extends State<SituationFields> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 18,
       children: [
+        LivingCostField(draft._cost),
         Choices(
           label: 'Status',
           options: const [
@@ -170,8 +182,9 @@ class _SituationSheetState extends ConsumerState<SituationSheet> {
           child: Text('Keluarga dan pekerjaan', style: text.displaySmall),
         ),
         Text(
-          'ARTA memakainya untuk menyarankan besar dana darurat. Semuanya '
-          'boleh dikosongkan. Yang dibaca AI hanya isian Penghasilan ke depan.',
+          'ARTA memakainya untuk menyarankan dana darurat dan rencana alokasi. '
+          'Semuanya boleh dikosongkan. Yang dibaca AI hanya Biaya hidup sebulan '
+          'dan Penghasilan ke depan.',
           style: text.bodyMedium?.copyWith(color: artaColors.onSurfaceVariant),
           textAlign: prose(context),
         ),

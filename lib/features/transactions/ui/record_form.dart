@@ -6,6 +6,7 @@ import '../../../core/format.dart';
 import '../../../core/row_type.dart';
 import '../../../core/sync/row_actions.dart';
 import '../../../shared/amount_text.dart';
+import '../../../shared/display.dart';
 import '../../../shared/inputs.dart';
 import '../../../shared/motion.dart';
 import '../../../shared/surfaces.dart';
@@ -15,8 +16,11 @@ import '../../accounts/state/accounts_view_model.dart';
 import '../../accounts/ui/no_wallet.dart';
 import '../../categories/data/category.dart';
 import '../../categories/state/categories_view_model.dart';
+import '../../payday/state/late_salary.dart';
 import '../../payday/state/payday_view_model.dart';
+import '../../payday/ui/late_salary_sheet.dart';
 import '../../payday/ui/payday_sheet.dart';
+import '../../profile/state/me_view_model.dart';
 import '../data/prepared_transaction.dart';
 import '../data/recurring.dart';
 import '../data/transaction.dart';
@@ -204,6 +208,9 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
   late bool _skipBalance = _before?.skipBalance ?? false;
   _Picker? _open;
 
+  /// Whether the salary is for the next period, once the user said so.
+  bool? _forNext;
+
   /// As they were on opening, so that no category moves under a finger.
   late final _recorded =
       ref.read(transactionsProvider).value ?? const <Transaction>[];
@@ -229,6 +236,39 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
 
   List<Account> get _accounts => ref.read(accountsProvider).value ?? const [];
 
+  /// Set while there is something to ask about the income.
+  LateSalary? get _late {
+    final me = ref.read(meProvider);
+    if (me == null || widget.repeats || _type != TransactionType.income) {
+      return null;
+    }
+    return LateSalary.find(
+      me: me,
+      day: _at,
+      categoryId: _categoryId,
+      categories: ref.read(categoriesProvider).value ?? const [],
+      recorded: _recorded,
+      except: _before?.id,
+    );
+  }
+
+  bool _isForNext(LateSalary late) =>
+      _forNext ??
+      (_before == null ? late.isLikelyNext : late.isNext(_before.countsOn));
+
+  /// Stays what it was when the form does not ask, unless the day changed.
+  DateTime? get _countsOn {
+    final before = _before?.countsOn;
+    if (_late case final late?) {
+      if (!_isForNext(late)) return null;
+      return late.isNext(before) && !_dayChanged ? before : late.next;
+    }
+    return _dayChanged ? null : before;
+  }
+
+  bool get _dayChanged =>
+      _before != null && !DateUtils.isSameDay(_before.occurredAt, _at);
+
   TransactionDraft get _draft => TransactionDraft(
     type: _type,
     amount: MoneyField.amountOf(_amount),
@@ -238,6 +278,7 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
     toAccountId: _toAccountId,
     categoryId: _categoryId,
     at: _at,
+    countsOn: _countsOn,
     rhythm: widget.repeats ? _rhythm : null,
     merchant: _merchant.text,
     note: _note.text,
@@ -269,7 +310,10 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
       time.minute,
       time.second,
     );
-    setState(() => _at = at.isAfter(now) ? now : at);
+    setState(() {
+      _at = at.isAfter(now) ? now : at;
+      _forNext = null;
+    });
   }
 
   Future<void> _save() async {
@@ -279,7 +323,10 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
     final draft = _draft;
     if (!draft.isComplete(_accounts)) return;
     setState(() => _busy = true);
-    final fields = draft.fields(isNew: _before == null);
+    final fields = {
+      ...draft.fields(isNew: _before == null),
+      if (_before?.countsOn != null && draft.countsOn == null) 'counts_on': '',
+    };
     final messenger = ScaffoldMessenger.of(context);
     final actions = ref.read(rowActionsProvider);
     final paydays = ref.read(paydaysProvider);
@@ -312,6 +359,8 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
         !widget.repeats &&
         !_skipBalance &&
         _type == TransactionType.income &&
+        // The plan of this period is not for that money.
+        draft.countsOn == null &&
         await paydays.claim(categoryId: _categoryId, day: _at);
     HapticFeedback.mediumImpact();
     final navigator = mounted ? Navigator.of(context) : null;
@@ -360,6 +409,8 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
       for (final a in of) (a.id, a.name, a.icon),
     ];
     final names = ref.watch(namesProvider);
+    ref.watch(meProvider);
+    final late = _late;
     final draft = _draft;
     final walletError = draft.walletError ?? draft.dateError(_accounts);
 
@@ -513,6 +564,18 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
                 if (walletError case final error? when _tried) ErrorLine(error),
               ],
             ),
+            if (late != null) ...[
+              LateSalaryChoices(
+                late,
+                next: _isForNext(late),
+                onSelect: (next) => setState(() => _forNext = next),
+              ),
+              IconLine(
+                Icons.info_outline_rounded,
+                'Saldo tetap bertambah pada ${formatDayMonth(_at)}. Yang pindah '
+                'hanya hitungan per periode.',
+              ),
+            ],
             // What a goal gets has to come out of a wallet.
             if (!widget.repeats &&
                 widget.goal == null &&

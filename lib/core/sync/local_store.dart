@@ -171,9 +171,14 @@ class LocalStore {
     LocalRow row,
     Map<String, Object?> fields,
   ) => _db.transaction(() async {
+    bool differs(String key) =>
+        fields.containsKey(key) && row.data[key] != fields[key];
     final changed = {
       for (final MapEntry(:key, :value) in fields.entries)
-        if (row.data[key] != value) key: value,
+        if (differs(key) ||
+            // The server forgets this one when the moment changes without it.
+            key == 'counts_on' && value != null && differs('occurred_at'))
+          key: value,
     };
     final entries = await _entriesOf(type, row.id);
     final now = await _serverRow(type, row.id);

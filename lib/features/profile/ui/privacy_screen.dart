@@ -20,7 +20,7 @@ const _sections = [
   (
     'Dipakai untuk apa',
     'Hanya untuk menjalankan ARTA, yaitu menghitung saldo dan ringkasan Anda, '
-        'menyarankan besar dana darurat, menyapa Anda, menampilkan umur Anda, '
+        'menyarankan dana darurat dan pembagian uang, menyapa Anda, menampilkan umur Anda, '
         'menyamakan data di perangkat Anda, dan mengirim email tentang akun. '
         'Tidak ada iklan atau pelacak di aplikasi, dan data Anda tidak dijual.',
   ),
@@ -29,7 +29,7 @@ const _sections = [
     'Tanpa persetujuan Anda, tidak ada data yang dikirim ke layanan AI. Bila '
         'Anda setuju, ARTA mengirim pertanyaan dan percakapan Anda, nama dompet '
         'dan kategori, angka yang dihitungnya, tujuan Anda beserta isian "Untuk apa" dan '
-        '"Yang dipakai sekarang", isian "Penghasilan ke depan", serta catatan transaksi, nama merchant, dan ringkasan '
+        '"Yang dipakai sekarang", isian "Biaya hidup sebulan" dan "Penghasilan ke depan", serta catatan transaksi, nama merchant, dan ringkasan '
         'periode. Isi Jeda beli tidak dikirim. Catatan dan ringkasan itu juga dikirim tanpa menunggu Anda '
         'bertanya, untuk dibuatkan indeks pencarian yang disimpan di server '
         'ARTA dan dihapus bila persetujuan dicabut. Setelah satu '

@@ -22,6 +22,7 @@ import '../../overview/data/overview.dart';
 import '../../plan/data/goal.dart';
 import '../../plan/state/goals_view_model.dart';
 import '../../plan/ui/emergency_form.dart';
+import '../../profile/ui/living_cost.dart';
 import '../../transactions/ui/record_form.dart';
 import '../state/ladder_view_model.dart';
 
@@ -172,6 +173,10 @@ class _Current extends ConsumerWidget {
           when !wallets.contains(AccountRole.buffer) &&
               !wallets.contains(AccountRole.emergency) =>
         make('Buat dompet cadangan', AccountRole.buffer),
+      StepKind.emergency when unknown && !ladder.emergency.isIncome => (
+        'Isi biaya hidup',
+        () => unawaited(showLivingCost(context)),
+      ),
       StepKind.emergency || StepKind.investing when unknown => record,
       StepKind.emergency when !wallets.contains(AccountRole.emergency) => make(
         'Buat dompet dana darurat',
@@ -271,9 +276,6 @@ String? _figures(LadderStep step) => switch (step.progress) {
     '${formatRupiah(value)} dari ${formatRupiah(target)}',
 };
 
-String _basis(EmergencyFigures fund) =>
-    fund.isIncome ? 'pendapatan' : 'kebutuhan';
-
 String _criterion(StepKind kind, EmergencyFigures fund) => switch (kind) {
   StepKind.liquid =>
     'Syaratnya saldo dompet Cadangan dan Dana darurat minimal Rp10 juta. Dompet '
@@ -282,8 +284,8 @@ String _criterion(StepKind kind, EmergencyFigures fund) => switch (kind) {
     'Syaratnya semua utang selain KPR lunas. Kartu atau paylater yang selalu lunas '
         'tiap tagihan tidak dihitung.',
   StepKind.emergency =>
-    'Syaratnya dana darurat minimal ${fund.multiplier} kali rata-rata '
-        '${_basis(fund)} per periode, setelah Rp10 juta untuk tangga 1.',
+    'Syaratnya dana darurat minimal ${fund.multiplier} kali ${fund.basis} '
+        'per periode, setelah Rp10 juta untuk tangga 1.',
   StepKind.investing =>
     'Syaratnya uang yang dipindahkan ke dompet Investasi selama 3 periode '
         'terakhir yang sudah berakhir, minimal 20% dari pendapatannya.',
@@ -299,9 +301,12 @@ String _criterion(StepKind kind, EmergencyFigures fund) => switch (kind) {
 String? _missing(LadderStep step, EmergencyFigures fund) =>
     switch ((step.kind, step.state)) {
       (StepKind.emergency, LadderState.unknown) =>
-        'Butuh satu periode yang sudah berakhir, dengan ${_basis(fund)} yang '
-            'tercatat.',
-      (StepKind.emergency, _) when fund.periods < 3 && step.progress != null =>
+        fund.isIncome
+            ? 'Butuh satu periode yang sudah berakhir, dengan pendapatan yang '
+                  'tercatat.'
+            : 'Butuh biaya hidup sebulan, atau satu periode yang sudah '
+                  'berakhir dengan kebutuhan yang tercatat.',
+      (StepKind.emergency, _) when fund.isPartial && step.progress != null =>
         'Data belum lengkap, baru ${fund.periods} dari 3 periode.',
       (StepKind.investing, LadderState.unknown) =>
         'Butuh 3 periode yang sudah berakhir, dengan pemasukan yang tercatat.',

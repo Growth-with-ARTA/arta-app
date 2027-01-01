@@ -1,5 +1,6 @@
 import 'package:arta/app/router.dart';
 import 'package:arta/features/profile/data/profile_repository.dart';
+import 'package:arta/features/profile/ui/living_cost.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -91,6 +92,12 @@ void main() {
     expect(find.text('Belum ada catatan'), findsOneWidget);
     expect(find.text('Belum bisa dihitung'), findsOneWidget);
     expect(find.text('Cocokkan saldo dulu'), findsOneWidget);
+    expect(find.textContaining('Isi biaya hidup sebulan dulu'), findsOneWidget);
+    await tester.tap(find.text('Isi biaya hidup'));
+    await tester.pumpAndSettle();
+    expect(find.text('Berapa biaya hidup Anda sebulan?'), findsOneWidget);
+    Navigator.of(tester.element(find.byType(LivingCostForm))).pop();
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Buka Rencana'));
     await tester.pumpAndSettle();
     expect(find.text('Rencana'), findsOneWidget);

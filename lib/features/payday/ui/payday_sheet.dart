@@ -54,6 +54,12 @@ class _PaydaySheetState extends ConsumerState<_PaydaySheet> {
     });
   }
 
+  /// Not once the user picks another wallet for it.
+  bool _isBill(Payday payday) =>
+      payday.isBill &&
+      payday.to != null &&
+      (_to == null || _to == payday.to!.id);
+
   @override
   void dispose() {
     _amount.dispose();
@@ -96,7 +102,9 @@ class _PaydaySheetState extends ConsumerState<_PaydaySheet> {
     if (mounted) Navigator.of(context).pop();
     showMessage(
       messenger,
-      '${formatRupiah(amount)} sudah disisihkan.',
+      _isBill(payday)
+          ? 'Pembayaran ${formatRupiah(amount)} tercatat.'
+          : '${formatRupiah(amount)} sudah disisihkan.',
       onUndo: () =>
           actions.changeLatest(RowType.transaction, id, {'deleted': true}),
     );
@@ -113,6 +121,7 @@ class _PaydaySheetState extends ConsumerState<_PaydaySheet> {
     ];
     final from = accounts.where((a) => a.id == widget.from).firstOrNull;
     final isNew = _to == null && payday.to == null;
+    final bill = _isBill(payday);
     return AnimatedSize(
       duration: motion(context, 260),
       curve: Curves.easeOutCubic,
@@ -123,11 +132,20 @@ class _PaydaySheetState extends ConsumerState<_PaydaySheet> {
         children: [
           Semantics(
             header: true,
-            child: Text('Sisihkan dulu?', style: text.headlineSmall),
+            child: Text(
+              bill ? 'Bayar ${payday.to!.name} dulu?' : 'Sisihkan dulu?',
+              style: text.headlineSmall,
+            ),
           ),
           AmountText(
             [
-              if (payday.fromPlan)
+              if (bill && payday.amount > 0)
+                'Gaji sudah tercatat. Tagihan ini didahulukan sebelum menabung, '
+                    '${payday.rest > 0 ? 'dan sisanya ${formatRupiah(payday.rest)} menunggu uang harian cukup.' : 'dan uang harian Anda cukup.'}'
+              else if (payday.movable && payday.fromPlan && payday.amount > 0)
+                'Gaji sudah tercatat. Nominal ini yang pertama di rencana '
+                    'alokasi, dan uang harian Anda cukup.'
+              else if (payday.fromPlan && payday.amount > 0)
                 'Gaji sudah tercatat. Nominal ini saran rencana alokasi untuk '
                     'satu periode.'
               else if (payday.amount > 0)
@@ -179,21 +197,31 @@ class _PaydaySheetState extends ConsumerState<_PaydaySheet> {
             ),
           ),
           if (_error case final error?) ErrorLine(error),
-          const IconLine(
+          IconLine(
             Icons.account_balance_rounded,
-            'ARTA hanya mencatat. Pindahkan uangnya lewat aplikasi bank Anda.',
+            bill
+                ? 'ARTA hanya mencatat. Bayarnya tetap di aplikasi paylater atau '
+                      'bank Anda.'
+                : 'ARTA hanya mencatat. Pindahkan uangnya lewat aplikasi bank '
+                      'Anda.',
           ),
           Pressable(
             child: FilledButton(
               onPressed: _busy ? null : () => _save(payday),
-              child: Text(isNew ? 'Buat dompet dan sisihkan' : 'Sisihkan'),
+              child: Text(
+                isNew
+                    ? 'Buat dompet dan sisihkan'
+                    : bill
+                    ? 'Catat pembayaran'
+                    : 'Sisihkan',
+              ),
             ),
           ),
           Pressable(
             child: FilledButton(
               style: quietButton,
               onPressed: _busy ? null : () => Navigator.of(context).pop(),
-              child: const Text('Lewati'),
+              child: Text(bill ? 'Nanti saja' : 'Lewati'),
             ),
           ),
         ],

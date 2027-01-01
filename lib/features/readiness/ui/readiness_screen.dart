@@ -14,6 +14,7 @@ import '../../accounts/ui/account_form.dart';
 import '../../plan/ui/emergency_form.dart';
 import '../../plan/ui/goal_form.dart';
 import '../../profile/state/me_view_model.dart';
+import '../../profile/ui/living_cost.dart';
 import '../../profile/ui/profile_sheet.dart';
 import '../../profile/ui/situation_fields.dart';
 import '../../transactions/data/transaction.dart';
@@ -47,6 +48,7 @@ class ReadinessScreen extends ConsumerWidget {
   static IconData _icon(Readiness item) => switch (item) {
     Readiness.wallet => Icons.account_balance_wallet_rounded,
     Readiness.income => Icons.payments_rounded,
+    Readiness.living => Icons.shopping_basket_rounded,
     Readiness.family => Icons.family_restroom_rounded,
     Readiness.dependants => Icons.diversity_1_rounded,
     Readiness.employment => Icons.work_rounded,
@@ -67,6 +69,8 @@ class ReadinessScreen extends ConsumerWidget {
           edit: ref.read(salaryProvider),
           type: TransactionType.income,
         );
+      case Readiness.living:
+        showLivingCost(context);
       case Readiness.family || Readiness.dependants || Readiness.employment:
         showArtaSheet<void>(context, (_) => SituationSheet(me));
       case Readiness.emergency:

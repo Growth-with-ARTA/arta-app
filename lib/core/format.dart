@@ -113,6 +113,10 @@ String formatAxis(num value, num step) {
 String formatDayMonth(DateTime date) =>
     DateFormat('d MMM', 'id_ID').format(date);
 
+/// "Januari" for a period that is that month, or else null.
+String? monthOf(DateTime start) =>
+    start.day == 1 ? DateFormat('MMMM', 'id_ID').format(start) : null;
+
 /// "Des 2026"
 String formatMonthYear(DateTime date) =>
     DateFormat('MMM yyyy', 'id_ID').format(date);

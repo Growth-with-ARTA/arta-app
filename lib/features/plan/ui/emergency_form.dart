@@ -88,8 +88,9 @@ class _EmergencyFormState extends ConsumerState<_EmergencyForm> with SavesRows {
           ),
         ),
         Text(
-          'Besarnya bergantung pada siapa yang Anda tanggung dan pekerjaan '
-          'Anda. Lima isian pertama boleh dikosongkan.',
+          'Besarnya bergantung pada biaya hidup, siapa yang Anda tanggung, '
+          'dan pekerjaan Anda. Enam isian pertama boleh dikosongkan. Yang '
+          'dibaca AI hanya Biaya hidup sebulan dan Penghasilan ke depan.',
           style: text.bodyMedium?.copyWith(color: artaColors.onSurfaceVariant),
           textAlign: prose(context),
         ),

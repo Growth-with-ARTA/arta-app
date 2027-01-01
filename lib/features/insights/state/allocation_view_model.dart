@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -20,6 +21,7 @@ class Allocation {
     : start = DateTime.parse(json['period']['start'] as String),
       end = DateTime.parse(json['period']['end'] as String),
       periods = json['periods'] as int,
+      incomeSoFar = json['summary']['income'] as int,
       needsSoFar = overviewPart(json, 'needs').amount,
       wantsSoFar = overviewPart(json, 'wants').amount,
       savingsSoFar = overviewPart(json, 'savings').amount,
@@ -35,17 +37,16 @@ class Allocation {
   final int periods;
 
   /// What was recorded in this period; the plan is for the whole of it.
+  final int incomeSoFar;
   final int needsSoFar;
   final int wantsSoFar;
   final int savingsSoFar;
 
-  /// Null before a period ended, or without any income.
+  /// Null without any income, or while the needs are not known.
   final AllocationPlan? plan;
 }
 
 enum IncomeBasis { recorded, average }
-
-enum NeedsBasis { average, recurring }
 
 /// What kept the wants from being more.
 enum WantsBasis { share, savings, installments }
@@ -58,9 +59,12 @@ class AllocationPlan {
         basis: IncomeBasis.values.byName(json['income']['basis'] as String),
         recorded: json['income']['recorded'] as int,
         average: json['income']['average'] as int,
+        arrived: json['income']['salary_arrived'] as bool?,
       ),
       needs = _part(json['needs']),
-      needsBasis = NeedsBasis.values.byName(json['needs']['basis'] as String),
+      needsSource = needsSourceOf(json['needs']),
+      needsPeriods = json['needs']['periods'] as int?,
+      livingCost = json['needs']['living_cost'] as int?,
       averageNeeds = json['needs']['average'] as int,
       recurringNeeds = json['needs']['recurring'] as int,
       wants = _part(json['wants']),
@@ -68,14 +72,34 @@ class AllocationPlan {
       savings = _part(json['savings']),
       needsShort = json['needs_short'] as int,
       installmentsShort = json['installments_short'] as int,
+      movable = switch (json['now']) {
+        final Map<String, dynamic> now => (
+          available: now['available'] as int,
+          suggested: now['suggested'] as int,
+        ),
+        _ => null,
+      },
       fromSavings = _lines(json, 'savings'),
       fromWants = _lines(json, 'wants');
 
   /// Decides the order in which the savings are divided.
   final StepKind step;
-  final ({int amount, IncomeBasis basis, int recorded, int average}) income;
+
+  /// Whether the salary of this period arrived; null from an older server.
+  final ({
+    int amount,
+    IncomeBasis basis,
+    int recorded,
+    int average,
+    bool? arrived,
+  })
+  income;
   final OverviewPart needs;
-  final NeedsBasis needsBasis;
+  final NeedsSource needsSource;
+
+  /// How many fully recorded periods [averageNeeds] is of.
+  final int? needsPeriods;
+  final int? livingCost;
   final int averageNeeds;
   final int recurringNeeds;
   final OverviewPart wants;
@@ -87,6 +111,30 @@ class AllocationPlan {
 
   /// What the savings cannot pay of the installments.
   final int installmentsShort;
+
+  /// What the daily money allows today, and how much of that to put aside. Null
+  /// from an older server.
+  final ({int available, int suggested})? movable;
+
+  /// The income is a guess until the salary comes.
+  bool get waitsForSalary =>
+      income.arrived == false && income.basis == IncomeBasis.average;
+
+  /// Nothing is left to put aside in this period.
+  bool get isDone =>
+      savings.amount > 0 &&
+      movable?.suggested == 0 &&
+      !fromSavings.any((l) => l.bill && l.left > 0) &&
+      (movable!.available > 0 ||
+          fromSavings.isNotEmpty && fromSavings.every((l) => l.left == 0));
+
+  /// How many closed periods the averages in this plan are of, or 3 when it
+  /// uses none.
+  int periodsBehind(Allocation all) => [
+    3,
+    if (income.basis == IncomeBasis.average) all.periods,
+    if (needsSource == NeedsSource.average) needsPeriods ?? all.periods,
+  ].reduce(min);
 
   /// Each adds up to its part.
   final List<AllocationLine> fromSavings;
@@ -115,6 +163,8 @@ class AllocationPlan {
               goalId: row['goal_id'] as String?,
               amount: row['amount'] as int,
               needed: row['needed'] as int,
+              bill: row['bill'] as bool? ?? false,
+              paid: row['paid'] as int? ?? 0,
             ),
       ];
 }
@@ -141,4 +191,13 @@ typedef AllocationLine = ({
 
   /// What the reason asks for; more than the amount when the money ran out.
   int needed,
+
+  /// A debt that is due in this period, and what was paid of it already. The
+  /// amount stays the same.
+  bool bill,
+  int paid,
 });
+
+extension AllocationLeft on AllocationLine {
+  int get left => bill ? max(0, amount - paid) : amount;
+}

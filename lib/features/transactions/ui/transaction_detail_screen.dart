@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/format.dart';
 import '../../../core/row_type.dart';
 import '../../../core/sync/local_row.dart';
 import '../../../core/sync/row_actions.dart';
@@ -13,6 +14,11 @@ import '../../../shared/page.dart';
 import '../../../shared/surfaces.dart';
 import '../../../shared/sync_widgets.dart';
 import '../../../shared/theme.dart';
+import '../../categories/data/category.dart';
+import '../../categories/state/categories_view_model.dart';
+import '../../payday/state/late_salary.dart';
+import '../../payday/ui/late_salary_sheet.dart';
+import '../../profile/state/me_view_model.dart';
 import '../data/transaction.dart';
 import '../state/transactions_view_model.dart';
 import 'record_form.dart';
@@ -50,6 +56,21 @@ class TransactionDetailScreen extends ConsumerWidget {
         (ref.watch(transactionsProvider).value ?? const <Transaction>[])
             .where((t) => t.id == id)
             .firstOrNull;
+    final me = ref.watch(meProvider);
+    final late = switch (transaction) {
+      final t? when t.type == TransactionType.income && me != null =>
+        t.countsOn != null
+            ? LateSalary.of(t, me)
+            : LateSalary.find(
+                me: me,
+                day: t.occurredAt,
+                categoryId: t.categoryId,
+                categories:
+                    ref.watch(categoriesProvider).value ?? const <Category>[],
+                recorded: const [],
+              ),
+      _ => null,
+    };
     return ArtaPage(
       title: transaction == null ? 'Transaksi' : names.title(transaction),
       backTo: hasTwoPanes(context) ? null : '/transaksi',
@@ -110,12 +131,15 @@ class TransactionDetailScreen extends ConsumerWidget {
                     // The amount is in the card above.
                     for (final (label, value)
                         in names.facts(transaction).skip(1))
-                      FactRow(label, value),
+                      // The row below says it with the period.
+                      if (late == null || label != Names.countsLabel)
+                        FactRow(label, value),
                   ],
                 ),
               ),
             ],
           ),
+          if (late != null) _CountsFor(transaction, late),
           PanelColumns(
             children: [
               if (transaction.type == TransactionType.adjustment)
@@ -150,6 +174,45 @@ class TransactionDetailScreen extends ConsumerWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// The period that an income counts in, which can be the one after it arrived.
+class _CountsFor extends StatelessWidget {
+  const _CountsFor(this.income, this.late);
+
+  final Transaction income;
+  final LateSalary late;
+
+  @override
+  Widget build(BuildContext context) {
+    final next = late.isNext(income.countsOn);
+    final start = next ? late.next : late.start;
+    return Panel(
+      padding: EdgeInsets.zero,
+      child: PanelRow(
+        leading: IconTile(
+          next ? Icons.event_available_rounded : Icons.event_rounded,
+        ),
+        title: switch (monthOf(start)) {
+          final month? => 'Dihitung untuk $month',
+          null => 'Dihitung mulai ${formatDayMonth(start)}',
+        },
+        subtitle: next
+            ? 'Masuk ${formatDate(income.occurredAt)}'
+            : 'Sesuai tanggal masuknya',
+        opensPage: !income.row.hasProblem,
+        onTap: income.row.hasProblem
+            ? null
+            : () => showLateSalary(
+                context,
+                late,
+                id: income.id,
+                amount: income.amount,
+                next: next,
+              ),
+      ),
     );
   }
 }

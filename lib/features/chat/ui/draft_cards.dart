@@ -15,7 +15,7 @@ import '../../../shared/surfaces.dart';
 import '../../accounts/state/accounts_view_model.dart';
 import '../../categories/state/categories_view_model.dart';
 import '../../payday/state/payday_view_model.dart';
-import '../../payday/ui/payday_sheet.dart';
+import '../../payday/ui/late_salary_sheet.dart';
 import '../../transactions/data/prepared_transaction.dart';
 import '../../transactions/data/transaction.dart';
 import '../../transactions/state/transaction_draft.dart';
@@ -46,7 +46,7 @@ class _DraftCardsState extends ConsumerState<DraftCards> {
     final actions = ref.read(rowActionsProvider);
     final saved = <String>[];
     final paydays = ref.read(paydaysProvider);
-    String? salaryIn;
+    final incomes = <(String, TransactionDraft)>[];
     try {
       for (final draft in drafts) {
         final fields = TransactionDraft.of(draft, DateTime.now());
@@ -57,12 +57,8 @@ class _DraftCardsState extends ConsumerState<DraftCards> {
             id: draft.id,
           ),
         );
-        if (draft.type == TransactionType.income &&
-            await paydays.claim(
-              categoryId: fields.categoryId,
-              day: fields.at,
-            )) {
-          salaryIn = fields.accountId;
+        if (draft.type == TransactionType.income) {
+          incomes.add((saved.last, fields));
         }
       }
       HapticFeedback.mediumImpact();
@@ -87,7 +83,18 @@ class _DraftCardsState extends ConsumerState<DraftCards> {
         }
       },
     );
-    if (salaryIn != null && mounted) await showPayday(context, salaryIn);
+    for (final (id, income) in incomes) {
+      if (!mounted) return;
+      await afterIncome(
+        context,
+        paydays,
+        id: id,
+        accountId: income.accountId!,
+        categoryId: income.categoryId,
+        day: income.at,
+        amount: income.net,
+      );
+    }
   }
 
   @override

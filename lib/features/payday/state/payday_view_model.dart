@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/material.dart' show DateUtils;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +16,7 @@ import '../../profile/data/profile_repository.dart';
 import '../../transactions/data/transaction.dart';
 import '../../transactions/state/transaction_draft.dart';
 import '../../transactions/state/transactions_view_model.dart';
+import 'late_salary.dart';
 
 /// What to put aside first when the salary came in.
 class Payday {
@@ -22,7 +24,8 @@ class Payday {
     required this.role,
     required this.to,
     required this.amount,
-    required this.fromPlan,
+    required this.line,
+    required this.movable,
     required this.soFar,
   });
 
@@ -35,23 +38,46 @@ class Payday {
   /// 0 when nothing is known to suggest.
   final int amount;
 
-  /// From the allocation plan, or else as much as the last time.
-  final bool fromPlan;
+  /// What the allocation plan puts first, or null when [amount] is as much as
+  /// the last time.
+  final AllocationLine? line;
+
+  /// Whether [amount] is no more than the daily money allows today. An older
+  /// server does not say.
+  final bool movable;
+
+  bool get fromPlan => line != null;
+
+  /// A debt that is due in this period.
+  bool get isBill => line?.bill ?? false;
+
+  /// What the plan asks for and cannot be moved today.
+  int get rest => (line?.left ?? amount) - amount;
 
   /// What was already saved in this period; the plan is for the whole of it.
   final int soFar;
 }
 
-/// The suggestion for a salary that arrived in the wallet with this id.
-final paydayProvider = Provider.autoDispose.family<Payday, String>((ref, from) {
+/// The allocation of today; that of a period that is over is not.
+final currentAllocationProvider = Provider.autoDispose<Allocation?>((ref) {
   final today = DateUtils.dateOnly(DateTime.now());
-  final allocation = switch (ref.watch(allocationProvider)) {
+  return switch (ref.watch(allocationProvider)) {
     final a? when !today.isBefore(a.start) && !today.isAfter(a.end) => a,
-    _ => null, // Of a period that is over.
+    _ => null,
   };
+});
+
+/// The suggestion for a salary that arrived in the wallet with this id, or for
+/// what the plan puts first now.
+final paydayProvider = Provider.autoDispose.family<Payday, String?>((
+  ref,
+  from,
+) {
+  final allocation = ref.watch(currentAllocationProvider);
+  final movable = allocation?.plan?.movable;
   final line = allocation?.plan?.fromSavings
       .where((l) => l.reason != AllocationReason.installment)
-      .where((l) => l.kind != AllocationKind.goal && l.amount > 0)
+      .where((l) => l.kind != AllocationKind.goal && l.left > 0)
       .firstOrNull;
   final role = switch (line?.kind) {
     AllocationKind.debt => AccountRole.debt,
@@ -66,12 +92,15 @@ final paydayProvider = Provider.autoDispose.family<Payday, String>((ref, from) {
             line?.accountId == null ? a.role == role : a.id == line!.accountId,
       )
       .firstOrNull;
+  final int amount = line?.left ?? ref.watch(lastSavedProvider(to?.id));
   return Payday(
     role: role,
     to: to,
-    amount: line?.amount ?? ref.watch(lastSavedProvider(to?.id)),
-    fromPlan: line != null,
-    soFar: allocation?.savingsSoFar ?? 0,
+    amount: movable == null ? amount : min(amount, movable.suggested),
+    line: line,
+    movable: movable != null,
+    // That is taken off already.
+    soFar: movable == null ? allocation?.savingsSoFar ?? 0 : 0,
   );
 });
 
@@ -104,11 +133,8 @@ class Paydays {
       final store = await _ref.read(localStoreProvider.future);
       final json = await store?.readFact(FactName.me);
       if (store == null || json == null) return false;
-      // shortcut: goes by the name; one without any of these words is not
-      // recognised until the API marks the category.
-      final isSalary = (await store.read(RowType.category)).any(
-        (row) => row.id == categoryId && _salary.hasMatch(Category(row).name),
-      );
+      final isSalary = (await store.read(RowType.category))
+          .any((row) => row.id == categoryId && Category(row).salary);
       if (!isSalary) return false;
       final me = Me.fromJson(jsonDecode(json) as Map<String, dynamic>);
       // Without a connection the device may not know the new period yet.
@@ -123,6 +149,35 @@ class Paydays {
       return true;
     } catch (_) {
       return false; // The salary itself is saved.
+    }
+  }
+
+  /// What to ask about the income with this [id], which was recorded without
+  /// the form. Null when it is no salary, or not late in its period.
+  Future<LateSalary?> late({
+    required String id,
+    required String? categoryId,
+    required DateTime day,
+  }) async {
+    try {
+      final store = await _ref.read(localStoreProvider.future);
+      final json = await store?.readFact(FactName.me);
+      if (store == null || json == null) return null;
+      return LateSalary.find(
+        me: Me.fromJson(jsonDecode(json) as Map<String, dynamic>),
+        day: day,
+        categoryId: categoryId,
+        categories: [
+          for (final row in await store.read(RowType.category)) Category(row),
+        ],
+        recorded: [
+          for (final row in await store.read(RowType.transaction))
+            Transaction(row),
+        ],
+        except: id,
+      );
+    } catch (_) {
+      return null; // The salary itself is saved.
     }
   }
 
@@ -157,8 +212,3 @@ class Paydays {
     ).fields(isNew: true),
   );
 }
-
-final _salary = RegExp(
-  r'\b(?:gaji|gajian|upah|salary|payroll|payday|honor|honorarium)\b',
-  caseSensitive: false,
-);

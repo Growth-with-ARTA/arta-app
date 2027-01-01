@@ -41,6 +41,10 @@ class Transaction {
       occurredAt = DateTime.parse(
         (row.data['occurred_at'] ?? row.data['next_due']) as String,
       ).toLocal(),
+      countsOn = switch (row.data['counts_on']) {
+        final String day when day.isNotEmpty => DateTime.parse(day),
+        _ => null,
+      },
       merchant = row.data['merchant'] as String? ?? '',
       note = row.data['note'] as String? ?? '',
       skipBalance = row.data['skip_balance'] as bool? ?? false,
@@ -58,6 +62,10 @@ class Transaction {
   final int fee;
   final String? categoryId;
   final DateTime occurredAt;
+
+  /// The day from which an income counts in its period, when that is not the
+  /// day it arrived.
+  final DateTime? countsOn;
   final String merchant;
   final String note;
 
@@ -125,6 +133,8 @@ class Names {
       ? 'Bunga atau biaya pinjaman'
       : 'Biaya admin';
 
+  static const countsLabel = 'Dihitung mulai';
+
   /// Everything there is to read, and to compare two versions.
   List<(String label, String value)> facts(Transaction t) => [
     ('Nominal', t.signedAmount),
@@ -136,6 +146,7 @@ class Names {
     ] else
       ('Dompet', account(t.accountId)),
     ('Waktu', '${formatDate(t.occurredAt)}, ${formatTime(t.occurredAt)}'),
+    if (t.countsOn case final day?) (countsLabel, formatDate(day)),
     if (t.skipBalance) ('Saldo dompet', 'Tidak diubah'),
     if (t.merchant.isNotEmpty) ('Tempat', t.merchant),
     if (t.note.isNotEmpty) ('Catatan', t.note),

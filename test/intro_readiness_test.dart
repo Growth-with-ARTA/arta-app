@@ -145,15 +145,16 @@ void main() {
             'plans_children': false,
             'supports_others': true,
             'employment': 'contract',
+            'living_cost': 1500000,
           },
         ),
       ],
     });
     await _open(tester, api, store: MemoryTokenStore('refresh-0', '1'));
     await _go(tester, '/akun');
-    expect(find.text('7 data penting belum terisi'), findsOneWidget);
+    expect(find.text('8 data penting belum terisi'), findsOneWidget);
     await _tap(tester, find.text('ARTA Maxxing'));
-    expect(find.text('1 dari 8 terisi'), findsOneWidget);
+    expect(find.text('1 dari 9 terisi'), findsOneWidget);
     expect(find.text('1 dompet'), findsOneWidget);
     expect(find.textContaining('butuh dana darurat yang'), findsOneWidget);
 
@@ -165,6 +166,7 @@ void main() {
         'plans_children': false,
         'supports_others': true,
         'employment': 'contract',
+        'living_cost': 1500000,
       }, page(accounts: accounts, cursor: '2')),
     ];
     await _tap(tester, find.text('Pekerjaan'));
@@ -172,6 +174,9 @@ void main() {
     await _tap(tester, find.text('Belum berencana'));
     await _tap(tester, find.text('Ya'));
     await _tap(tester, find.text('Karyawan kontrak'));
+    final cost = find.widgetWithText(TextFormField, 'Biaya hidup sebulan');
+    await tester.ensureVisible(cost);
+    await tester.enterText(cost, '1500000');
     final income = find.widgetWithText(
       TextFormField,
       'Penghasilan ke depan, opsional',
@@ -185,9 +190,10 @@ void main() {
       'plans_children': false,
       'supports_others': true,
       'employment': 'contract',
+      'living_cost': 1500000,
       'income_note': 'Kontrak sampai Juni',
     });
-    expect(find.text('4 dari 8 terisi'), findsOneWidget);
+    expect(find.text('5 dari 9 terisi'), findsOneWidget);
     expect(find.text('Lajang, belum berencana punya anak'), findsOneWidget);
     expect(find.text('Karyawan kontrak'), findsOneWidget);
   });
@@ -204,6 +210,7 @@ void main() {
             'employment': 'employee',
             'birth_date': '1998-02-28',
             'age': 28,
+            'living_cost': 1500000,
           },
           page(
             accounts: [
@@ -231,9 +238,10 @@ void main() {
     );
     await _go(tester, '/akun/maxxing');
     for (final line in [
-      '8 dari 8 terisi',
+      '9 dari 9 terisi',
       '1 dompet, 1 utang',
       'Rp5.000.000, berulang',
+      'Rp1.500.000',
       'Menikah, punya anak',
       'Laptop',
       '28 Feb 1998',

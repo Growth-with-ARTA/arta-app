@@ -30,13 +30,21 @@ class Category {
         final String name => Bucket.values.byName(name),
         _ => null,
       },
-      archived = row.data['archived'] as bool? ?? false;
+      archived = row.data['archived'] as bool? ?? false,
+      salary =
+          row.data['type'] == CategoryType.income.name &&
+          (row.data['salary'] as bool? ??
+              _salary.hasMatch(row.data['name'] as String));
 
   final LocalRow row;
   final String name;
   final CategoryType type;
   final Bucket? bucket;
   final bool archived;
+
+  /// Whether this is regular pay, which the server tells by the name. The words
+  /// here are for a row that the device got or made before the server said so.
+  final bool salary;
 
   String get id => row.id;
 
@@ -49,6 +57,11 @@ class Category {
     ('Diarsipkan', archived ? 'Ya' : 'Tidak'),
   ];
 }
+
+final _salary = RegExp(
+  r'\b(?:gaji|gajian|upah|salary|payroll|payday|honor|honorarium)\b',
+  caseSensitive: false,
+);
 
 /// What the needs and the wants consist of; the names are those of the API.
 enum PieceKind { category, fee, debt }

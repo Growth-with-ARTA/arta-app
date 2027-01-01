@@ -468,7 +468,8 @@ void main() {
     expect(find.text('Siapkan dana darurat'), findsNothing);
 
     await _tap(tester, find.text('Dana darurat'));
-    expect(find.textContaining('butuh satu periode'), findsOneWidget);
+    expect(find.textContaining('Isi biaya hidup sebulan dulu'), findsOneWidget);
+    expect(_button('Isi biaya hidup'), findsOneWidget);
     expect(find.textContaining('dihitung untuk tangga 1'), findsOneWidget);
     expect(_button('Tambah uang'), findsNothing);
     await _tap(tester, _button('Buat dompet dana darurat'));

@@ -122,7 +122,7 @@ class _Choice extends ConsumerWidget {
                       'angka yang dihitung ARTA '
                       'seperti saldo dan total per kategori, tujuan Anda beserta '
                       'isian "Untuk apa" dan "Yang dipakai sekarang", isian '
-                      '"Penghasilan ke depan", serta semua catatan '
+                      '"Biaya hidup sebulan" dan "Penghasilan ke depan", serta semua catatan '
                       'transaksi, nama merchant, dan ringkasan periode. Catatan '
                       'dan ringkasan itu juga dikirim sebelum Anda bertanya, untuk '
                       'dibuatkan indeks pencarian. Setelah satu minggu, periode, '

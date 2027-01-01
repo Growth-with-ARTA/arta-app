@@ -24,6 +24,11 @@ enum Readiness {
     'Menjadi pembanding pengeluaran dan dasar rencana alokasi. Gaji yang '
         'dicatat sebagai transaksi berulang akan diingatkan saat jatuh tempo.',
   ),
+  living(
+    'Biaya hidup sebulan',
+    'Supaya rencana alokasi dan dana darurat bisa dihitung sejak bulan '
+        'pertama.',
+  ),
   family(
     'Status dan anak',
     'Menentukan besar dana darurat, dan apakah dana pendidikan berlaku di 7 '
@@ -88,6 +93,10 @@ final readinessProvider = Provider<Map<Readiness, String?>?>((ref) {
         : hasIncome
         ? 'Sudah ada yang tercatat'
         : null,
+    Readiness.living: switch (me.livingCost) {
+      final cost? => formatRupiah(cost),
+      null => null,
+    },
     Readiness.family: me.maritalStatus == null || me.hasChildren == null
         ? null
         : [

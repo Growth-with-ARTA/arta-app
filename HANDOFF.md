@@ -12,6 +12,8 @@ Terakhir diperbarui: 2027-01-01.
 - Persetujuan AI dari `v0.6.0` tetap berlaku, atas keputusan pengelola. Teks persetujuannya sekarang menyebut insight.
 - Isi `v0.11.0` (permintaan pengelola): sumber dan keterangan di bawah tulisan AI tertutup sampai diketuk, insight yang terlewat masuk **Yang terlewat**, kalimat tanpa `&` dan titik dua, dan kartu kosong terpisah bagi pembaca layar. Formulir tujuan punya "Untuk apa" dan "Yang dipakai sekarang", dan teks persetujuan AI serta kebijakan privasi menyebut keduanya; ini butuh API dengan migrasi 23. `tool/serve_web.py --production` menyajikan aplikasi lokal dengan API produksi di port 8082.
 
+- **Belum dirilis** (2027-01-01, permintaan pengelola): layar untuk enam aturan gaji, kebutuhan, dan batas saran ([ADR 0013](https://github.com/Growth-with-ARTA/arta-api/blob/main/docs/adr/0013-gaji-kebutuhan-dan-batas-saran.md)). Isinya pilihan gaji untuk periode mana, isian Biaya hidup sebulan, Rencana alokasi yang dimulai dari satu tindakan, lembar bayar tagihan, dan baris "siap dibagi" di Beranda ([alurnya](docs/02-user-flows.md)). Teks persetujuan AI dan kebijakan privasi menyebut Biaya hidup sebulan. Butuh API dengan migrasi 25; dengan API lama layar lain tetap jalan, tetapi biaya hidup dan pilihan gaji ditolak. Rilis API lebih dulu, lalu aplikasi di hari yang sama.
+
 ## Posisi sekarang
 
 - Dokumen aplikasi ada di `docs/`.

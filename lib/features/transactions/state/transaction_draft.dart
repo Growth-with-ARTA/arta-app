@@ -18,6 +18,7 @@ class TransactionDraft {
     this.toAccountId,
     this.categoryId,
     required this.at,
+    this.countsOn,
     this.rhythm,
     this.merchant = '',
     this.note = '',
@@ -49,6 +50,9 @@ class TransactionDraft {
   final String? toAccountId;
   final String? categoryId;
   final DateTime at;
+
+  /// The day from which an income counts, when that is not [at].
+  final DateTime? countsOn;
 
   /// The unit and how many of them, only when it comes back.
   final (String, int)? rhythm;
@@ -128,6 +132,7 @@ class TransactionDraft {
       'next_due': apiDate(at),
     } else ...{
       'occurred_at': apiMoment(at),
+      if (countsOn case final day?) 'counts_on': apiDate(day),
       if (skipBalance || !isNew) 'skip_balance': skipBalance,
     },
     'merchant': isTransfer ? '' : merchant.trim(),

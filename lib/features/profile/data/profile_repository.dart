@@ -53,6 +53,7 @@ class Me {
       supportsOthers = json['supports_others'] as bool?,
       employment = Employment.values.asNameMap()[json['employment']],
       incomeNote = json['income_note'] as String? ?? '',
+      livingCost = json['living_cost'] as int?,
       emergencyBasis = json['emergency_basis'] as String? ?? 'expense',
       emergencyMultiplier = json['emergency_multiplier'] as int?,
       gender = Gender.values.asNameMap()[json['gender']],
@@ -85,6 +86,9 @@ class Me {
 
   /// How the income may change, in the words of the user.
   final String incomeNote;
+
+  /// What a month costs without the bills and installments that come back.
+  final int? livingCost;
 
   /// "expense" or "income".
   final String emergencyBasis;

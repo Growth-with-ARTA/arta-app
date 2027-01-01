@@ -172,11 +172,31 @@ class GoalFigures {
   final int? perPeriod;
 }
 
+/// What the needs of a period are taken from. An older server only had the
+/// average and the recurring transactions.
+enum NeedsSource {
+  average('rata-rata kebutuhan'),
+  recurring('tagihan berulang'),
+  livingCost('biaya hidup dan tagihan berulang');
+
+  const NeedsSource(this.label);
+
+  final String label;
+}
+
+NeedsSource needsSourceOf(dynamic json) =>
+    switch (json['source'] ?? json['basis']) {
+      'living_cost' => NeedsSource.livingCost,
+      'recurring' => NeedsSource.recurring,
+      _ => NeedsSource.average,
+    };
+
 class EmergencyFigures {
   EmergencyFigures.fromJson(Map<String, dynamic> json)
     : multiplier = json['multiplier'] as int,
       isIncome = json['basis'] == 'income',
       average = json['average'] as int?,
+      source = needsSourceOf(json),
       periods = json['periods'] as int;
 
   final int multiplier;
@@ -184,6 +204,16 @@ class EmergencyFigures {
   /// Whether it is a multiple of the income instead of the needs.
   final bool isIncome;
   final int? average;
+
+  /// Where [average] comes from, unless it is about the income.
+  final NeedsSource source;
+
+  /// Whether more recorded periods make [average] better.
+  bool get isPartial =>
+      periods < 3 && (isIncome || source == NeedsSource.average);
+
+  /// What it is a multiple of.
+  String get basis => isIncome ? 'rata-rata pendapatan' : source.label;
 
   /// How many periods [average] is about, at most three.
   final int periods;

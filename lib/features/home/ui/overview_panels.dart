@@ -19,6 +19,8 @@ import '../../plan/data/budget.dart';
 import '../../plan/state/budgets_view_model.dart';
 import '../../plan/ui/budget_section.dart';
 import '../../spending/ui/spending_screen.dart';
+import '../../transactions/data/transaction.dart';
+import '../../transactions/state/transactions_view_model.dart';
 
 /// Where the money went, or why that is not there yet.
 class OverviewPanels extends ConsumerWidget {
@@ -58,16 +60,27 @@ class OverviewPanels extends ConsumerWidget {
   }
 }
 
-class _Period extends StatelessWidget {
+class _Period extends ConsumerWidget {
   const _Period(this.overview);
 
   final Overview overview;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
     final quiet = text.bodySmall?.copyWith(color: artaColors.onSurfaceVariant);
     final o = overview;
+    // Came in before the period that it counts in.
+    final early = {
+      for (final t
+          in ref.watch(transactionsProvider).value ?? const <Transaction>[])
+        if (t.countsOn case final day?
+            when !t.deleted &&
+                t.occurredAt.isBefore(o.start) &&
+                !day.isBefore(o.start) &&
+                !day.isAfter(o.end))
+          DateUtils.dateOnly(t.occurredAt),
+    };
     final figures = Padding(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 14),
       child: Column(
@@ -97,6 +110,12 @@ class _Period extends StatelessWidget {
               'Pemasukan',
               o.income == 0 ? 'Belum ada' : formatRupiah(o.income),
             ),
+            if (early.isNotEmpty)
+              Text(
+                'Termasuk gaji yang masuk '
+                '${early.map(formatDayMonth).join(' dan ')}.',
+                style: quiet,
+              ),
             _Part('Kebutuhan', o.needs),
             _Part('Keinginan', o.wants),
             _Part(

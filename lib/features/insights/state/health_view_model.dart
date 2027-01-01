@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/row_type.dart';
 import '../../../core/sync/local_store.dart';
+import '../../overview/data/overview.dart';
 
 /// The four indicators, as the server last worked them out. Null until it has.
 final healthProvider = Provider<Health?>((ref) {
@@ -26,8 +27,13 @@ class Health {
       averageNeeds = json['emergency']['average'] as int?,
       months = (json['emergency']['months'] as num?)?.toDouble(),
       periods = json['emergency']['periods'] as int,
+      needsSource = needsSourceOf(json['emergency']),
       obligations = json['obligations']['per_period'] as int,
+      incomePeriods =
+          (json['obligations']['periods'] ?? json['emergency']['periods'])
+              as int,
       averageIncome = json['obligations']['average'] as int?,
+      incomeRecorded = json['obligations']['basis'] == 'recorded',
       obligationsPercent = json['obligations']['percent'] as int?,
       adjusted = json['completeness']['adjusted'] as int,
       toReconcile = json['completeness']['to_reconcile'] as int,
@@ -46,11 +52,20 @@ class Health {
   final int? averageNeeds;
   final double? months;
 
-  /// How many closed periods both averages are of, at most 3.
+  /// How many closed periods [averageNeeds] is of, at most 3.
   final int periods;
 
+  /// Where [averageNeeds] comes from.
+  final NeedsSource needsSource;
+
   final int obligations;
+
+  /// Or what came in, when the salary of this period did: [incomeRecorded].
   final int? averageIncome;
+  final bool incomeRecorded;
+
+  /// How many closed periods the income is of, when it is an average.
+  final int incomePeriods;
   final int? obligationsPercent;
 
   final int adjusted;

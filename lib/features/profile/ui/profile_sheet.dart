@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../shared/inputs.dart';
 import '../../../shared/surfaces.dart';
 import '../../auth/ui/auth_widgets.dart';
+import '../../transactions/data/transaction.dart';
+import '../../transactions/state/transactions_view_model.dart';
 import '../data/profile_repository.dart';
 import '../state/me_view_model.dart';
 import 'person_fields.dart';
@@ -33,17 +35,30 @@ class _ProfileSheetState extends ConsumerState<ProfileSheet> {
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
     final messenger = ScaffoldMessenger.of(context);
+    final movesSalary =
+        _day != widget.me.periodStartDay &&
+        (ref.read(transactionsProvider).value ?? const <Transaction>[]).any(
+          (t) => !t.deleted && t.countsOn != null,
+        );
     final saved = await ref
         .read(profileFormProvider.notifier)
         .save(name: _name.text, periodStartDay: _day, person: _person.fields);
     if (!saved || !mounted) return;
     Navigator.of(context).pop();
-    showMessage(messenger, 'Profil tersimpan.');
+    showMessage(
+      messenger,
+      movesSalary
+          ? 'Awal periode tersimpan. Periksa lagi gaji yang Anda tandai untuk '
+                'bulan lain.'
+          : 'Profil tersimpan.',
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(profileFormProvider);
+    // Keeps them at hand for [_save].
+    ref.watch(transactionsProvider);
     return Form(
       key: _form,
       child: Column(
