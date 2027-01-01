@@ -19,8 +19,9 @@ class LivingCostField extends StatelessWidget {
     controller: controller,
     label: 'Biaya hidup sebulan',
     helper:
-        'Makan, bensin, dan kebutuhan harian lain. Jangan masukkan tagihan '
-        'berulang dan cicilan, karena ARTA sudah menghitungnya.',
+        'Untuk makan, transportasi, dan belanja harian. Jangan masukkan '
+        'tagihan, langganan, sedekah, dan cicilan, karena ARTA menghitungnya '
+        'terpisah.',
     validator: validator,
   );
 }
