@@ -114,6 +114,15 @@ Tanya → "bakso 20rb, isi GoPay 50rb dari BCA, parkir 5rb" → satu jawaban, ti
 
 Isian yang tidak jelas tertulis "Belum diisi" di draf dan harus dipilih di lembar Catat. Dompet atau kategori yang diisi dari kebiasaan ditandai "(biasanya)". Sesudah disimpan, draf itu berubah menjadi "Tersimpan di Transaksi" dengan tombol Buka transaksi. Ralat ("eh salah, 21rb") mengganti draf sebelumnya untuk transaksi yang sama, jadi hanya satu yang tercatat, juga dari dua perangkat. Membuat draf butuh koneksi; menyimpannya tidak.
 
+```text
+Tanya → "gaji akhir bulan saya pakai untuk bulan depan" → jawaban dengan usulan, "belum tersimpan"
+→ Simpan → "Diingat ARTA" → Lihat yang diingat
+
+Akun → Privasi dan AI → Yang ARTA tahu tentang Anda → Tambah, atau ketuk satu untuk mengubah atau melupakan
+```
+
+Usulan muncul bila Anda menyebut hal yang akan berguna lagi. Usulan yang dibiarkan tidak tersimpan. Biaya hidup sebulan masuk ke profil, dan kartunya menampilkan angka yang sekarang bila berbeda. Layar Yang ARTA tahu tentang Anda juga menampilkan Biaya hidup sebulan dan Penghasilan ke depan, karena keduanya ikut dibaca Tanya ARTA. Isinya hanya ada di server, tetap bisa dibaca dan dihapus setelah persetujuan dicabut, dan butuh koneksi.
+
 Sebelum pertama kali: persetujuan di tab yang sama, dengan apa yang dikirim, kepada siapa, dan batas jawabannya. Dicabut di Akun, Privasi dan AI. Keduanya butuh koneksi. Tombol kirim berubah menjadi berhenti selama menjawab. Saat gagal, terputus, atau dihentikan: alasannya dan tombol coba lagi di bawah pertanyaannya. Saat kuota habis: jelaskan kapan bisa lagi. Pindah layar tidak menghentikan jawaban; keluar dari akun menghentikannya.
 
 Percakapan hanya ada di server. Namanya diganti lewat ikon pensil di kepala percakapan. Setelah persetujuan dicabut, percakapan lama tetap bisa dibaca, diganti namanya, dan dihapus.

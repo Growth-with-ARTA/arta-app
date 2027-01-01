@@ -47,6 +47,7 @@ List<_Destination> _destinations(BuildContext context, {required bool wide}) {
 /// Whether amounts of the user are on the screen at [path].
 bool _hasAmounts(String path) =>
     path == '/akun/maxxing' ||
+    path == '/akun/ingatan' ||
     !path.startsWith('/akun') && !path.startsWith('/harga');
 
 /// Sidebar from [wideWidth] up; below it a single column over a floating pill,

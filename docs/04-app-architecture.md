@@ -21,7 +21,7 @@ lib/
     payday/          lembar "Sisihkan dulu?" setelah gaji tercatat
     market/          grafik harga dolar, emas, dan bitcoin
     admin/           persetujuan pendaftaran
-    chat/            Tanya ARTA: percakapan di server, tidak disimpan di perangkat
+    chat/            Tanya ARTA: percakapan dan yang diingat ada di server, tidak disimpan di perangkat
 test/
 ```
 

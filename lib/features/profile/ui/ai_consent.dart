@@ -16,10 +16,22 @@ class AiPrivacyScreen extends StatelessWidget {
   const AiPrivacyScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => const ArtaPage(
+  Widget build(BuildContext context) => ArtaPage(
     title: 'Privasi dan AI',
     backTo: '/akun',
-    children: [AiConsent()],
+    children: [
+      // Also without consent: it stays the user's to read and delete.
+      Panel(
+        padding: EdgeInsets.zero,
+        child: PanelRow(
+          leading: const IconTile(Icons.bookmark_rounded),
+          title: 'Yang ARTA tahu tentang Anda',
+          subtitle: 'Lihat, ubah, atau hapus yang diingat Tanya ARTA',
+          onTap: () => context.go('/akun/ingatan'),
+        ),
+      ),
+      const AiConsent(),
+    ],
   );
 }
 
@@ -122,7 +134,8 @@ class _Choice extends ConsumerWidget {
                       'angka yang dihitung ARTA '
                       'seperti saldo dan total per kategori, tujuan Anda beserta '
                       'isian "Untuk apa" dan "Yang dipakai sekarang", isian '
-                      '"Biaya hidup sebulan" dan "Penghasilan ke depan", serta semua catatan '
+                      '"Biaya hidup sebulan" dan "Penghasilan ke depan", yang Anda '
+                      'simpan di "Yang ARTA tahu tentang Anda", serta semua catatan '
                       'transaksi, nama merchant, dan ringkasan periode. Catatan '
                       'dan ringkasan itu juga dikirim sebelum Anda bertanya, untuk '
                       'dibuatkan indeks pencarian. Setelah satu minggu, periode, '
@@ -135,7 +148,8 @@ class _Choice extends ConsumerWidget {
                   subtitle:
                       'Email, password, kunci masuk, isi Jeda beli, status '
                       'keluarga, tanggungan, dan pekerjaan. Jangan menulis '
-                      'password di catatan, tujuan, atau pertanyaan.',
+                      'password di catatan, tujuan, pertanyaan, atau hal yang '
+                      'diingat.',
                 ),
                 PanelRow(
                   leading: IconTile(Icons.dns_rounded),

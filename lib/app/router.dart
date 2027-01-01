@@ -14,6 +14,7 @@ import '../features/auth/ui/register_screen.dart';
 import '../features/categories/ui/categories_screen.dart';
 import '../features/chat/ui/chat_screen.dart';
 import '../features/chat/ui/conversation_screen.dart';
+import '../features/chat/ui/memories_screen.dart';
 import '../features/home/ui/home_screen.dart';
 import '../features/insights/ui/allocation_screen.dart';
 import '../features/insights/ui/benchmark_screen.dart';
@@ -260,6 +261,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'ai',
                     builder: (_, _) => const AiPrivacyScreen(),
+                  ),
+                  GoRoute(
+                    path: 'ingatan',
+                    builder: (_, _) => const MemoriesScreen(),
                   ),
                   GoRoute(
                     path: 'perangkat',

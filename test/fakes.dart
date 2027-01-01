@@ -656,6 +656,7 @@ class FakeApi implements HttpClientAdapter {
           if (name == 'allocation') allocationReply(),
           if (name == 'compounding') compoundingReply(),
           if (name == 'conversations' ||
+              name == 'memories' ||
               name == 'insights' ||
               name == 'calendar')
             (200, {'items': <Object>[]}),
