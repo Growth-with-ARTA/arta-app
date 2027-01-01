@@ -11,7 +11,7 @@ const _sections = [
   (
     'Yang disimpan',
     'Nama, email, dan password Anda, serta semua yang Anda catat, yaitu dompet, '
-        'utang, kategori, transaksi, anggaran, tujuan, keinginan, dan pencocokan saldo. '
+        'utang, kategori, transaksi, anggaran, tujuan, keinginan, pencocokan saldo, dan hal yang Anda minta diingat Tanya ARTA. '
         'Status keluarga, tanggungan, pekerjaan, cerita tentang penghasilan ke depan, jenis kelamin, serta tempat dan tanggal lahir hanya '
         'disimpan bila Anda mengisinya. Password disimpan dalam bentuk acak yang tidak bisa dibaca '
         'kembali. Untuk setiap perangkat yang masuk, ARTA menyimpan jenis aplikasi atau browser dan '
@@ -29,7 +29,7 @@ const _sections = [
     'Tanpa persetujuan Anda, tidak ada data yang dikirim ke layanan AI. Bila '
         'Anda setuju, ARTA mengirim pertanyaan dan percakapan Anda, nama dompet '
         'dan kategori, angka yang dihitungnya, tujuan Anda beserta isian "Untuk apa" dan '
-        '"Yang dipakai sekarang", isian "Biaya hidup sebulan" dan "Penghasilan ke depan", serta catatan transaksi, nama merchant, dan ringkasan '
+        '"Yang dipakai sekarang", isian "Biaya hidup sebulan" dan "Penghasilan ke depan", yang Anda simpan di "Yang ARTA tahu tentang Anda", serta catatan transaksi, nama merchant, dan ringkasan '
         'periode. Isi Jeda beli tidak dikirim. Catatan dan ringkasan itu juga dikirim tanpa menunggu Anda '
         'bertanya, untuk dibuatkan indeks pencarian yang disimpan di server '
         'ARTA dan dihapus bila persetujuan dicabut. Setelah satu '
@@ -45,7 +45,7 @@ const _sections = [
         'anak, dan bisa menyimpan yang dicurigai bila hukum mewajibkannya. '
         'Persetujuan bisa dicabut kapan saja di Akun, Privasi dan AI. '
         'Percakapannya disimpan di server ARTA sampai Anda menghapusnya di '
-        'Tanya ARTA, juga setelah persetujuan dicabut. Insight disimpan sampai '
+        'Tanya ARTA, juga setelah persetujuan dicabut. Yang diingat bisa Anda ubah dan hapus kapan saja. Insight disimpan sampai '
         'akun Anda dihapus. ARTA mencatat jumlah pertanyaan, insight, pencarian internet, dan biayanya per hari untuk membatasi pemakaian.',
   ),
   (
@@ -116,7 +116,7 @@ class PrivacyScreen extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
             child: Text(
-              'Terakhir diperbarui 28 Desember 2026',
+              'Terakhir diperbarui 1 Januari 2027',
               style: Theme.of(context).textTheme.bodySmall
                   ?.copyWith(color: artaColors.onSurfaceVariant),
             ),

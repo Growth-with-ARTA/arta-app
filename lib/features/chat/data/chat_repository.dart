@@ -7,6 +7,7 @@ import '../../../core/api/api_exception.dart';
 import '../../../core/api/auth_interceptor.dart';
 import '../../../core/session/session_view_model.dart';
 import '../../transactions/data/prepared_transaction.dart';
+import 'memory.dart';
 
 final chatRepositoryProvider = Provider<ChatRepository>(
   (ref) => ChatRepository(
@@ -53,6 +54,7 @@ class ChatMessage {
       tools = const [],
       citations = const [],
       drafts = const [],
+      memories = const [],
       isCut = false;
 
   ChatMessage.fromJson(Map<String, dynamic> json)
@@ -68,6 +70,10 @@ class ChatMessage {
         for (final item in json['drafts'] as List? ?? const [])
           PreparedTransaction.fromJson(item as Map<String, dynamic>),
       ],
+      memories = [
+        for (final item in json['memories'] as List? ?? const [])
+          MemoryProposal.fromJson(item as Map<String, dynamic>),
+      ],
       isCut = json['cut'] as bool;
 
   final String id;
@@ -82,6 +88,9 @@ class ChatMessage {
 
   /// Transactions to look at and save.
   final List<PreparedTransaction> drafts;
+
+  /// What ARTA would like to remember.
+  final List<MemoryProposal> memories;
 
   /// Whether the answer stopped at its longest length.
   final bool isCut;
@@ -160,6 +169,28 @@ class ChatRepository {
     ),
   );
 
+  Future<List<Memory>> memories() => _items('/memories', Memory.fromJson);
+
+  Future<void> remember(String id, String content) => guarded(
+    () => _dio.post<void>(
+      '/memories',
+      data: {'id': id, 'content': content},
+      options: Options(extra: _mine),
+    ),
+  );
+
+  Future<void> changeMemory(String id, String content) => guarded(
+    () => _dio.patch<void>(
+      '/memories/$id',
+      data: {'content': content},
+      options: Options(extra: _mine),
+    ),
+  );
+
+  Future<void> forget(String id) => guarded(
+    () => _dio.delete<void>('/memories/$id', options: Options(extra: _mine)),
+  );
+
   /// Asks [question]. The answer ends with [Answered] or an [ApiException].
   Stream<AnswerEvent> ask(
     String conversation,
@@ -172,8 +203,9 @@ class ChatRepository {
         data: {
           'id': question.id,
           'content': question.content,
-          // This app can show drafts.
+          // This app can show both.
           'drafts': true,
+          'memories': true,
         },
         cancelToken: cancel,
         options: Options(

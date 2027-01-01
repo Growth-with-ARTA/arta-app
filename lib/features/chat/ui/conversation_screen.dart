@@ -22,6 +22,7 @@ import '../state/chat_view_model.dart';
 import 'chat_screen.dart';
 import 'composer.dart';
 import 'draft_cards.dart';
+import 'memory_cards.dart';
 
 /// What ARTA reads, by the names that the API gives.
 const _sources = {
@@ -29,12 +30,14 @@ const _sources = {
   'get_account_balances': 'saldo dompet',
   'get_spending_by_category': 'pengeluaran per kategori',
   'search_transactions': 'transaksi',
+  'get_recurring': 'transaksi berulang',
   'get_budget_status': 'anggaran',
   'get_goals': 'tujuan',
   'get_health_indicators': 'indikator kesehatan',
   'get_ladder': '7 Tangga',
   'get_allocation_plan': 'rencana alokasi',
   'get_decision_plan': 'tujuan dan kebiasaan belanja',
+  'calculate_money_left': 'hitungan sisa uang',
   'simulate_compounding': 'simulasi compounding',
   'search_knowledge': 'materi ARTA',
   'search_my_notes': 'catatan Anda',
@@ -43,6 +46,17 @@ const _sources = {
 
 /// Prepares something instead of reading it.
 const _drafting = 'draft_transaction';
+const _remembering = 'propose_memory';
+
+/// What ARTA does while nothing of the answer is there yet.
+String _doing(String? tool) => switch (tool) {
+  null => 'Menyusun jawaban',
+  'check_figures' => 'Memeriksa jawabannya',
+  'calculate_money_left' => 'Menghitung sisa uang',
+  _drafting => 'Menyiapkan draf',
+  _remembering => 'Menyiapkan usulan',
+  _ => 'Membaca ${_source(tool)}',
+};
 
 String _source(String tool) => _sources[tool] ?? 'data Anda';
 
@@ -261,7 +275,7 @@ class _Answer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final read = message.tools
-        .where((t) => t != _drafting)
+        .where((t) => t != _drafting && t != _remembering)
         .map(_source)
         .toSet();
     return Semantics(
@@ -278,6 +292,7 @@ class _Answer extends StatelessWidget {
               AmountText(maskText(message.content)),
               if (message.drafts.isNotEmpty)
                 DraftCards(message.drafts, replaced: replaced),
+              if (message.memories.isNotEmpty) MemoryCards(message.memories),
               if (message.isCut)
                 IconLine(
                   Icons.content_cut_rounded,
@@ -451,13 +466,7 @@ class _Answering extends ConsumerWidget {
                       ),
                       Expanded(
                         child: Text(
-                          tool == null
-                              ? 'Menyusun jawaban'
-                              : tool == 'check_figures'
-                              ? 'Memeriksa angkanya'
-                              : tool == _drafting
-                              ? 'Menyiapkan draf'
-                              : 'Membaca ${_source(tool)}',
+                          _doing(tool),
                           style: TextStyle(color: artaColors.onSurfaceVariant),
                         ),
                       ),

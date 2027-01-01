@@ -43,6 +43,7 @@ const _screens = {
   '/tanya': '/tanya',
   '/tanya/:id': '/tanya/c1',
   '/akun/maxxing': '/akun/maxxing',
+  '/akun/ingatan': '/akun/ingatan',
 };
 
 /// Without an amount of the user.
@@ -168,6 +169,22 @@ FakeApi _api() {
     'tools': <String>[],
     'citations': citations,
     'drafts': drafts,
+    'memories': [
+      if (drafts.isNotEmpty) ...[
+        {
+          'id': 'x1',
+          'kind': 'fact',
+          'content': 'Anda mengirim Rp400.000 ke rumah.',
+          'amount': null,
+        },
+        {
+          'id': 'x2',
+          'kind': 'living_cost',
+          'content': 'Biaya hidup sebulan',
+          'amount': 720000,
+        },
+      ],
+    ],
     'cut': false,
     'created_at': '2026-12-24T03:00:00Z',
   };
@@ -178,7 +195,26 @@ FakeApi _api() {
         status,
         {
           ...json! as Map<String, Object?>,
-          'me': {...profile(), 'ai_enabled': true},
+          'me': {
+            ...profile(),
+            'ai_enabled': true,
+            'living_cost': 1500000,
+            'income_note': 'Bonus 2 juta belum pasti.',
+          },
+        },
+      ),
+    ],
+    'memories': [
+      (
+        200,
+        {
+          'items': [
+            {
+              'id': 'x9',
+              'content': 'Anda menabung Rp300.000 sebulan.',
+              'updated_at': '2026-12-24T03:00:00Z',
+            },
+          ],
         },
       ),
     ],
