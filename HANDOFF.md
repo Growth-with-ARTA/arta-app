@@ -1,11 +1,11 @@
 # Handoff ARTA App
 
-Terakhir diperbarui: 2026-12-28.
+Terakhir diperbarui: 2027-01-01.
 
 ## Ringkas
 
-- Rilis terbaru `v0.12.0` (2026-12-28): web dan [APK](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.12.0). Butuh API `v0.12.0`. Di Samsung A35 terpasang `v0.11.0`, dan TalkBack di sana sudah dipastikan pengelola.
-- Isi `v0.12.0` (permintaan pengelola): baris **Keluarga dan pekerjaan** di Akun dengan isian "Penghasilan ke depan", sakelar **Cari di internet** di Privasi dan AI (mati sejak awal), sumber internet yang bisa dibuka, dan kebijakan privasi yang menyebut ketiganya. Kedua layar dilihat di lebar 360 dengan API produksi, tanpa menyimpan apa pun. Belum dicoba di HP.
+- Rilis terbaru `v0.12.0` (2026-12-28): web dan [APK](https://github.com/Growth-with-ARTA/arta-app/releases/tag/v0.12.0). Butuh API `v0.12.0`. Pengelola sudah memastikan `v0.11.0` dan TalkBack di Samsung A35.
+- Isi `v0.12.0` (permintaan pengelola): baris **Keluarga dan pekerjaan** di Akun dengan isian "Penghasilan ke depan", sakelar **Cari di internet** di Privasi dan AI (mati sejak awal), sumber internet yang bisa dibuka, dan kebijakan privasi yang menyebut ketiganya. Kedua layar dilihat di lebar 360 dengan API produksi, tanpa menyimpan apa pun. Sakelarnya sudah dinyalakan pengelola dan pencarian berjalan di web (2026-12-28). Pemeriksaan di HP belum tercatat. Lembar formulir yang ditutup sebelum disimpan membuang isinya tanpa peringatan; ini dan kekurangan lain ada di [HANDOFF API](https://github.com/Growth-with-ARTA/arta-api/blob/main/HANDOFF.md#kekurangan-tanya-arta-yang-diketahui), dan dikerjakan hanya bila diminta.
 - `v0.10.1` dan `v0.10.2` menyusul `v0.10.0` di hari yang sama: mata di tepi layar bisa dikeluarkan menjadi tombol melayang (permintaan pengelola), dan di `v0.10.2` lemparannya kembali ke tepi diperbaiki.
 - `v0.8.1` dirilis 2026-12-25: pembaruan Android diunduh di dalam ARTA, bisa dijeda dan dilanjutkan, dan dipasang kapan saja. Versi sebelum itu masih mengunduh lewat browser, jadi unduhan di dalam aplikasi baru terasa pada pembaruan setelah `v0.8.1`.
 - `v0.8.2` dirilis 2026-12-25: huruf lebih kecil dan ringan, paragraf panjang rata kiri-kanan (keduanya permintaan pengelola), dan di layar selebar 320 nominal pindah ke bawah nama. Ini pembaruan pertama yang bisa dipakai menguji unduhan di dalam aplikasi dari `v0.8.1`.
@@ -81,7 +81,6 @@ Setiap rilis: naikkan versi di `pubspec.yaml` dan `AppConfig.version` bersama, p
 - `v0.6.0` di Samsung A35: terpasang sebagai pembaruan langsung dari `v0.5.0` (2026-12-24), tetapi belum dibuka. Yang perlu dilihat: sesi tetap masuk, grafik harga, sumber jawaban, dan lembar Traktir kopi (tampil, bisa digulir, kolom isian tidak tertutup keyboard).
 - SQLite di Safari iOS.
 - Pengingat pukul 20.15 yang tetap ada setelah HP dimulai ulang tanpa membuka ARTA.
-- TalkBack dengan suara. Dari label yang dibaca Android di layar yang diperiksa, semua tombol bernama dan nominal tersamar. Di Rencana, kalimat dari beberapa kartu yang masih kosong menyatu menjadi satu bacaan panjang; belum diperbaiki.
 
 ## Rahasia (tidak pernah ada di repo)
 
